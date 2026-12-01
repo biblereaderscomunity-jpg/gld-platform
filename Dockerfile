@@ -1,5 +1,5 @@
 # GLD — Railway Dockerfile for the GitHub repository root.
-# Expected sibling archive: GLD-FINAL-CORRIGE-GENERAL-REVIEW.zip
+# Expected sibling archive: GLD-FINAL-CORRIGE-GENERAL-REVIEW-ORGANISATION-INTERACTIVE(1).zip /tmp/gld.zip
 FROM node:22-bookworm-slim AS source
 RUN apt-get update && apt-get install -y --no-install-recommends unzip \
     && rm -rf /var/lib/apt/lists/*
