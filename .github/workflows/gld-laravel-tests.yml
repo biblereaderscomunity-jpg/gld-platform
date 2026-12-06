@@ -100,4 +100,5 @@ jobs:
           php artisan config:clear
           test -x vendor/bin/phpunit
           php artisan migrate:fresh --force
+          mkdir -p tests/Unit
           ./vendor/bin/phpunit --testdox
