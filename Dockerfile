@@ -52,9 +52,13 @@ COPY --from=source /src/app/ /app/
 RUN composer validate --strict --no-check-publish \
     && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress
 
-RUN set -eux; \
+RUN set -eu; \
     echo "GLD_CHECK_1_PHP_LINT_START"; \
-    find app bootstrap config database routes -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l; \
+    find app bootstrap config database routes -type f -name '*.php' > /tmp/gld-php-files.txt; \
+    while IFS= read -r file; do \
+        echo "Checking PHP file: $file"; \
+        php -l "$file" || exit 1; \
+    done < /tmp/gld-php-files.txt; \
     echo "GLD_CHECK_1_PHP_LINT_OK"
 
 RUN set -eux; \
