@@ -1,19 +1,30 @@
+
 # GLD Platform — Railway build from the consolidated Laravel source ZIP.
+
 FROM node:22-bookworm-slim AS source
+
 RUN apt-get update \
     && apt-get install -y --no-install-recommends unzip \
     && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /src
+
 COPY GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip /tmp/gld.zip
 COPY composer.lock /tmp/composer.lock
 COPY package-lock.json /tmp/package-lock.json
 COPY database/seeders/DatabaseSeeder.php /tmp/DatabaseSeeder.php
 COPY database/seeders/GldInternationalAdminSeeder.php /tmp/GldInternationalAdminSeeder.php
+
 RUN set -eux; \
-    test -s /tmp/composer.lock; test -s /tmp/package-lock.json; \
-    mkdir -p /src/app; unzip -q /tmp/gld.zip -d /src/app; \
-    test -f /src/app/artisan; test -f /src/app/composer.json; test -f /src/app/package.json; \
-    test -f /src/app/routes/web.php; test -f /src/app/routes/api.php; \
+    test -s /tmp/composer.lock; \
+    test -s /tmp/package-lock.json; \
+    mkdir -p /src/app; \
+    unzip -q /tmp/gld.zip -d /src/app; \
+    test -f /src/app/artisan; \
+    test -f /src/app/composer.json; \
+    test -f /src/app/package.json; \
+    test -f /src/app/routes/web.php; \
+    test -f /src/app/routes/api.php; \
     test -f /src/app/resources/views/dashboard.blade.php; \
     test -f /src/app/docker/entrypoint.sh; \
     test -f /src/app/docker/nginx/default.conf.template; \
@@ -25,37 +36,66 @@ RUN set -eux; \
     cp /tmp/GldInternationalAdminSeeder.php /src/app/database/seeders/GldInternationalAdminSeeder.php
 
 FROM node:22-bookworm-slim AS assets
+
 WORKDIR /app
+
 COPY --from=source /src/app/ /app/
+
 RUN npm ci --no-audit --no-fund && npm run build
 
 FROM composer:2.8 AS vendor
+
 WORKDIR /app
+
 COPY --from=source /src/app/ /app/
+
 RUN composer validate --strict --no-check-publish \
     && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress
+
 RUN set -eux; \
+    echo "GLD_CHECK_1_PHP_LINT_START"; \
     find app bootstrap config database routes -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l; \
-    php artisan --version; php artisan route:list >/tmp/gld-route-list.txt; test -s /tmp/gld-route-list.txt
+    echo "GLD_CHECK_1_PHP_LINT_OK"
+
+RUN set -eux; \
+    echo "GLD_CHECK_2_ARTISAN_VERSION_START"; \
+    php artisan --version; \
+    echo "GLD_CHECK_2_ARTISAN_VERSION_OK"
+
+RUN set -eux; \
+    echo "GLD_CHECK_3_ROUTE_LIST_START"; \
+    php artisan route:list; \
+    echo "GLD_CHECK_3_ROUTE_LIST_OK"
 
 FROM php:8.4-fpm-bookworm AS runtime
+
 WORKDIR /app
+
 RUN apt-get update \
     && apt-get install -y --no-install-recommends nginx supervisor libpq-dev libonig-dev libzip-dev gettext-base curl \
     && docker-php-ext-install mbstring pdo_pgsql bcmath opcache \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /run/nginx /var/log/supervisor
+
 ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr PORT=8080
+
 COPY --from=vendor /app /app
 COPY --from=assets /app/public/build /app/public/build
 COPY --from=source /src/app/docker/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=source /src/app/docker/php-fpm/zz-gld.conf /usr/local/etc/php-fpm.d/zz-gld.conf
 COPY --from=source /src/app/docker/supervisor/supervisord.conf /etc/supervisor/conf.d/gld.conf
 COPY --from=source /src/app/docker/entrypoint.sh /usr/local/bin/gld-entrypoint
-RUN set -eux; chmod +x /usr/local/bin/gld-entrypoint; \
+
+RUN set -eux; \
+    chmod +x /usr/local/bin/gld-entrypoint; \
     mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache; \
-    chown -R www-data:www-data storage bootstrap/cache; chmod -R ug+rwx storage bootstrap/cache
+    chown -R www-data:www-data storage bootstrap/cache; \
+    chmod -R ug+rwx storage bootstrap/cache
+
 EXPOSE 8080
+
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=5 CMD curl --fail --silent http://127.0.0.1:${PORT:-8080}/up >/dev/null || exit 1
+
 ENTRYPOINT ["/usr/local/bin/gld-entrypoint"]
+
 CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/supervisord.conf"]
