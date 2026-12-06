@@ -1,0 +1,53 @@
+
+name: GLD Docker Build Validation
+
+on:
+  push:
+    branches:
+      - gld-consolidation
+    paths:
+      - 'Dockerfile'
+      - 'GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip'
+      - 'composer.lock'
+      - 'package-lock.json'
+      - 'database/seeders/**'
+      - '.github/workflows/gld-docker-build.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'Dockerfile'
+      - 'GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip'
+      - 'composer.lock'
+      - 'package-lock.json'
+      - 'database/seeders/**'
+      - '.github/workflows/gld-docker-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gld-docker-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker-build:
+    name: Build GLD image (no deploy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image for validation only
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: gld-platform:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
