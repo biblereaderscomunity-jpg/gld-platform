@@ -15,45 +15,25 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: gld-laravel-tests-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   laravel-tests:
     name: Laravel tests (temporary PostgreSQL)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
 
     services:
       postgres:
         image: postgres:16
         env:
           POSTGRES_DB: gld_testing
-          POSTGRES_USER: gld_testing
-          POSTGRES_PASSWORD: gld_testing_only
+          POSTGRES_USER: gld_test
+          POSTGRES_PASSWORD: gld_test_password
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U gld_testing -d gld_testing"
+          --health-cmd "pg_isready -U gld_test -d gld_testing"
           --health-interval 10s
           --health-timeout 5s
-          --health-retries 10
-
-    env:
-      APP_ENV: testing
-      APP_DEBUG: 'true'
-      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
-      DB_CONNECTION: pgsql
-      DB_HOST: 127.0.0.1
-      DB_PORT: 5432
-      DB_DATABASE: gld_testing
-      DB_USERNAME: gld_testing
-      DB_PASSWORD: gld_testing_only
-      CACHE_STORE: array
-      SESSION_DRIVER: array
-      QUEUE_CONNECTION: sync
-      MAIL_MAILER: array
+          --health-retries 5
 
     steps:
       - name: Checkout consolidation branch
@@ -67,38 +47,57 @@ jobs:
           php-version: '8.3'
           tools: composer:v2
           extensions: mbstring, bcmath, pdo_pgsql, zip, pcntl
-          coverage: none
 
       - name: Extract GLD Laravel source
-        shell: bash
         run: |
-          set -euo pipefail
-          TMP="$RUNNER_TEMP/gld-project"
-          mkdir -p "$TMP"
-          unzip -q GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip -d "$TMP"
-          test -s "$TMP/composer.json"
-          test -s "$TMP/artisan"
-          cp composer.lock "$TMP/composer.lock"
-          cp database/seeders/DatabaseSeeder.php "$TMP/database/seeders/DatabaseSeeder.php"
-          cp database/seeders/GldInternationalAdminSeeder.php "$TMP/database/seeders/GldInternationalAdminSeeder.php"
-          echo "GLD_PROJECT_DIR=$TMP" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/gld-project"
+          unzip -q GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip \
+            -d "$RUNNER_TEMP/gld-project"
+
+          test -f "$RUNNER_TEMP/gld-project/composer.json"
+          test -f "$RUNNER_TEMP/gld-project/artisan"
+
+          cp composer.lock "$RUNNER_TEMP/gld-project/composer.lock"
+
+          mkdir -p "$RUNNER_TEMP/gld-project/database/seeders"
+
+          cp database/seeders/DatabaseSeeder.php \
+            "$RUNNER_TEMP/gld-project/database/seeders/DatabaseSeeder.php"
+
+          cp database/seeders/GldInternationalAdminSeeder.php \
+            "$RUNNER_TEMP/gld-project/database/seeders/GldInternationalAdminSeeder.php"
 
       - name: Install PHP dependencies including test tools
         working-directory: ${{ runner.temp }}/gld-project
-        run: composer install --no-interaction --prefer-dist --no-progress
+        run: |
+          composer install \
+            --no-interaction \
+            --prefer-dist \
+            --no-progress
 
       - name: Confirm that a test suite exists
         working-directory: ${{ runner.temp }}/gld-project
-        shell: bash
         run: |
-          set -euo pipefail
           test -d tests
-          TEST_COUNT="$(find tests -type f \( -name '*Test.php' -o -name '*Tests.php' \) | wc -l)"
-          echo "GLD_TEST_FILES=$TEST_COUNT"
-          test "$TEST_COUNT" -gt 0
+          find tests -type f \( -name '*Test.php' -o -name '*Tests.php' \) \
+            | grep -q .
 
-      - name: Run Laravel test suite
+      - name: Run migrations and PHPUnit tests
         working-directory: ${{ runner.temp }}/gld-project
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: gld_testing
+          DB_USERNAME: gld_test
+          DB_PASSWORD: gld_test_password
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
         run: |
           php artisan config:clear
-          php artisan test
+          test -x vendor/bin/phpunit
+          php artisan migrate:fresh --force
+          ./vendor/bin/phpunit --testdox
