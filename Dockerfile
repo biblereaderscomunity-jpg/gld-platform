@@ -1,6 +1,6 @@
-# GLD Platform — Railway build from the original project ZIP
-# The original ZIP remains unchanged. The two seeder corrections are overlaid
-# from the GitHub repository during the image build.
+
+# GLD Platform — Railway build using verified dependency lockfiles
+# Original project ZIP is preserved; approved seeders are overlaid.
 
 FROM node:22-bookworm-slim AS source
 
@@ -11,6 +11,8 @@ RUN apt-get update \
 WORKDIR /src
 
 COPY GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip /tmp/gld.zip
+COPY composer.lock /tmp/composer.lock
+COPY package-lock.json /tmp/package-lock.json
 COPY database/seeders/DatabaseSeeder.php /tmp/DatabaseSeeder.php
 COPY database/seeders/GldInternationalAdminSeeder.php /tmp/GldInternationalAdminSeeder.php
 
@@ -28,6 +30,10 @@ RUN set -eux; \
     test -f /src/app/docker/php-fpm/zz-gld.conf; \
     test -f /src/app/docker/supervisor/supervisord.conf; \
     test -f /src/app/database/seeders/DatabaseSeeder.php; \
+    test -s /tmp/composer.lock; \
+    test -s /tmp/package-lock.json; \
+    cp /tmp/composer.lock /src/app/composer.lock; \
+    cp /tmp/package-lock.json /src/app/package-lock.json; \
     cp /tmp/DatabaseSeeder.php /src/app/database/seeders/DatabaseSeeder.php; \
     cp /tmp/GldInternationalAdminSeeder.php /src/app/database/seeders/GldInternationalAdminSeeder.php
 
@@ -35,19 +41,24 @@ FROM node:22-bookworm-slim AS assets
 
 WORKDIR /app
 COPY --from=source /src/app/ /app/
-RUN npm install --no-audit --no-fund \
+
+RUN npm ci --no-audit --no-fund \
     && npm run build
 
 FROM composer:2.8 AS vendor
 
 WORKDIR /app
 COPY --from=source /src/app/ /app/
-RUN composer install \
-    --no-dev \
-    --no-interaction \
-    --prefer-dist \
-    --optimize-autoloader \
-    --no-progress
+
+RUN set -eux; \
+    test -s composer.lock; \
+    composer install \
+      --no-dev \
+      --no-interaction \
+      --prefer-dist \
+      --optimize-autoloader \
+      --no-progress
+
 RUN set -eux; \
     find app bootstrap config database routes -type f -name '*.php' -print0 \
       | xargs -0 -r -n1 php -l; \
