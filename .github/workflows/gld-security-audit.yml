@@ -129,9 +129,9 @@ jobs:
 
             echo
             echo "=== File upload and storage usage in application code ==="
-            find app routes config -type f \\( -name '*.php' -o -name '*.js' \\) -print0 2>/dev/null |
+            find app routes config -type f \( -name '*.php' -o -name '*.js' \) -print0 2>/dev/null |
               xargs -0 -r grep -nHE \
-                'Storage::|storePublicly|storeAs\\(|store\\(|putFile|UploadedFile|move\\(|public_path\\(|storage_path\\(|->store' || true
+                'Storage::|storePublicly|storeAs\(|store\(|putFile|UploadedFile|move\(|public_path\(|storage_path\(|->store' || true
 
             echo
             echo "=== Storage links and container initialization ==="
