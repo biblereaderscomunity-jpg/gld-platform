@@ -102,3 +102,5 @@ jobs:
           php artisan migrate:fresh --force
           mkdir -p tests/Unit
           ./vendor/bin/phpunit --testdox
+
+# CI refresh: run validation after dependency lockfile generation.

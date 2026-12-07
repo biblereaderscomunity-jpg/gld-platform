@@ -129,3 +129,5 @@ jobs:
           name: gld-security-audit
           path: gld-security-audit.txt
           retention-days: 7
+
+# CI refresh: run validation after dependency lockfile generation.

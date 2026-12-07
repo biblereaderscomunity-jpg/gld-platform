@@ -51,3 +51,5 @@ jobs:
           tags: gld-platform:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+# CI refresh: run validation after dependency lockfile generation.
