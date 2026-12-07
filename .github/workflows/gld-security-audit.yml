@@ -119,6 +119,30 @@ jobs:
               xargs -0 grep -nHE \
                 'approved|approval|requires_changes|Financial' || true
 
+            echo
+            echo "=== Laravel filesystem configuration (selected non-secret settings) ==="
+            if [ -f config/filesystems.php ]; then
+              grep -nE "'default'|'local'|'public'|'root'|'url'|'visibility'|'links'|storage_path|public_path" config/filesystems.php || true
+            else
+              echo "config/filesystems.php not found"
+            fi
+
+            echo
+            echo "=== File upload and storage usage in application code ==="
+            find app routes config -type f \\( -name '*.php' -o -name '*.js' \\) -print0 2>/dev/null |
+              xargs -0 -r grep -nHE \
+                'Storage::|storePublicly|storeAs\\(|store\\(|putFile|UploadedFile|move\\(|public_path\\(|storage_path\\(|->store' || true
+
+            echo
+            echo "=== Storage links and container initialization ==="
+            for file in docker/entrypoint.sh docker-entrypoint.sh; do
+              if [ -f "$file" ]; then
+                echo "--- $file ---"
+                grep -nHE 'storage:link|storage_path|public_path|chown|mkdir|storage/app' "$file" || true
+              fi
+            done
+            grep -nHE 'storage:link|storage/app/public|public/storage' Dockerfile railway.toml 2>/dev/null || true
+
           } > "$report"
 
           cat "$report"
