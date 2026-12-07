@@ -50,6 +50,12 @@ jobs:
             --prefer-dist \
             --no-progress
 
+      - name: Audit locked Composer dependencies
+        working-directory: ${{ runner.temp }}/gld-project
+        run: |
+          set -eu
+          composer audit --locked --no-interaction
+
       - name: Generate security inventory
         working-directory: ${{ runner.temp }}/gld-project
         env:
