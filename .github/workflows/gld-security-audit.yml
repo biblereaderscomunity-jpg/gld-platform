@@ -1,0 +1,125 @@
+
+name: GLD Security Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - gld-consolidation
+    paths:
+      - 'GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip'
+      - '.github/workflows/gld-security-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  security-inventory:
+    name: GLD security inventory
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout consolidation branch
+        uses: actions/checkout@v4
+        with:
+          ref: gld-consolidation
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          extensions: mbstring, bcmath, pdo_pgsql, zip
+
+      - name: Extract GLD source
+        run: |
+          mkdir -p "$RUNNER_TEMP/gld-project"
+          unzip -q GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip \
+            -d "$RUNNER_TEMP/gld-project"
+
+          test -f "$RUNNER_TEMP/gld-project/artisan"
+          test -f "$RUNNER_TEMP/gld-project/composer.json"
+
+          cp composer.lock "$RUNNER_TEMP/gld-project/composer.lock"
+
+      - name: Install dependencies
+        working-directory: ${{ runner.temp }}/gld-project
+        run: |
+          composer install \
+            --no-interaction \
+            --prefer-dist \
+            --no-progress
+
+      - name: Generate security inventory
+        working-directory: ${{ runner.temp }}/gld-project
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+        run: |
+          set -eu
+
+          report="$GITHUB_WORKSPACE/gld-security-audit.txt"
+
+          {
+            echo "GLD SECURITY AUDIT"
+            echo "Read-only static inventory"
+            echo "This report does not certify security."
+            echo
+
+            echo "=== Relevant routes and middleware ==="
+            php artisan route:list --json |
+              jq -r '
+                .[]
+                | select(
+                    (.uri + " " + (.name // ""))
+                    | test(
+                        "user|admin|finance|fund|transaction|report|country|contact|permission";
+                        "i"
+                      )
+                  )
+                | [
+                    .method,
+                    .uri,
+                    (.name // "-"),
+                    (.middleware | join(","))
+                  ]
+                | @tsv
+              '
+
+            echo
+            echo "=== Relevant controller files ==="
+            find app/Http/Controllers \
+              -type f -name '*.php' -print0 |
+              xargs -0 grep -IlE \
+                'authorize\(|Gate::|can:|country_id|countryId|approved|approval|requires_changes|Financial' |
+              sort
+
+            echo
+            echo "=== Authorization and country-scope markers ==="
+            find app/Http/Controllers \
+              -type f -name '*.php' -print0 |
+              xargs -0 grep -nHE \
+                'authorize\(|Gate::|can:|country_id|countryId' || true
+
+            echo
+            echo "=== Financial approval markers ==="
+            find app/Http/Controllers \
+              -type f -name '*.php' -print0 |
+              xargs -0 grep -nHE \
+                'approved|approval|requires_changes|Financial' || true
+
+          } > "$report"
+
+          cat "$report"
+
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: gld-security-audit
+          path: gld-security-audit.txt
+          retention-days: 7
