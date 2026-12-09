@@ -45,7 +45,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq-dev libonig-dev libzip-dev curl \
     && docker-php-ext-install mbstring pdo_pgsql bcmath opcache \
     && rm -rf /var/lib/apt/lists/*
-ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr PORT=8080
+ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr PORT=3000
 COPY --from=vendor /app /app
 COPY --from=assets /app/public/build /app/public/build
 RUN set -eux; \
@@ -53,6 +53,6 @@ RUN set -eux; \
     chown -R www-data:www-data storage bootstrap/cache; \
     chmod -R ug+rwx storage bootstrap/cache
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=5 CMD curl --fail --silent http://127.0.0.1:${PORT:-8080}/up >/dev/null || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=5 CMD curl --fail --silent http://127.0.0.1:${PORT:-3000}/up >/dev/null || exit 1
 # One PHP server worker is intentional for the 256 MB pilot limit.
-CMD ["sh", "-c", "exec php artisan serve --host=0.0.0.0 --port=${PORT:-8080}"]
+CMD ["sh", "-c", "exec php artisan serve --host=0.0.0.0 --port=${PORT:-3000}"]
