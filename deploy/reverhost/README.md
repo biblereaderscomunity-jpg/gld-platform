@@ -40,7 +40,7 @@ enabling any financial-document workflow.
    `APP_ENV=production`, `APP_DEBUG=false`, and `LOG_CHANNEL=stderr`.
    Never commit real values.
 4. Check the provider's required port setting. The container listens on
-   `PORT` (default 8080) and exposes Laravel's `/up` health endpoint.
+   `PORT` (default 3000) and exposes Laravel's `/up` health endpoint.
 5. Use a disposable/test database first. Verify login, dashboard, API,
    queue/background needs, and resource usage before considering any data move.
 6. Configure and verify external S3-compatible storage for private uploads
