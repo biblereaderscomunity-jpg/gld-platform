@@ -33,7 +33,7 @@ enabling any financial-document workflow.
 1. Create a separate Reverhost app from repository
    `biblereaderscomunity-jpg/gld-platform`, branch
    `gld-reverhost-migration`.
-2. Select the custom Dockerfile path `Dockerfile.reverhost`.
+2. In the app's **Build** tab, upload or set the Dockerfile from `Dockerfile.reverhost`. Important: Reverhost does not automatically use a Dockerfile merely because it is in GitHub; the Dockerfile must be stored on the Reverhost app. The app must listen on `0.0.0.0:$PORT` (Reverhost defaults to port 3000).
 3. Add secrets in the Reverhost dashboard only: `APP_KEY`,
    `DATABASE_URL` (or the provider's documented database URL variable),
    `GLD_ADMIN_EMAIL`, and `GLD_ADMIN_PASSWORD`. Also set
