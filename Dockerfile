@@ -32,6 +32,8 @@ RUN set -eux; \
     test -f /src/app/database/seeders/DatabaseSeeder.php; \
     test -s /tmp/composer.lock; \
     test -s /tmp/package-lock.json; \
+    test -s /tmp/DatabaseSeeder.php; \
+    test -s /tmp/GldInternationalAdminSeeder.php; \
     cp /tmp/composer.lock /src/app/composer.lock; \
     cp /tmp/package-lock.json /src/app/package-lock.json; \
     cp /tmp/DatabaseSeeder.php /src/app/database/seeders/DatabaseSeeder.php; \
