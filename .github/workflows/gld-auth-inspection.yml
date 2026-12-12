@@ -2,6 +2,9 @@ name: GLD Auth Source Inspection
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - gld-consolidation
 
 permissions:
   contents: read
