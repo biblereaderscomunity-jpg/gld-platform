@@ -1,0 +1,60 @@
+name: GLD Auth Source Inspection
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-auth:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout consolidation branch
+        uses: actions/checkout@v4
+        with:
+          ref: gld-consolidation
+
+      - name: Extract and collect authentication source
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip"
+          test -s "$ZIP"
+          mkdir -p /tmp/gld-source
+          unzip -q "$ZIP" -d /tmp/gld-source
+          ROOT="$(find /tmp/gld-source -type f -name artisan -printf '%h\n' | head -n 1)"
+          test -n "$ROOT"
+          mkdir -p inspection
+          for f in routes/web.php routes/api.php; do
+            if [ -f "$ROOT/$f" ]; then
+              mkdir -p "inspection/$(dirname "$f")"
+              cp "$ROOT/$f" "inspection/$f"
+            fi
+          done
+          {
+            echo "=== Files matching dashboard/auth/login/token references ==="
+            grep -RIlE 'gld_dashboard_auth|gld_api_token|dashboard\.login|dashboard\.auth|Auth::attempt|Hash::check|/dashboard|function login|function authenticate' \
+              "$ROOT/app" "$ROOT/resources/views" "$ROOT/resources/js" "$ROOT/public" 2>/dev/null | sort || true
+          } > inspection/MATCHED_FILES.txt
+          while IFS= read -r file; do
+            [ -f "$file" ] || continue
+            rel="${file#"$ROOT"/}"
+            case "$rel" in
+              app/Http/Controllers/*|app/Http/Middleware/*|resources/views/*|resources/js/*|public/*)
+                mkdir -p "inspection/$(dirname "$rel")"
+                cp "$file" "inspection/$rel"
+                ;;
+            esac
+          done < <(grep -RIlE 'gld_dashboard_auth|gld_api_token|dashboard\.login|dashboard\.auth|Auth::attempt|Hash::check|/dashboard|function login|function authenticate' \
+            "$ROOT/app" "$ROOT/resources/views" "$ROOT/resources/js" "$ROOT/public" 2>/dev/null || true)
+          echo "Extracted Laravel root: $ROOT" > inspection/README.txt
+          find inspection -type f -print | sort >> inspection/README.txt
+
+      - name: Upload inspection files
+        uses: actions/upload-artifact@v4
+        with:
+          name: gld-auth-source-inspection
+          path: inspection/
+          if-no-files-found: error
+          retention-days: 7
