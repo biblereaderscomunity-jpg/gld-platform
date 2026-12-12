@@ -51,6 +51,19 @@ jobs:
             esac
           done < <(grep -RIlE 'gld_dashboard_auth|gld_api_token|dashboard\.login|dashboard\.auth|Auth::attempt|Hash::check|/dashboard|function login|function authenticate' \
             "$ROOT/app" "$ROOT/resources/views" "$ROOT/resources/js" "$ROOT/public" 2>/dev/null || true)
+          # Include the authorization and token infrastructure used after login.
+          for rel in app/Http/Controllers/Api/V1/Admin/DashboardController.php app/Models/User.php bootstrap/app.php app/Providers/AppServiceProvider.php app/Providers/AuthServiceProvider.php config/auth.php config/sanctum.php; do
+            if [ -f "$ROOT/$rel" ]; then
+              mkdir -p "inspection/$(dirname "$rel")"
+              cp "$ROOT/$rel" "inspection/$rel"
+            fi
+          done
+          find "$ROOT/database/migrations" -type f -iname '*personal*access*token*' -o -iname '*create_users_table*' 2>/dev/null | while IFS= read -r file; do
+            rel="${file#"$ROOT"/}"
+            mkdir -p "inspection/$(dirname "$rel")"
+            cp "$file" "inspection/$rel"
+          done
+          grep -RInE 'Gate::define|Gate::before|view-international-dashboard|auth:sanctum|Sanctum::|HasApiTokens' "$ROOT/app" "$ROOT/bootstrap" 2>/dev/null > inspection/AUTHORIZATION_REFERENCES.txt || true
           echo "Extracted Laravel root: $ROOT" > inspection/README.txt
           find inspection -type f -print | sort >> inspection/README.txt
 
