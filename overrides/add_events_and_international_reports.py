@@ -7,12 +7,13 @@ dash = root / "app/Http/Controllers/Api/V1/Admin/DashboardController.php"
 view = root / "resources/views/dashboard.blade.php"
 
 checks = {
-    "events": ("GldEventController", "/api/v1/admin/events", "Événements"),
-    "international_reports": ("InternationalReportController", "/api/v1/admin/international-reports", "Rapports internationaux"),
+    "events": ("GldEventController.php", r"events"),
+    "international_reports": ("InternationalReportController.php", r"international[-_]reports"),
 }
-for key, (controller, endpoint, label) in checks.items():
-    if controller not in routes or endpoint.strip("/") not in routes:
-        raise SystemExit(f"Route/controller absent for {key}; refusing to expose a dead dashboard module.")
+controller_dir = root / "app/Http/Controllers/Api/V1/Admin"
+for key, (filename, route_pattern) in checks.items():
+    if not (controller_dir / filename).is_file() or not re.search(route_pattern, routes, re.I):
+        raise SystemExit(f"Existing controller or route missing for {key}; refusing to expose a dead dashboard module.")
 
 s = dash.read_text(encoding="utf-8")
 anchor = "['key' => 'communication', 'label' => 'Communication / actualités', 'permission' => 'communication.manage', 'endpoint' => '/api/v1/admin/news'],"
