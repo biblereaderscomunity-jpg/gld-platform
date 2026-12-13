@@ -4,6 +4,7 @@ builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"
 
 [deploy]
+preDeployCommand = "php artisan db:seed --class=Database\\\\Seeders\\\\CountryCatalogSeeder --force"
 healthcheckPath = "/up"
 healthcheckTimeout = 60
 restartPolicyType = "ON_FAILURE"
