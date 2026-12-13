@@ -5,7 +5,7 @@
 FROM node:22-bookworm-slim AS source
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends unzip python3 \
+    && apt-get install -y --no-install-recommends unzip python3 python3-pip \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /src
@@ -22,12 +22,15 @@ COPY overrides/focus_edit_form.py /tmp/focus_edit_form.py
 COPY overrides/gld_persistent_media.py /tmp/gld_persistent_media.py
 COPY overrides/fix_country_and_testimonies.py /tmp/fix_country_and_testimonies.py
 COPY overrides/add_events_and_international_reports.py /tmp/add_events_and_international_reports.py
+COPY overrides/generate_country_catalog.py /tmp/generate_country_catalog.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
     test -s /tmp/package-lock.json; \
     mkdir -p /src/app; \
     unzip -q /tmp/gld.zip -d /src/app; \
+    python3 -m pip install --break-system-packages --no-cache-dir pycountry; \
+    python3 /tmp/generate_country_catalog.py /src/app; \
     test -f /src/app/artisan; \
     test -f /src/app/composer.json; \
     test -f /src/app/package.json; \
