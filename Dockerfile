@@ -45,7 +45,7 @@ import subprocess
 view = Path("/src/app/resources/views/dashboard.blade.php")
 source = view.read_text(encoding="utf-8")
 source, replacements = re.subn(
-    r"(?m)^async[ \\t]*\\r?\\n(?=async function openContactsManagement\\s*\\()",
+    r"(?m)^async[ \t]*\r?\n(?=async function openContactsManagement\s*\()",
     "",
     source,
     count=1,
@@ -53,7 +53,7 @@ source, replacements = re.subn(
 if replacements != 1:
     raise SystemExit("Expected exactly one orphaned async token before openContactsManagement; refusing an unsafe patch.")
 
-scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
+scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
 if len(scripts) != 1:
     raise SystemExit(f"Expected one inline dashboard script, found {len(scripts)}.")
 script_path = Path("/tmp/gld-dashboard-inline.js")
