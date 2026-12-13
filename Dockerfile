@@ -18,6 +18,7 @@ COPY database/seeders/GldInternationalAdminSeeder.php /tmp/GldInternationalAdmin
 COPY overrides/restore_archives.py /tmp/restore_archives.py
 COPY overrides/lazy_module_tabs.py /tmp/lazy_module_tabs.py
 COPY overrides/diagnose_dashboard_auth.py /tmp/diagnose_dashboard_auth.py
+COPY overrides/focus_edit_form.py /tmp/focus_edit_form.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -40,7 +41,8 @@ RUN set -eux; \
     cp /tmp/GldInternationalAdminSeeder.php /src/app/database/seeders/GldInternationalAdminSeeder.php; \
     python3 /tmp/restore_archives.py /src/app; \
     python3 /tmp/lazy_module_tabs.py /src/app; \
-    python3 /tmp/diagnose_dashboard_auth.py /src/app
+    python3 /tmp/diagnose_dashboard_auth.py /src/app; \
+    python3 /tmp/focus_edit_form.py /src/app
 
 # Repair the orphaned async token in the bundled dashboard JavaScript.
 # Validate the complete inline script before the image can build.
