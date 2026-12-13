@@ -67,7 +67,7 @@ if old_active not in source:
 source = source.replace(old_active, new_active, 1)
 
 # Organisation opens with navigation only. Data is fetched only after a subsection is selected.
-org_pattern = re.compile(r"async function openOrganization\\(\\)\\s*\\{.*?\\n\\}\\n\\nwindow\\.openOrganizationSection=function\\(kind\\)\\{", re.S)
+org_pattern = re.compile(r"async function openOrganization\(\)\s*\{.*?\n\}\n\nwindow\.openOrganizationSection=function\(kind\)\{", re.S)
 org_replacement = """async function openOrganization(){
  $('moduleView').classList.remove('hidden');
  $('moduleView').innerHTML='<div class="card"><div class="toolbar"><h2 style="margin:0">Organisation GLD</h2><button type="button" onclick="closeModule()">Retour au tableau de bord</button></div><p class="status">Choisissez une seule rubrique. Ses données seront chargées à la demande.</p><nav id="gldOrgTabs" class="toolbar" aria-label="Rubriques de l’organisation"></nav><div id="gldOrgContent" aria-live="polite"></div></div>';
