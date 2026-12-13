@@ -14,6 +14,7 @@ COPY composer.lock /tmp/composer.lock
 COPY package-lock.json /tmp/package-lock.json
 COPY database/seeders/DatabaseSeeder.php /tmp/DatabaseSeeder.php
 COPY database/seeders/GldInternationalAdminSeeder.php /tmp/GldInternationalAdminSeeder.php
+COPY overrides/restore_archives.py /tmp/restore_archives.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -33,7 +34,8 @@ RUN set -eux; \
     cp /tmp/composer.lock /src/app/composer.lock; \
     cp /tmp/package-lock.json /src/app/package-lock.json; \
     cp /tmp/DatabaseSeeder.php /src/app/database/seeders/DatabaseSeeder.php; \
-    cp /tmp/GldInternationalAdminSeeder.php /src/app/database/seeders/GldInternationalAdminSeeder.php
+    cp /tmp/GldInternationalAdminSeeder.php /src/app/database/seeders/GldInternationalAdminSeeder.php; \
+    python3 /tmp/restore_archives.py /src/app
 
 # Repair the orphaned async token in the bundled dashboard JavaScript.
 # Validate the complete inline script before the image can build.
