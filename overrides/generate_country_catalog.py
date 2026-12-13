@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 import sys
 
 try:
@@ -10,18 +11,16 @@ root = Path(sys.argv[1])
 target = root / "database/seeders/CountryCatalogSeeder.php"
 countries = sorted(pycountry.countries, key=lambda country: country.name)
 
-def php(value):
-    if value is None:
-        return "null"
-    return "'" + str(value).replace("\\", "\\\\").replace("'", "\\'") + "'"
-
-rows = []
-for country in countries:
-    rows.append(
-        "            ['name' => " + php(country.name)
-        + ", 'iso_code' => " + php(country.alpha_2)
-        + ", 'primary_currency' => null, 'status' => 'active'],"
-    )
+rows = [
+    {
+        "name": country.name,
+        "iso_code": country.alpha_2,
+        "primary_currency": None,
+        "status": "active",
+    }
+    for country in countries
+]
+payload = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
 
 source = """<?php
 
@@ -35,9 +34,10 @@ class CountryCatalogSeeder extends Seeder
 {
     public function run(): void
     {
-        $countries = [
-""" + "\\n".join(rows) + """
-        ];
+        $countries = json_decode(<<<'GLD_COUNTRIES'
+""" + payload + """
+GLD_COUNTRIES
+        , true, 512, JSON_THROW_ON_ERROR);
 
         // Check all rows, including soft-deleted ones, so archived countries stay archived.
         $existing = DB::table('countries')
