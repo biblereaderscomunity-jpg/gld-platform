@@ -21,6 +21,7 @@ COPY overrides/diagnose_dashboard_auth.py /tmp/diagnose_dashboard_auth.py
 COPY overrides/focus_edit_form.py /tmp/focus_edit_form.py
 COPY overrides/gld_persistent_media.py /tmp/gld_persistent_media.py
 COPY overrides/fix_country_and_testimonies.py /tmp/fix_country_and_testimonies.py
+COPY overrides/add_events_and_international_reports.py /tmp/add_events_and_international_reports.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -45,6 +46,7 @@ RUN set -eux; \
     python3 /tmp/gld_persistent_media.py /src/app; \
     python3 /tmp/lazy_module_tabs.py /src/app; \
     python3 /tmp/fix_country_and_testimonies.py /src/app; \
+    python3 /tmp/add_events_and_international_reports.py /src/app; \
     python3 /tmp/diagnose_dashboard_auth.py /src/app; \
     python3 /tmp/focus_edit_form.py /src/app
 
