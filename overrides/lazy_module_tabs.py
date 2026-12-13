@@ -115,3 +115,16 @@ source = source.replace(needle, replace, 1)
 source = source.replace(" $('moduleView').innerHTML=", " $('moduleView').innerHTML=", 1)
 view.write_text(source, encoding="utf-8")
 print("GLD selected-subsection refresh and on-demand Organisation loading installed.")
+
+org_render_marker = " $('moduleView').innerHTML=" + chr(96) + '<div class="card"><div class="toolbar"><h2 style="margin:0">' + chr(36) + '{esc(cfg.title)}'
+if org_render_marker not in source:
+    raise SystemExit("Could not redirect the Organisation section renderer into its active content panel.")
+source = source.replace(org_render_marker, org_render_marker.replace("$('moduleView')", "$('gldOrgContent')"), 1)
+
+if "/* GLD lazy organisation tabs */" not in source:
+    source = source.replace("</style>", """
+        /* GLD lazy organisation tabs */
+        #gldOrgTabs{display:flex;gap:8px;overflow-x:auto}
+        #gldOrgTabs button{flex:0 0 auto;white-space:nowrap}
+        #gldOrgTabs button[aria-pressed="true"]{background:var(--navy);color:#fff}
+    </style>""", 1)
