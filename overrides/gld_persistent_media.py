@@ -20,6 +20,7 @@ replacements = [
     ("'storage_disk'=>'local'", "'storage_disk'=>'gld_media'"),
     ("$file->store('gld/gallery/'.$item->id,'local')", "$file->store('gld/gallery/'.$item->id,'gld_media')"),
     ("'disk'=>'local'", "'disk'=>'gld_media'"),
+    ("Storage::disk('local')->delete($path)", "Storage::disk('gld_media')->delete($path)"),
 ]
 for old, new in replacements:
     if new in source:
@@ -29,7 +30,7 @@ for old, new in replacements:
     source = source.replace(old, new, 1)
 controller.write_text(source, encoding='utf-8')
 
-# Initialize permissions at startup because Railway mounts the volume after image creation.
+# Initialize write permissions after Railway mounts its persistent volume.
 entrypoint = root / 'docker/entrypoint.sh'
 source = entrypoint.read_text(encoding='utf-8')
 marker = '# GLD persistent media volume permissions'
@@ -41,4 +42,25 @@ if marker not in source:
     source = ''.join(lines)
 entrypoint.write_text(source, encoding='utf-8')
 
-print('GLD uploads now use the persistent Railway volume at /data/gld-media; startup sets write permissions.')
+# Preserve the created draft ID after a failed transfer so retrying does not create duplicates.
+view = root / 'resources/views/dashboard.blade.php'
+source = view.read_text(encoding='utf-8')
+old = """try{const r=await api(path,{method:'POST',body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.message||Object.values(d.errors||{}).flat().join(' ')||`Erreur ${r.status}`);
+   const selectedFiles=form.elements.namedItem('gld_media_files')?.files;
+   if(selectedFiles?.length){
+     const record=d.resource||d;const recordId=record.id;"""
+new = """try{let d={};if(form.dataset.pendingRecordId){d={id:Number(form.dataset.pendingRecordId)};}else{const r=await api(path,{method:'POST',body:JSON.stringify(payload)});d=await r.json();if(!r.ok)throw new Error(d.message||Object.values(d.errors||{}).flat().join(' ')||`Erreur ${r.status}`);const created=d.resource||d;if(created.id)form.dataset.pendingRecordId=String(created.id);}
+   const selectedFiles=form.elements.namedItem('gld_media_files')?.files;
+   if(selectedFiles?.length){
+     const record=d.resource||d;const recordId=record.id||Number(form.dataset.pendingRecordId);"""
+if old not in source:
+    raise SystemExit('Could not locate the exact dashboard upload retry block; refusing patch.')
+source = source.replace(old, new, 1)
+needle = "   feedback.className='form-feedback success';feedback.textContent='Enregistré. Les fichiers sont associés au brouillon. Le contenu reste soumis au circuit de validation GLD.';form.reset();"
+replacement = "   delete form.dataset.pendingRecordId;feedback.className='form-feedback success';feedback.textContent='Enregistré. Les fichiers sont associés au brouillon. Le contenu reste soumis au circuit de validation GLD.';form.reset();"
+if needle not in source:
+    raise SystemExit('Could not locate successful draft save cleanup anchor.')
+source = source.replace(needle, replacement, 1)
+view.write_text(source, encoding='utf-8')
+
+print('GLD uploads now use the persistent Railway volume at /data/gld-media; retry preserves the same draft ID.')
