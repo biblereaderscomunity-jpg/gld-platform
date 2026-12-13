@@ -4,7 +4,7 @@
 FROM node:22-bookworm-slim AS source
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends unzip \
+    && apt-get install -y --no-install-recommends unzip python3 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /src
@@ -34,6 +34,34 @@ RUN set -eux; \
     cp /tmp/package-lock.json /src/app/package-lock.json; \
     cp /tmp/DatabaseSeeder.php /src/app/database/seeders/DatabaseSeeder.php; \
     cp /tmp/GldInternationalAdminSeeder.php /src/app/database/seeders/GldInternationalAdminSeeder.php
+
+# Repair the orphaned async token in the bundled dashboard JavaScript.
+# Validate the complete inline script before the image can build.
+RUN python3 - <<'PY'
+from pathlib import Path
+import re
+import subprocess
+
+view = Path("/src/app/resources/views/dashboard.blade.php")
+source = view.read_text(encoding="utf-8")
+source, replacements = re.subn(
+    r"(?m)^async[ \\t]*\\r?\\n(?=async function openContactsManagement\\s*\\()",
+    "",
+    source,
+    count=1,
+)
+if replacements != 1:
+    raise SystemExit("Expected exactly one orphaned async token before openContactsManagement; refusing an unsafe patch.")
+
+scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
+if len(scripts) != 1:
+    raise SystemExit(f"Expected one inline dashboard script, found {len(scripts)}.")
+script_path = Path("/tmp/gld-dashboard-inline.js")
+script_path.write_text(scripts[0], encoding="utf-8")
+subprocess.run(["node", "--check", str(script_path)], check=True)
+view.write_text(source, encoding="utf-8")
+print("GLD dashboard JavaScript syntax repaired and verified.")
+PY
 
 FROM node:22-bookworm-slim AS assets
 
