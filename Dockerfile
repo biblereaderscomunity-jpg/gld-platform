@@ -1,5 +1,6 @@
 
 # GLD Platform — Railway build from the consolidated Laravel source ZIP.
+# Validation gate: selected dashboard subsections are lazy-loaded before JS syntax checks.
 
 FROM node:22-bookworm-slim AS source
 
