@@ -19,6 +19,7 @@ COPY overrides/restore_archives.py /tmp/restore_archives.py
 COPY overrides/lazy_module_tabs.py /tmp/lazy_module_tabs.py
 COPY overrides/diagnose_dashboard_auth.py /tmp/diagnose_dashboard_auth.py
 COPY overrides/focus_edit_form.py /tmp/focus_edit_form.py
+COPY overrides/gld_persistent_media.py /tmp/gld_persistent_media.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -40,6 +41,7 @@ RUN set -eux; \
     cp /tmp/DatabaseSeeder.php /src/app/database/seeders/DatabaseSeeder.php; \
     cp /tmp/GldInternationalAdminSeeder.php /src/app/database/seeders/GldInternationalAdminSeeder.php; \
     python3 /tmp/restore_archives.py /src/app; \
+    python3 /tmp/gld_persistent_media.py /src/app; \
     python3 /tmp/lazy_module_tabs.py /src/app; \
     python3 /tmp/diagnose_dashboard_auth.py /src/app; \
     python3 /tmp/focus_edit_form.py /src/app
