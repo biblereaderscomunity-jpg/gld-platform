@@ -22,8 +22,10 @@ jobs:
           test -s "$ZIP"
           mkdir -p /tmp/gld-src audit-source
           unzip -q "$ZIP" -d /tmp/gld-src
-          ROOT="$(find /tmp/gld-src -type f -name artisan -printf '%h\\n' | head -n 1)"
-          test -n "$ROOT"
+          ARTISAN="$(find /tmp/gld-src -type f -name artisan -print -quit)"
+          test -n "$ARTISAN"
+          ROOT="$(dirname "$ARTISAN")"
+          echo "Laravel source root: $ROOT"
           for dir in app routes resources database/migrations database/seeders tests; do
             if [ -d "$ROOT/$dir" ]; then
               mkdir -p "audit-source/$dir"
@@ -36,6 +38,7 @@ jobs:
           find audit-source -type f | sort > audit-source/FILE_INDEX.txt
           echo "Laravel root: $ROOT" > audit-source/README.txt
           echo "Collected source files: $(find audit-source -type f | wc -l)" >> audit-source/README.txt
+          test "$(find audit-source -type f | wc -l)" -gt 10
       - name: Upload full source
         uses: actions/upload-artifact@v4
         with:
