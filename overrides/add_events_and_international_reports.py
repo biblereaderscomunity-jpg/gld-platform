@@ -30,7 +30,7 @@ if additions:
 v = view.read_text(encoding="utf-8")
 # Add the exact GET collection endpoints to the lazy subsection map.
 if "international_reports:" not in v or "events:" not in v:
-    m = re.search(r"(const\\s+moduleViews\\s*=\\s*\\{)", v)
+    m = re.search(r"(const\s+moduleViews\s*=\s*\{)", v)
     if not m:
         raise SystemExit("Lazy moduleViews map not found; refusing to guess its structure.")
     start = m.end()
@@ -42,7 +42,7 @@ if "international_reports:" not in v or "events:" not in v:
         ch = v[i]
         if quote:
             if escaped: escaped = False
-            elif ch == "\\\\": escaped = True
+            elif ch == "\\": escaped = True
             elif ch == quote: quote = None
         else:
             if ch in ("'", '"', "`"): quote = ch
