@@ -18,7 +18,7 @@ jobs:
           mkdir -p /tmp/gld-src
           unzip -q GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip -d /tmp/gld-src
           mkdir -p inspection
-          find /tmp/gld-src -type f \( -path '*/resources/views/dashboard.blade.php' -o -path '*/routes/api.php' -o -path '*/routes/web.php' -o -path '*/app/Http/Controllers/*' -o -path '*/app/Models/*' -o -path '*/config/filesystems.php' \) -print0 | while IFS= read -r -d '' f; do
+          find /tmp/gld-src -type f \( -path '*/resources/views/dashboard.blade.php' -o -path '*/routes/api.php' -o -path '*/routes/web.php' -o -path '*/app/Http/Controllers/*' -o -path '*/app/Models/*' -o -path '*/config/filesystems.php' -o -path '*/database/migrations/*' \) -print0 | while IFS= read -r -d '' f; do
             rel="${f#/tmp/gld-src/}"
             mkdir -p "inspection/$(dirname "$rel")"
             cp "$f" "inspection/$rel"
