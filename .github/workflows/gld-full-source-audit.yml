@@ -1,0 +1,45 @@
+name: GLD Full Source Audit
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - gld-consolidation
+permissions:
+  contents: read
+jobs:
+  collect-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout consolidation branch
+        uses: actions/checkout@v4
+        with:
+          ref: gld-consolidation
+      - name: Extract Laravel source for review
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip"
+          test -s "$ZIP"
+          mkdir -p /tmp/gld-src audit-source
+          unzip -q "$ZIP" -d /tmp/gld-src
+          ROOT="$(find /tmp/gld-src -type f -name artisan -printf '%h\\n' | head -n 1)"
+          test -n "$ROOT"
+          for dir in app routes resources database/migrations database/seeders tests; do
+            if [ -d "$ROOT/$dir" ]; then
+              mkdir -p "audit-source/$dir"
+              cp -a "$ROOT/$dir/." "audit-source/$dir/"
+            fi
+          done
+          for file in composer.json phpunit.xml artisan; do
+            if [ -f "$ROOT/$file" ]; then cp "$ROOT/$file" "audit-source/$file"; fi
+          done
+          find audit-source -type f | sort > audit-source/FILE_INDEX.txt
+          echo "Laravel root: $ROOT" > audit-source/README.txt
+          echo "Collected source files: $(find audit-source -type f | wc -l)" >> audit-source/README.txt
+      - name: Upload full source
+        uses: actions/upload-artifact@v4
+        with:
+          name: gld-full-source-audit
+          path: audit-source/
+          if-no-files-found: error
+          retention-days: 7
