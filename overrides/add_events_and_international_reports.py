@@ -57,7 +57,7 @@ if "international_reports:" not in v or "events:" not in v:
         entries.append(" events:[['Événements','/api/v1/admin/events']],")
     if "international_reports:" not in v:
         entries.append(" international_reports:[['Rapports internationaux','/api/v1/admin/international-reports']],")
-    v = v[:i-1] + "".join(entries) + v[i-1:]
+    separator = "" if v[:i-1].rstrip().endswith(",") else ","\n    v = v[:i-1] + separator + "".join(entries) + v[i-1:]
     view.write_text(v, encoding="utf-8")
 
 print("GLD events and international reports modules wired to their existing GET endpoints.")
