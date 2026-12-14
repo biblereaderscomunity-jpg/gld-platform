@@ -26,6 +26,7 @@ COPY overrides/generate_country_catalog.py /tmp/generate_country_catalog.py
 COPY overrides/secure_gallery_publication.py /tmp/secure_gallery_publication.py
 COPY overrides/collaboration_chat_ui.py /tmp/collaboration_chat_ui.py
 COPY overrides/livekit_collaboration.py /tmp/livekit_collaboration.py
+COPY overrides/training_management_ui.py /tmp/training_management_ui.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -57,7 +58,8 @@ RUN set -eux; \
     python3 /tmp/diagnose_dashboard_auth.py /src/app; \
     python3 /tmp/focus_edit_form.py /src/app; \
     python3 /tmp/collaboration_chat_ui.py /src/app; \
-    python3 /tmp/livekit_collaboration.py /src/app
+    python3 /tmp/livekit_collaboration.py /src/app; \
+    python3 /tmp/training_management_ui.py /src/app
 
 # Repair the orphaned async token in the bundled dashboard JavaScript.
 # Validate the complete inline script before the image can build.
