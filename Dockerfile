@@ -23,6 +23,7 @@ COPY overrides/gld_persistent_media.py /tmp/gld_persistent_media.py
 COPY overrides/fix_country_and_testimonies.py /tmp/fix_country_and_testimonies.py
 COPY overrides/add_events_and_international_reports.py /tmp/add_events_and_international_reports.py
 COPY overrides/generate_country_catalog.py /tmp/generate_country_catalog.py
+COPY overrides/secure_gallery_publication.py /tmp/secure_gallery_publication.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -31,6 +32,7 @@ RUN set -eux; \
     unzip -q /tmp/gld.zip -d /src/app; \
     python3 -m pip install --break-system-packages --no-cache-dir pycountry; \
     python3 /tmp/generate_country_catalog.py /src/app; \
+    python3 /tmp/secure_gallery_publication.py /src/app; \
     test -f /src/app/artisan; \
     test -f /src/app/composer.json; \
     test -f /src/app/package.json; \
