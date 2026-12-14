@@ -5,15 +5,6 @@ root = Path(sys.argv[1])
 view = root / "resources/views/dashboard.blade.php"
 source = view.read_text(encoding="utf-8")
 
-learner_anchor = "  '/api/v1/admin/training/courses':{title:'Créer une formation',fields:[['code','Code unique','text',true],['title','Titre','text',true],['description','Description','textarea'],['course_type','Type','select',true,['biblical','practical','operational']],['delivery_mode','Mode','select',true,['in_person','online','hybrid']],['language','Langue (code, ex. fr)','text',true],['duration_hours','Durée en heures','number'],['status','Statut initial','select',false,['draft','published','active']]]},"
-learner_entry = """
-  '/api/v1/admin/training/learners':{title:'Ajouter un apprenant',fields:[['full_name','Nom complet','text',true],['email','Adresse e-mail','email'],['phone','Téléphone','tel'],['country_id','ID du pays (si connu)','number'],['organizational_unit_id','ID de l’unité organisationnelle (si connue)','number'],['preferred_language','Langue préférée (ex. fr)','text'],['private_notes','Notes administratives privées','textarea']]},
-"""
-if "'/api/v1/admin/training/learners':{title:" not in source:
-    if learner_anchor not in source:
-        raise SystemExit("Training course form anchor not found; no changes applied.")
-    source = source.replace(learner_anchor, learner_anchor + learner_entry, 1)
-
 marker = " if ((m.key||'').toLowerCase().includes('mission')) {"
 if marker not in source:
     raise SystemExit("Mission archive insertion point not found; run after lazy_module_tabs.py.")
@@ -72,7 +63,7 @@ workspace = r"""
    }
    function trainingPayload(form){
      const p=Object.fromEntries(new FormData(form).entries());
-     ['country_id','capacity','duration_hours','maximum_score','score'].forEach(k=>{if(p[k]!==undefined&&p[k]!=='')p[k]=Number(p[k]);});
+     ['country_id','organizational_unit_id','capacity','duration_hours','maximum_score','score'].forEach(k=>{if(p[k]!==undefined&&p[k]!=='')p[k]=Number(p[k]);});
      ['starts_at','ends_at'].forEach(k=>{if(p[k])p[k]=p[k].replace('T',' ')+':00';});
      return p;
    }
@@ -105,7 +96,16 @@ workspace = r"""
        await trainingCatalogOptions();
        bindTrainingForm('gldTrainingSessionForm',async p=>{const id=p.course_id;delete p.course_id;await trainingJson('/api/v1/admin/training/courses/'+id+'/sessions',{method:'POST',body:JSON.stringify(p)});});
      }else if(kind==='enrollments'){
-       host.innerHTML='<div class="admin-form"><h3>Inscrire un apprenant</h3><form id="gldTrainingEnrollForm"><div class="form-grid">'+
+       host.innerHTML='<div class="admin-form"><h3>Ajouter un apprenant</h3><form id="gldTrainingLearner"><div class="form-grid">'+
+       '<div class="field"><label>Nom complet</label><input name="full_name" required maxlength="180"></div>'+
+       '<div class="field"><label>Adresse e-mail</label><input name="email" type="email" maxlength="180"></div>'+
+       '<div class="field"><label>Téléphone</label><input name="phone" maxlength="60"></div>'+
+       '<div class="field"><label>ID du pays (facultatif)</label><input name="country_id" type="number" min="1"></div>'+
+       '<div class="field"><label>ID de l’unité organisationnelle (facultatif)</label><input name="organizational_unit_id" type="number" min="1"></div>'+
+       '<div class="field"><label>Langue préférée</label><input name="preferred_language" maxlength="10" placeholder="fr"></div>'+
+       '<div class="field" style="grid-column:1/-1"><label>Notes administratives privées</label><textarea name="private_notes"></textarea></div>'+
+       '</div><div class="form-actions"><button type="submit">Enregistrer l’apprenant</button></div><div class="form-feedback" aria-live="polite"></div></form></div>'+
+       '<div class="admin-form"><h3>Inscrire un apprenant</h3><form id="gldTrainingEnrollForm"><div class="form-grid">'+
        '<div class="field"><label>Formation</label><select name="course_id" data-training-courses required></select></div>'+
        '<div class="field"><label>Apprenant</label><select name="learner_id" data-training-learners required></select></div>'+
        '<div class="field"><label>Date d’inscription</label><input name="enrolled_at" type="date"></div>'+
@@ -118,6 +118,7 @@ workspace = r"""
        '<div class="field"><label>Date de fin (si terminée)</label><input name="completed_at" type="date"></div>'+
        '</div><div class="form-actions"><button type="submit">Mettre à jour</button></div><div class="form-feedback" aria-live="polite"></div></form></div>';
        await trainingCatalogOptions();
+       bindTrainingForm('gldTrainingLearner',async p=>{await trainingJson('/api/v1/admin/training/learners',{method:'POST',body:JSON.stringify(p)});trainingLearners=null;});
        bindTrainingForm('gldTrainingEnrollForm',async p=>{const id=p.course_id;delete p.course_id;await trainingJson('/api/v1/admin/training/courses/'+id+'/enrollments',{method:'POST',body:JSON.stringify(p)});});
        document.getElementById('gldUpdateLearner').addEventListener('change',e=>fillTrainingEnrollments(e.currentTarget,'gldUpdateEnrollment').catch(err=>alert(err.message)));
        bindTrainingForm('gldTrainingEnrollmentUpdate',async p=>{const id=p.enrollment_id;delete p.enrollment_id;await trainingJson('/api/v1/admin/training/enrollments/'+id,{method:'PATCH',body:JSON.stringify(p)});});
