@@ -15,6 +15,7 @@ workspace = r"""
      const b=document.createElement('button');b.type='button';b.textContent=label;b.style.width='auto';b.style.margin='0';
      b.addEventListener('click',()=>showTrainingPanel(key,b));tabs.appendChild(b);
    };
+   trainingTab('Modifier un cours','edit-course');
    trainingTab('Séances','sessions');
    trainingTab('Inscriptions','enrollments');
    trainingTab('Présences, évaluations et certificats','tracking');
@@ -81,7 +82,34 @@ workspace = r"""
      [...tabs.children].forEach(b=>{b.setAttribute('aria-pressed',b===activeButton?'true':'false');b.style.background=b===activeButton?'#10243A':'#667085';});
      host.innerHTML='<p class="status">Chargement du module Formations…</p>';
      try{await trainingBase();}catch(err){host.innerHTML='<p class="error">'+escapeHtml(err.message)+'</p>';return;}
-     if(kind==='sessions'){
+     if(kind==='edit-course'){
+       host.innerHTML='<div class="admin-form"><h3>Modifier une formation existante</h3><form id="gldTrainingCourseEdit"><div class="form-grid">'+
+       '<div class="field" style="grid-column:1/-1"><label>Choisir la formation</label><select id="gldTrainingCourseChoice" required><option value="">Chargement…</option></select></div>'+
+       '<div class="field"><label>Titre</label><input name="title" required maxlength="200"></div>'+
+       '<div class="field"><label>Type de formation</label><select name="course_type" required><option value="biblical">Biblique</option><option value="practical">Pratique</option><option value="operational">Opérationnelle</option></select></div>'+
+       '<div class="field"><label>Mode de formation</label><select name="delivery_mode" required><option value="in_person">En présentiel</option><option value="online">En ligne</option><option value="hybrid">Hybride</option></select></div>'+
+       '<div class="field"><label>Langue</label><input name="language" required maxlength="10"></div>'+
+       '<div class="field"><label>Durée (heures)</label><input name="duration_hours" type="number" min="1" max="5000"></div>'+
+       '<div class="field"><label>Statut</label><select name="status" required><option value="draft">Brouillon</option><option value="published">Publié</option><option value="active">Actif</option><option value="archived">Archivé</option></select></div>'+
+       '<div class="field" style="grid-column:1/-1"><label>Description</label><textarea name="description"></textarea></div>'+
+       '</div><div class="form-actions"><button type="submit">Enregistrer les modifications</button></div><div class="form-feedback" aria-live="polite"></div></form></div>';
+       const choice=document.getElementById('gldTrainingCourseChoice'),form=document.getElementById('gldTrainingCourseEdit');
+       trainingOptions(choice,trainingCourses,x=>(x.title||'Formation')+' · '+(x.code||''));
+       choice.addEventListener('change',async()=>{
+         form.reset();if(!choice.value)return;
+         try{const c=await trainingCourse(choice.value);['title','course_type','delivery_mode','language','duration_hours','status','description'].forEach(k=>{if(form.elements.namedItem(k))form.elements.namedItem(k).value=c[k]??'';});}
+         catch(err){form.querySelector('.form-feedback').textContent=err.message;}
+       });
+       bindTrainingForm('gldTrainingCourseEdit',async p=>{
+         const id=choice.value;if(!id)throw new Error('Choisissez une formation.');
+         await trainingJson('/api/v1/admin/training/courses/'+id,{method:'PATCH',body:JSON.stringify(p)});
+         delete courseCache[id];trainingCourses=null;
+         const updated=await trainingJson('/api/v1/admin/training/courses');
+         trainingCourses=rowsFrom(updated);
+         trainingOptions(choice,trainingCourses,x=>(x.title||'Formation')+' · '+(x.code||''));
+         choice.value=id;
+       });
+     }else if(kind==='sessions'){
        host.innerHTML='<div class="admin-form"><h3>Planifier une séance de formation</h3><form id="gldTrainingSessionForm"><div class="form-grid">'+
        '<div class="field"><label>Formation</label><select name="course_id" data-training-courses required></select></div>'+
        '<div class="field"><label>Titre de la séance</label><input name="title" required maxlength="200"></div>'+
