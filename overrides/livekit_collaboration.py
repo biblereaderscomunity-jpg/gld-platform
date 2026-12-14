@@ -105,10 +105,10 @@ if 'id="gldCallBox"' not in s:
     s = s.replace(html_anchor, html, 1)
 
 s = s.replace("$('gldChatBack').addEventListener('click',closeModule);", "$('gldChatBack').addEventListener('click',async()=>{if(gldCallRoom){const room=gldCallRoom;gldCallRoom=null;await room.disconnect();}closeModule();});")
-s = s.replace("activeId=Number(id);await refreshSpaces();", "if(gldCallRoom && activeId!==Number(id)){const room=gldCallRoom;gldCallRoom=null;await room.disconnect();callGrid.replaceChildren();syncCallButtons(false);setCallStatus('Appel terminé.');}activeId=Number(id);await refreshSpaces();")
+s = s.replace("activeId=Number(id);await refreshSpaces();", "if(gldCallRoom && activeId!==Number(id)){const room=gldCallRoom;gldCallRoom=null;await room.disconnect();callGrid.replaceChildren();callBox.classList.remove('gld-call-active');syncCallButtons(false);setCallStatus('Appel terminé.');}activeId=Number(id);await refreshSpaces();")
 
 js_anchor = " $('gldChatRefresh').addEventListener('click',refreshSpaces);"
-js = r''' const callStatus=$('gldCallStatus'),callGrid=$('gldCallParticipants');
+js = r''' const callBox=$('gldCallBox'),callStatus=$('gldCallStatus'),callGrid=$('gldCallParticipants');
  let gldCallRoom=null,gldCallSdkPromise=null;
  const setCallStatus=(message,bad=false)=>{callStatus.textContent=message;callStatus.style.color=bad?'#b42318':'';};
  const loadLiveKitSdk=()=>{
@@ -132,18 +132,18 @@ js = r''' const callStatus=$('gldCallStatus'),callGrid=$('gldCallParticipants');
    room.on(sdk.RoomEvent.TrackUnsubscribed,track=>removeCallTrack(track));
    room.on(sdk.RoomEvent.ParticipantConnected,participant=>{participantTile(participant.identity,participant.name);});
    room.on(sdk.RoomEvent.ParticipantDisconnected,participant=>{const tile=callGrid.querySelector('[data-participant="'+CSS.escape(participant.identity)+'"]');if(tile)tile.remove();});
-   room.on(sdk.RoomEvent.Disconnected,()=>{if(gldCallRoom===room){gldCallRoom=null;callGrid.replaceChildren();syncCallButtons(false);setCallStatus('Appel terminé.');}});
+   room.on(sdk.RoomEvent.Disconnected,()=>{if(gldCallRoom===room){gldCallRoom=null;callBox.classList.remove('gld-call-active');callGrid.replaceChildren();callBox.classList.remove('gld-call-active');syncCallButtons(false);setCallStatus('Appel terminé.');}});
    await room.connect(credentials.server_url,credentials.token);
    if(withVideo)await room.localParticipant.enableCameraAndMicrophone();else await room.localParticipant.setMicrophoneEnabled(true);
-   renderLocalTracks();syncCallButtons(true);setCallStatus('Connecté — '+room.remoteParticipants.size+' autre(s) participant(s).');
+   renderLocalTracks();callBox.classList.add('gld-call-active');syncCallButtons(true);$('gldCallMic').textContent='Couper le micro';$('gldCallCamera').textContent=withVideo?'Couper la caméra':'Activer la caméra';setCallStatus((withVideo?'Vidéo et audio connectés':'Audio connecté — caméra désactivée')+' · '+room.remoteParticipants.size+' autre(s) participant(s).');
    room.remoteParticipants.forEach(p=>{participantTile(p.identity,p.name);p.trackPublications.forEach(pub=>{if(pub.track)attachCallTrack(pub.track,p);});});
-  }catch(error){if(gldCallRoom){try{await gldCallRoom.disconnect();}catch(_){}gldCallRoom=null;}syncCallButtons(false);setCallStatus(error.message||'Échec de connexion.',true);}
+  }catch(error){if(gldCallRoom){try{await gldCallRoom.disconnect();}catch(_){}gldCallRoom=null;}callBox.classList.remove('gld-call-active');syncCallButtons(false);setCallStatus(error.message||'Échec de connexion.',true);}
  }
  $('gldCallAudio').addEventListener('click',()=>joinGldCall(false));
  $('gldCallVideo').addEventListener('click',()=>joinGldCall(true));
  $('gldCallMic').addEventListener('click',async()=>{if(!gldCallRoom)return;const enabled=!gldCallRoom.localParticipant.isMicrophoneEnabled;await gldCallRoom.localParticipant.setMicrophoneEnabled(enabled);$('gldCallMic').textContent=enabled?'Couper le micro':'Activer le micro';});
  $('gldCallCamera').addEventListener('click',async()=>{if(!gldCallRoom)return;const enabled=!gldCallRoom.localParticipant.isCameraEnabled;await gldCallRoom.localParticipant.setCameraEnabled(enabled);$('gldCallCamera').textContent=enabled?'Couper la caméra':'Activer la caméra';});
- $('gldCallLeave').addEventListener('click',async()=>{if(gldCallRoom){const room=gldCallRoom;gldCallRoom=null;await room.disconnect();}callGrid.replaceChildren();syncCallButtons(false);setCallStatus('Vous avez quitté l’appel.');$('gldCallMic').textContent='Couper le micro';$('gldCallCamera').textContent='Couper la caméra';});
+ $('gldCallLeave').addEventListener('click',async()=>{if(gldCallRoom){const room=gldCallRoom;gldCallRoom=null;await room.disconnect();}callBox.classList.remove('gld-call-active');callGrid.replaceChildren();syncCallButtons(false);setCallStatus('Vous avez quitté l’appel.');$('gldCallMic').textContent='Couper le micro';$('gldCallCamera').textContent='Couper la caméra';});
 '''
 if 'function joinGldCall(withVideo)' not in s:
     if js_anchor not in s: raise SystemExit('Chat refresh JS anchor missing')
@@ -153,10 +153,14 @@ css = r'''        .gld-call-box{margin:12px 0 16px;padding:12px;border:1px solid
         .gld-call-head,.gld-call-actions{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
         #gldCallStatus{font-size:12px;color:var(--muted)}.gld-call-actions{justify-content:flex-start;margin-top:10px}
         .gld-call-actions button{width:auto;padding:8px 11px;font-size:12px}.gld-call-actions button:disabled{opacity:.45;cursor:not-allowed}
-        .gld-call-participants{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
-        .gld-call-tile{min-width:0;padding:8px;border:1px solid var(--border);border-radius:10px;background:#fff;overflow:hidden}
-        .gld-call-tile strong{display:block;font-size:12px;margin-bottom:6px}.gld-call-media video{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:7px;background:#111}
-        @media(max-width:600px){.gld-call-actions button{flex:1 1 42%}.gld-call-participants{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        .gld-call-participants{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+        .gld-call-tile{min-width:0;padding:10px;border:1px solid var(--border);border-radius:12px;background:#fff;overflow:hidden}
+        .gld-call-tile strong{display:block;font-size:13px;margin-bottom:8px}.gld-call-media video{display:block;width:100%;height:clamp(180px,32vh,420px);object-fit:contain;border-radius:8px;background:#111}
+        .gld-call-box.gld-call-active{position:fixed;inset:12px;z-index:99999;margin:0;padding:clamp(12px,2vw,24px);display:flex;flex-direction:column;max-height:calc(100dvh - 24px);overflow:hidden;background:#fff;border:1px solid #cbd5e1;border-radius:18px;box-shadow:0 20px 80px rgba(0,0,0,.35)}
+        .gld-call-active .gld-call-head{flex:0 0 auto}.gld-call-active .gld-call-actions{flex:0 0 auto}
+        .gld-call-active .gld-call-participants{flex:1 1 auto;min-height:0;overflow:auto;align-content:start;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))}
+        .gld-call-active .gld-call-tile{min-height:180px}.gld-call-active .gld-call-media video{height:clamp(220px,48vh,560px)}
+        @media(max-width:600px){.gld-call-actions button{flex:1 1 42%}.gld-call-participants{grid-template-columns:repeat(2,minmax(0,1fr))}.gld-call-box.gld-call-active{inset:0;max-height:100dvh;border-radius:0;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}.gld-call-active .gld-call-participants{grid-template-columns:1fr}.gld-call-active .gld-call-media video{height:34vh}}
 '''
 if '/* GLD LiveKit calls */' not in s:
     if '</style>' not in s: raise SystemExit('Dashboard style close missing')
