@@ -6,7 +6,7 @@ routes = root / "routes/api.php"
 source = routes.read_text(encoding="utf-8")
 
 old = "Route::post('/gallery/{item}/publish', [GalleryManagementController::class, 'publish']);"
-new = old + "->middleware('can:review-communication');"
+new = old[:-1] + "->middleware('can:review-communication');"
 
 if new in source:
     print("Gallery publication review permission already enforced.")
