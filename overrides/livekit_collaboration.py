@@ -58,6 +58,35 @@ if 'public function livekitToken(' not in s:
             . $encode(json_encode($claims, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
         $signature = $encode(hash_hmac('sha256', $unsigned, $apiSecret, true));
 
+        // Verify the configured LiveKit URL/key/secret pair server-side without exposing credentials.
+        $probeClaims = [
+            'iss' => $apiKey, 'sub' => 'gld-server-probe',
+            'nbf' => $now - 60, 'exp' => $now + 60,
+            'video' => ['roomList' => true],
+        ];
+        $probeUnsigned = $encode(json_encode(['alg' => 'HS256', 'typ' => 'JWT'], JSON_THROW_ON_ERROR)) . '.'
+            . $encode(json_encode($probeClaims, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        $probeToken = $probeUnsigned . '.' . $encode(hash_hmac('sha256', $probeUnsigned, $apiSecret, true));
+        $httpUrl = preg_replace('/^wss:/i', 'https:', $serverUrl);
+        try {
+            $probe = \\Illuminate\\Support\\Facades\\Http::timeout(8)->acceptJson()
+                ->withToken($probeToken)
+                ->post(rtrim($httpUrl, '/') . '/twirp/livekit.RoomService/ListRooms', ['names' => [$roomName]]);
+            if ($probe->status() === 401) {
+                \\Illuminate\\Support\\Facades\\Log::warning('LiveKit credential probe rejected: HTTP 401');
+                return response()->json([
+                    'message' => 'LiveKit refuse la clé ou le secret configuré. Vérifier la paire API du même projet.',
+                    'diagnostic' => 'LIVEKIT_CREDENTIALS_REJECTED',
+                ], 502);
+            }
+        } catch (\\Throwable $exception) {
+            \\Illuminate\\Support\\Facades\\Log::warning('LiveKit credential probe failed: ' . get_class($exception));
+            return response()->json([
+                'message' => 'Le serveur GLD ne parvient pas à joindre le serveur LiveKit configuré.',
+                'diagnostic' => 'LIVEKIT_SERVER_UNREACHABLE',
+            ], 502);
+        }
+
         return response()->json([
             'server_url' => $serverUrl, 'token' => $unsigned . '.' . $signature,
             'room' => $roomName, 'expires_in' => 3600,
