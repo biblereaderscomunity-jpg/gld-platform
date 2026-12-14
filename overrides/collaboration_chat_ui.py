@@ -1,0 +1,74 @@
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+view = root / "resources/views/dashboard.blade.php"
+source = view.read_text(encoding="utf-8")
+
+anchor = " const configs=moduleViews[m.key]||[];"
+if "openGldTeamChat(m)" not in source:
+    if anchor not in source:
+        raise SystemExit("Collaboration module hook not found; refusing patch.")
+    source = source.replace(anchor, " if((m.key||'').toLowerCase()==='collaboration'){await openGldTeamChat(m);return;}\n" + anchor, 1)
+
+js_anchor = "async function openModule(index){"
+js = r'''
+async function openGldTeamChat(){
+ $('moduleView').classList.remove('hidden');
+ $('moduleView').innerHTML='<div class="card"><div class="toolbar"><div><h2 style="margin:0">Collaboration GLD — Chat d’équipe</h2><p class="status">Conversations privées réservées aux membres actifs.</p></div><button type="button" id="gldChatBack" style="width:auto">Retour</button></div><div id="gldChatNotice" class="status" aria-live="polite"></div><div class="gld-chat-layout"><aside class="gld-chat-side"><div class="toolbar"><strong>Mes espaces</strong><button type="button" id="gldChatRefresh" style="width:auto">Actualiser</button></div><div id="gldChatSpaces">Chargement…</div></aside><section class="gld-chat-main"><div id="gldChatEmpty" class="gld-chat-empty">Choisissez un espace pour afficher les messages.</div><div id="gldChatPanel" hidden><h3 id="gldChatTitle"></h3><div id="gldChatMessages" class="gld-chat-messages" aria-live="polite"></div><form id="gldChatSend"><label for="gldChatText">Votre message</label><textarea id="gldChatText" maxlength="5000" required></textarea><button type="submit" style="width:auto">Envoyer</button></form></div></section></div></div>';
+ $('gldChatBack').addEventListener('click',closeModule);
+ const notice=$('gldChatNotice'),spaces=$('gldChatSpaces'),panel=$('gldChatPanel'),empty=$('gldChatEmpty');
+ let activeId=null;
+ const call=async(path,opts={})=>{const r=await api(path,opts);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||Object.values(d.errors||{}).flat().join(' ')||'Erreur HTTP '+r.status);return d;};
+ const say=(s,bad=false)=>{notice.textContent=s||'';notice.className=bad?'error':'status';};
+ async function refreshSpaces(){
+  try{const data=rowsFrom(await call('/api/v1/collaboration/workspaces'));spaces.replaceChildren();
+   if(!data.length){spaces.textContent='Aucun espace actif ne vous est attribué.';return;}
+   data.forEach(w=>{const b=document.createElement('button');b.type='button';b.className='gld-chat-space';b.textContent=w.name||('Espace #'+w.id);b.setAttribute('aria-pressed',String(Number(w.id)===Number(activeId)));b.addEventListener('click',()=>openSpace(w.id));spaces.appendChild(b);});
+  }catch(e){spaces.textContent=e.message;say(e.message,true);}
+ }
+ async function loadMessages(){
+  const host=$('gldChatMessages');host.textContent='Chargement…';
+  try{const payload=await call('/api/v1/collaboration/workspaces/'+activeId+'/messages');const messages=rowsFrom(payload).slice().reverse();host.replaceChildren();
+   if(!messages.length){host.textContent='Aucun message. Vous pouvez commencer la conversation.';return;}
+   messages.forEach(m=>{const item=document.createElement('article');item.className='gld-chat-message';const author=document.createElement('strong');author.textContent=m.author?.name||'Membre GLD';const time=document.createElement('time');time.textContent=m.created_at?new Date(m.created_at).toLocaleString('fr-FR'):'';const body=document.createElement('p');body.textContent=m.message||'';item.append(author,time,body);host.appendChild(item);});host.scrollTop=host.scrollHeight;
+  }catch(e){host.textContent=e.message;say(e.message,true);}
+ }
+ async function openSpace(id){
+  activeId=Number(id);await refreshSpaces();empty.hidden=true;panel.hidden=false;
+  try{const w=await call('/api/v1/collaboration/workspaces/'+activeId);$('gldChatTitle').textContent=w.name||'Espace de collaboration';await loadMessages();say('Espace ouvert.');}
+  catch(e){panel.hidden=true;empty.hidden=false;empty.textContent=e.message;say(e.message,true);}
+ }
+ $('gldChatRefresh').addEventListener('click',refreshSpaces);
+ $('gldChatSend').addEventListener('submit',async e=>{e.preventDefault();const field=$('gldChatText'),message=field.value.trim();if(!activeId||!message)return;const button=e.submitter;button.disabled=true;
+  try{await call('/api/v1/collaboration/workspaces/'+activeId+'/messages',{method:'POST',body:JSON.stringify({message})});field.value='';await loadMessages();say('Message envoyé.');}
+  catch(error){say(error.message,true);}finally{button.disabled=false;}
+ });
+ $('moduleView').scrollIntoView({behavior:'smooth',block:'start'});await refreshSpaces();
+}
+'''
+if "async function openGldTeamChat()" not in source:
+    if js_anchor not in source:
+        raise SystemExit("Dashboard module handler missing; refusing patch.")
+    source = source.replace(js_anchor, js + "\n" + js_anchor, 1)
+
+css = r'''        /* GLD team chat */
+        .gld-chat-layout{display:grid;grid-template-columns:minmax(210px,280px) minmax(0,1fr);gap:14px}
+        .gld-chat-side,.gld-chat-main{min-width:0;padding:14px;border:1px solid var(--border);border-radius:12px;background:#fff}
+        .gld-chat-space{margin:4px 0;text-align:left;background:#f8fafc;color:var(--navy);border:1px solid var(--border)}
+        .gld-chat-space[aria-pressed="true"]{background:var(--navy);color:#fff}
+        .gld-chat-empty{text-align:center;padding:44px 10px;color:var(--muted)}
+        .gld-chat-messages{display:flex;flex-direction:column;gap:9px;max-height:440px;overflow:auto;padding:10px;background:#f8fafc;border:1px solid var(--border);border-radius:10px}
+        .gld-chat-message{padding:10px 12px;background:#fff;border:1px solid var(--border);border-radius:10px;overflow-wrap:anywhere}
+        .gld-chat-message time{display:block;font-size:11px;color:var(--muted)}
+        .gld-chat-message p{white-space:pre-wrap;margin:7px 0 0}
+        #gldChatSend{margin-top:12px}#gldChatSend textarea{width:100%;min-height:78px;padding:10px;border:1px solid #d0d5dd;border-radius:8px}
+        @media(max-width:700px){.gld-chat-layout{grid-template-columns:1fr}}
+'''
+if "/* GLD team chat */" not in source:
+    if "</style>" not in source:
+        raise SystemExit("Dashboard style end missing.")
+    source = source.replace("</style>", css + "\n    </style>", 1)
+
+view.write_text(source, encoding="utf-8")
+print("GLD team chat interface installed.")
