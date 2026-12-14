@@ -5,11 +5,11 @@ root = Path(sys.argv[1])
 view = root / "resources/views/dashboard.blade.php"
 source = view.read_text(encoding="utf-8")
 
-anchor = " const configs=moduleViews[m.key]||[];"
+anchor = " const m=window.gldModules?.[index]; if(!m) return;"
 if "openGldTeamChat(m)" not in source:
     if anchor not in source:
         raise SystemExit("Collaboration module hook not found; refusing patch.")
-    source = source.replace(anchor, " if((m.key||'').toLowerCase()==='collaboration'){await openGldTeamChat(m);return;}\n" + anchor, 1)
+    source = source.replace(anchor, anchor + "\n if((m.key||'').toLowerCase()==='collaboration'){await openGldTeamChat(m);return;}", 1)
 
 js_anchor = "async function openModule(index){"
 js = r'''
