@@ -116,6 +116,67 @@ source = source.replace(" $('moduleView').innerHTML=", " $('moduleView').innerHT
 view.write_text(source, encoding="utf-8")
 print("GLD selected-subsection refresh and on-demand Organisation loading installed.")
 
+# Add a visible, authenticated archive browser to the Missions dashboard module.
+# The API endpoints are protected by the existing admin middleware and record scope checks.
+archive_ui = r"""
+ selectModuleTab(0);
+ if ((m.key||'').toLowerCase().includes('mission')) {
+   const archiveButton=document.createElement('button');
+   archiveButton.type='button';
+   archiveButton.textContent='Archives des missions';
+   archiveButton.style.width='auto';
+   archiveButton.style.margin='0';
+   archiveButton.addEventListener('click',async()=>{
+     [...tabs.children].forEach(b=>{b.setAttribute('aria-pressed',b===archiveButton?'true':'false');b.style.background=b===archiveButton?'#10243A':'#667085';});
+     host.innerHTML='<p class="status">Chargement des missions archivées…</p>';
+     try{
+       const response=await api('/api/v1/admin/missions/archived');
+       const payload=await response.json().catch(()=>({}));
+       if(!response.ok) throw new Error(payload.message||'Impossible de consulter les archives.');
+       const rows=Array.isArray(payload)?payload:(payload.data||payload.missions||payload.items||[]);
+       archiveButton.textContent='Archives des missions ('+rows.length+')';
+       if(!rows.length){host.innerHTML='<div class="card"><h3>Archives des missions</h3><p class="status">Aucune mission archivée pour le moment. Les missions archivées seront conservées ici et pourront être restaurées.</p></div>';return;}
+       host.innerHTML='<div class="card"><h3>Archives des missions ('+rows.length+')</h3><p class="status">Ces dossiers restent conservés dans la base de données GLD. Vous pouvez les consulter et les restaurer.</p><div id="gldMissionArchiveRows"></div></div>';
+       const list=host.querySelector('#gldMissionArchiveRows');
+       rows.forEach(item=>{
+         const title=item.title||item.name||item.reference||('Mission #'+item.id);
+         const details=[item.reference,item.country?.name||item.country_name,item.status,item.start_date,item.end_date].filter(Boolean).join(' · ');
+         const card=document.createElement('article');
+         card.className='card';
+         card.style.margin='12px 0';
+         card.innerHTML='<h4>'+escapeHtml(String(title))+'</h4><p class="status">'+escapeHtml(String(details||'Mission archivée'))+'</p><p>'+escapeHtml(String(item.description||''))+'</p><button type="button" data-restore="'+escapeHtml(String(item.id))+'">Restaurer cette mission</button>';
+         const restore=card.querySelector('[data-restore]');
+         restore.addEventListener('click',async()=>{
+           if(!confirm('Restaurer cette mission dans la liste des missions actives ?')) return;
+           restore.disabled=true; restore.textContent='Restauration…';
+           try{
+             const result=await api('/api/v1/admin/missions/'+encodeURIComponent(item.id)+'/restore',{method:'POST'});
+             const body=await result.json().catch(()=>({}));
+             if(!result.ok) throw new Error(body.message||'La restauration a échoué.');
+             card.remove();
+             const remaining=list.querySelectorAll('article').length;
+             const heading=host.querySelector('h3');
+             if(heading) heading.textContent='Archives des missions ('+remaining+')';
+             archiveButton.textContent='Archives des missions ('+remaining+')';
+             if(!remaining) host.innerHTML='<div class="card"><h3>Archives des missions</h3><p class="status">Toutes les missions archivées ont été restaurées.</p></div>';
+           }catch(error){alert(error.message);restore.disabled=false;restore.textContent='Restaurer cette mission';}
+         });
+         list.appendChild(card);
+       });
+     }catch(error){host.innerHTML='<div class="card"><h3>Archives des missions</h3><p class="error">'+escapeHtml(error.message)+'</p><p class="status">Vérifiez les droits d’accès ou réessayez.</p></div>';}
+   });
+   tabs.appendChild(archiveButton);
+ }
+"""
+dashboard = view.read_text(encoding="utf-8")
+marker_ui = " selectModuleTab(0);"
+if dashboard.count(marker_ui) != 1:
+    raise SystemExit(f"Expected one selected-tab activation point, found {dashboard.count(marker_ui)}.")
+dashboard = dashboard.replace(marker_ui, archive_ui.strip("\n"), 1)
+view.write_text(dashboard, encoding="utf-8")
+print("GLD mission archive browser installed in the dashboard.")
+
+
 org_render_marker = " $('moduleView').innerHTML=" + chr(96) + '<div class="card"><div class="toolbar"><h2 style="margin:0">' + chr(36) + '{esc(cfg.title)}'
 if org_render_marker not in source:
     raise SystemExit("Could not redirect the Organisation section renderer into its active content panel.")
