@@ -69,18 +69,18 @@ if 'public function livekitToken(' not in s:
         $probeToken = $probeUnsigned . '.' . $encode(hash_hmac('sha256', $probeUnsigned, $apiSecret, true));
         $httpUrl = preg_replace('/^wss:/i', 'https:', $serverUrl);
         try {
-            $probe = \Illuminate\\Support\\Facades\\Http::timeout(8)->acceptJson()
+            $probe = \Illuminate\Support\Facades\Http::timeout(8)->acceptJson()
                 ->withToken($probeToken)
                 ->post(rtrim($httpUrl, '/') . '/twirp/livekit.RoomService/ListRooms', ['names' => [$roomName]]);
             if ($probe->status() === 401) {
-                \Illuminate\\Support\\Facades\\Log::warning('LiveKit credential probe rejected: HTTP 401');
+                \Illuminate\Support\Facades\Log::warning('LiveKit credential probe rejected: HTTP 401');
                 return response()->json([
                     'message' => 'LiveKit refuse la clé ou le secret configuré. Vérifier la paire API du même projet.',
                     'diagnostic' => 'LIVEKIT_CREDENTIALS_REJECTED',
                 ], 502);
             }
         } catch (\Throwable $exception) {
-            \Illuminate\\Support\\Facades\\Log::warning('LiveKit credential probe failed: ' . get_class($exception));
+            \Illuminate\Support\Facades\Log::warning('LiveKit credential probe failed: ' . get_class($exception));
             return response()->json([
                 'message' => 'Le serveur GLD ne parvient pas à joindre le serveur LiveKit configuré.',
                 'diagnostic' => 'LIVEKIT_SERVER_UNREACHABLE',
