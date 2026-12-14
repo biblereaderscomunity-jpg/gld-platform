@@ -45,8 +45,7 @@ if 'public function livekitToken(' not in s:
         $claims = [
             'iss' => $apiKey,
             'sub' => 'gld-user-' . $user->id,
-            'nbf' => $now - 5,
-            'iat' => $now,
+            'nbf' => $now - 60,
             'exp' => $now + 3600,
             'name' => (string) $user->name,
             'video' => [
