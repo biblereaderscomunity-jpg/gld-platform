@@ -163,6 +163,7 @@ if "/* GLD lazy organisation tabs */" not in source:
         #gldOrgTabs button{flex:0 0 auto;white-space:nowrap}
         #gldOrgTabs button[aria-pressed="true"]{background:var(--navy);color:#fff}
     </style>""", 1)
+view.write_text(source, encoding="utf-8")
 
 
 # Add a visible, authenticated archive browser to the Missions dashboard module.
