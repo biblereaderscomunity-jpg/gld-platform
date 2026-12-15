@@ -21,6 +21,8 @@ Objectif : actualités et informations de la mission GLD.
 - Filtrage par pays, thème et date ; partage des publications.
 - Workflow éditorial : brouillon, revue, publication, archivage.
 - Administration des contenus depuis le tableau de bord GLD.
+- **Gestion des événements publiés dans le dashboard** : modifier un événement ; le dépublier ou l'archiver pour le retirer immédiatement de GLD INFO tout en conservant son historique ; restaurer un événement archivé si nécessaire ; supprimer définitivement uniquement avec une confirmation explicite et une permission dédiée.
+- Les actions de dépublication, d'archivage, de restauration et de suppression doivent être journalisées (auteur, date, événement, action) et protégées côté serveur. La suppression définitive ne doit jamais être déclenchée par une simple ouverture ou modification du formulaire.
 
 ### 2. GLD Transfer — transferts et contributions
 Deux parcours séparés, avec comptabilité et contrôles distincts :
