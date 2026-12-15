@@ -62,6 +62,43 @@ if "renderCreateForm(path,host); await installCountrySelect(path,host);" not in 
     if call not in source: raise SystemExit("Create-form country selector insertion point not found.")
     source = source.replace(call, "renderCreateForm(path,host); await installCountrySelect(path,host);", 1)
 
+# Add the protected testimony draft form.
+if "'/api/v1/admin/testimonies':{" not in source:
+    create_anchor = " '/api/v1/admin/youth-activities':"
+    create_entry = " '/api/v1/admin/testimonies':{title:'Créer un témoignage (brouillon privé)',fields:[['title','Titre du témoignage','text',true],['summary','Résumé','textarea'],['story','Récit du témoignage','textarea',true],['language','Langue (code, ex. fr)','text',true],['category','Catégorie','text'],['country_id','Pays','number'],['person_display_name','Nom à afficher (facultatif)','text'],['use_pseudonym','Publier sous pseudonyme','checkbox'],['is_minor','La personne est mineure','checkbox']]},\\n"
+    if create_anchor not in source: raise SystemExit("Testimony form anchor missing.")
+    source = source.replace(create_anchor, create_entry + create_anchor, 1)
+# Add workflow actions only once.
+if "path==='/api/v1/admin/testimonies'&&status==='draft'" not in source:
+    actions_anchor = " if(path==='/api/v1/admin/finance/transactions'&&status==='approved'&&['contribution','expense'].includes(record.transaction_type)&&!record.reversal_of_id&&!record.reversal)add('Créer une contre-écriture','reverse');"
+    actions = " if(path==='/api/v1/admin/testimonies'&&status==='draft')add('Soumettre','submit');\\n if(path==='/api/v1/admin/testimonies'&&status==='submitted')add('Examiner','review');\\n if(path==='/api/v1/admin/testimonies'&&record.consent_status!=='approved'&&status!=='withdrawn')add('Enregistrer le consentement','consent');\\n if(path==='/api/v1/admin/testimonies'&&status==='approved'&&record.consent_status==='approved')add('Publier','publish');\\n if(path==='/api/v1/admin/testimonies'&&status==='published')add('Retirer','withdraw');"
+    if actions_anchor not in source: raise SystemExit("Testimony action anchor missing.")
+    source = source.replace(actions_anchor, actions_anchor + "\\n" + actions, 1)
+
+helper = r'''
+function refreshSelectedModule(host){
+ const path=window.currentModulePath||'/api/v1/admin/testimonies';
+ const label=window.currentModuleLabel||'Témoignages';
+ host.querySelectorAll(':scope > .section').forEach(el=>el.remove());
+ return loadModuleList(label,path,host,window.currentModuleKey||'testimonies');
+}
+function openTestimonyConsentForm(button,id){
+ const host=button.closest('.section');host.querySelector('.gld-testimony-consent')?.remove();
+ const box=document.createElement('div');box.className='admin-form gld-testimony-consent';
+ box.innerHTML='<h4>Consentement — témoignage #'+Number(id)+'</h4><p class="status">Indiquez les chemins internes des justificatifs déjà déposés dans le stockage sécurisé GLD. Pour un mineur, le justificatif du représentant légal est obligatoire. Cette étape ne publie pas le témoignage.</p><form><div class="form-grid"><div class="field"><label>Chemin du consentement de la personne</label><input name="consent_document_path" required maxlength="1024" placeholder="Chemin du document sécurisé"></div><div class="field"><label>Chemin du consentement parental (si mineur)</label><input name="guardian_consent_path" maxlength="1024" placeholder="Chemin du document parental"></div></div><div class="form-actions"><button type="submit">Enregistrer le consentement</button><button type="button" class="secondary-cancel">Annuler</button></div><div class="form-feedback" aria-live="polite"></div></form>';
+ host.appendChild(box);box.querySelector('.secondary-cancel').onclick=()=>box.remove();
+ box.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const payload=Object.fromEntries(new FormData(form).entries());const fb=form.querySelector('.form-feedback');fb.className='form-feedback status';fb.textContent='Enregistrement…';try{const r=await api('/api/v1/admin/testimonies/'+id+'/consent',{method:'POST',body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.message||Object.values(d.errors||{}).flat().join(' ')||'Échec de l’enregistrement.');fb.className='form-feedback success';fb.textContent='Consentement enregistré pour vérification. Le témoignage reste privé.';await refreshSelectedModule(host);}catch(err){fb.className='form-feedback error';fb.textContent=err.message;}};
+}
+function openTestimonyReviewForm(button,id){
+ const host=button.closest('.section');host.querySelector('.gld-testimony-review')?.remove();
+ const box=document.createElement('div');box.className='admin-form gld-testimony-review';
+ box.innerHTML='<h4>Examen du témoignage #'+Number(id)+'</h4><p class="status">Vérifiez le récit et les justificatifs de consentement avant toute approbation. Pour un mineur, le consentement du représentant légal doit être présent.</p><form><div class="form-grid"><div class="field"><label>Décision</label><select name="decision" required><option value="">Choisir une décision</option><option value="approved">Approuver</option><option value="needs_changes">Demander des modifications</option><option value="rejected">Rejeter</option></select></div><div class="field"><label>Notes de révision</label><textarea name="notes" maxlength="4000"></textarea></div><div class="field"><label><input type="checkbox" name="consent_verified" value="1" required style="width:auto"> J’ai vérifié le consentement et les autorisations nécessaires.</label></div></div><div class="form-actions"><button type="submit">Enregistrer la décision</button><button type="button" class="secondary-cancel">Annuler</button></div><div class="form-feedback" aria-live="polite"></div></form>';
+ host.appendChild(box);box.querySelector('.secondary-cancel').onclick=()=>box.remove();
+ box.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const payload={decision:form.elements.decision.value,notes:form.elements.notes.value,consent_verified:form.elements.consent_verified.checked};const fb=form.querySelector('.form-feedback');fb.className='form-feedback status';fb.textContent='Enregistrement…';try{const r=await api('/api/v1/admin/testimonies/'+id+'/review',{method:'POST',body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.message||Object.values(d.errors||{}).flat().join(' ')||'Échec de la révision.');fb.className='form-feedback success';fb.textContent='Décision enregistrée.';await refreshSelectedModule(host);}catch(err){fb.className='form-feedback error';fb.textContent=err.message;}};
+}
+'''
+if "function openTestimonyConsentForm(button,id)" not in source:
+    source = source.replace("async function runRowAction(button){", helper + "\nasync function runRowAction(button){", 1)
 dashboard.write_text(source, encoding="utf-8")
 
 # Add the testimony card to the same permission family as other editorial modules.
@@ -70,7 +107,7 @@ s = controller.read_text(encoding="utf-8")
 if "'key' => 'testimonies'" not in s:
     anchor = "['key' => 'communication', 'label' => 'Communication / actualités', 'permission' => 'communication.manage', 'endpoint' => '/api/v1/admin/news'],"
     if anchor not in s: raise SystemExit("Dashboard communication module anchor not found.")
-    s = s.replace(anchor, anchor + "\n            ['key' => 'testimonies', 'label' => 'Témoignages', 'permission' => 'communication.manage', 'endpoint' => '/api/v1/admin/testimonies'],", 1)
+    s = s.replace(anchor, anchor + "\n            ['key' => 'testimonies', 'label' => 'Témoignages', 'permission' => 'testimonies.manage', 'endpoint' => '/api/v1/admin/testimonies'],", 1)
 controller.write_text(s, encoding="utf-8")
 
-print("GLD country selector and testimony module installed.")
+print("GLD country selector and full testimony workflow installed.")
