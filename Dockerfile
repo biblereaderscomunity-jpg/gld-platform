@@ -145,6 +145,16 @@ tmp = Path("/tmp/gld-applications-inline.js")
 tmp.write_text(scripts[0], encoding="utf-8")
 subprocess.run(["node", "--check", str(tmp)], check=True)
 view.write_text(source, encoding="utf-8")
+
+# Make the existing dashboard module unmistakable in the GLD module list.
+controller = Path("/src/app/app/Http/Controllers/Api/V1/Admin/DashboardController.php")
+controller_source = controller.read_text(encoding="utf-8")
+old_label = "['key' => 'applications', 'label' => 'Applications & outils',"
+new_label = "['key' => 'applications', 'label' => 'Applications & Outils numériques',"
+if controller_source.count(old_label) != 1:
+    raise SystemExit("Expected exactly one Applications module label; refusing an unsafe edit.")
+controller.write_text(controller_source.replace(old_label, new_label, 1), encoding="utf-8")
+print("GLD applications module label made explicit.")
 print("GLD applications UI installed; JavaScript syntax OK.")
 PY
 
