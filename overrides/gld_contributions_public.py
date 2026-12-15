@@ -132,7 +132,7 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
  }
  async function fetchConversation(){
   const reference=resumeForm.elements.reference.value.trim().toUpperCase();
-  const match=reference.match(/^GLD-(\\d{7})$/);
+  const match=reference.match(/^GLD-(\d{7})$/);
   if(!match)throw new Error('Vérifiez le format de la référence (ex. GLD-0000001).');
   const token=resumeForm.elements.token.value.trim();
   if(!token)throw new Error('Saisissez votre code privé.');
