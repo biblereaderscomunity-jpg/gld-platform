@@ -20,8 +20,7 @@ anchor = "['key' => 'communication', 'label' => 'Communication / actualités', '
 if anchor not in s:
     raise SystemExit("Dashboard module registry anchor not found.")
 additions = []
-if "'key' => 'events'" not in s:
-    additions.append("            ['key' => 'events', 'label' => 'Événements', 'permission' => 'communication.manage', 'endpoint' => '/api/v1/admin/events'],")
+# Événements remain inside the more complete Communication module; do not add a duplicate top-level card.
 if "'key' => 'international_reports'" not in s:
     additions.append("            ['key' => 'international_reports', 'label' => 'Rapports internationaux', 'permission' => 'communication.manage', 'endpoint' => '/api/v1/admin/international-reports'],")
 if additions:
@@ -53,8 +52,7 @@ if "international_reports:" not in v or "events:" not in v:
     if depth:
         raise SystemExit("Could not safely locate end of moduleViews map.")
     entries = []
-    if "events:" not in v:
-        entries.append(" events:[['Événements','/api/v1/admin/events']],")
+# The Communication module already contains the Events subsection.
     if "international_reports:" not in v:
         entries.append(" international_reports:[['Rapports internationaux','/api/v1/admin/international-reports']],")
     separator = "" if v[:i-1].rstrip().endswith(",") else ","
