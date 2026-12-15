@@ -345,7 +345,508 @@ class Testimony extends Model {
  public function media(){return $this->hasMany(TestimonyMedia::class);}
  public function reviews(){return $this->hasMany(TestimonyReview::class);}
  public function country(){return $this->belongsTo(Country::class);}
+}\n\`\`\`\n### \`app/Models/GldEvent.php\`\n\`\`\`php\n<?php
+namespace App\Models;
+use Illuminate\Database\Eloquent\Model;
+class GldEvent extends Model {
+ protected $table='gld_events';
+ protected $fillable=['country_id','created_by','title','slug','description','event_type','venue','online_url','starts_at','ends_at','timezone','status','published_at'];
+ protected $casts=['starts_at'=>'datetime','ends_at'=>'datetime','published_at'=>'datetime'];
+ public function creator(){return $this->belongsTo(User::class,'created_by');}
+ public function country(){return $this->belongsTo(Country::class);}
 }\n\`\`\`\n### \`app/Models/Mission.php\`\n\`\`\`php\n<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Mission extends Model
+{
+    use SoftDeletes;
+
+    protected $fillable = [
+        'reference', 'title', 'description', 'mission_type', 'status',
+        'country_id', 'national_directorate_id', 'province_or_region',
+        'locality', 'specific_location', 'leader_user_id',
+        'planned_start_date', 'planned_end_date', 'actual_start_date',
+        'actual_end_date', 'objectives', 'operational_notes', 'created_by',
+    ];
+
+    protected $casts = [
+        'planned_start_date' => 'date',
+        'planned_end_date' => 'date',
+        'actual_start_date' => 'date',
+        'actual_end_date' => 'date',
+    ];
+
+    public function country(): BelongsTo
+    {
+        return $this->belongsTo(Country::class);
+    }
+
+    public function directorate(): BelongsTo
+    {
+        return $this->belongsTo(NationalDirectorate::class, 'national_directorate_id');
+    }
+
+    public function leader(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'leader_user_id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function teamMembers(): HasMany
+    {
+        return $this->hasMany(MissionTeam::class);
+    }
+
+    public function activities(): HasMany
+    {
+        return $this->hasMany(MissionActivity::class);
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(MissionReport::class);
+    }
+
+    public function needs(): HasMany
+    {
+        return $this->hasMany(MissionNeed::class);
+    }
+}
+\n\`\`\`\n### \`app/Models/GalleryItem.php\`\n\`\`\`php\n<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class GalleryItem extends Model
+{
+    protected $fillable = [
+        'created_by', 'country_id', 'title', 'slug', 'activity_type', 'country_name', 'location_name',
+        'activity_date', 'description', 'cover_url', 'media', 'results_summary',
+        'results_status', 'results_verified_by', 'results_verified_at', 'status', 'submitted_at', 'published_at', 'archived_at',
+    ];
+
+    protected $casts = [
+        'activity_date' => 'date',
+        'media' => 'array',
+        'submitted_at' => 'datetime',
+        'published_at' => 'datetime',
+        'results_verified_at' => 'datetime',
+        'archived_at' => 'datetime',
+    ];
+
+    public function resultsVerifier()
+    {
+        return $this->belongsTo(User::class, 'results_verified_by');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+}
+\n\`\`\`\n### \`app/Models/YouthActivity.php\`\n\`\`\`php\n<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class YouthActivity extends Model
+{
+    protected $fillable = [
+        'created_by', 'country_id', 'title', 'activity_type', 'country_name', 'location_name',
+        'starts_on', 'ends_on', 'operational_description', 'minors_expected', 'status',
+        'participants_total', 'participant_age_bands', 'activity_report',
+        'submitted_at', 'approved_by', 'approved_at', 'completed_at',
+    ];
+
+    protected $casts = [
+        'starts_on' => 'date', 'ends_on' => 'date',
+        'participant_age_bands' => 'array', 'submitted_at' => 'datetime',
+        'approved_at' => 'datetime', 'completed_at' => 'datetime',
+    ];
+
+    public function safeguards()
+    {
+        return $this->hasOne(YouthActivitySafeguard::class);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+}
+\n\`\`\`\n### \`app/Http/Controllers/Api/V1/Admin/GldEventController.php\`\n\`\`\`php\n<?php
+namespace App\Http\Controllers\Api\V1\Admin;
+use App\Http\Controllers\Api\V1\Concerns\EnforcesTerritorialAccess;
+use App\Http\Controllers\Controller;
+use App\Models\GldEvent;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+class GldEventController extends Controller {
+    use EnforcesTerritorialAccess;
+ public function index(Request $r){return $this->scoped(GldEvent::query(), $r)->when($r->filled('status'),fn($q)=>$q->where('status',$r->input('status')))->when($r->filled('country_id'),fn($q)=>$q->where('country_id',$r->integer('country_id')))->orderBy('starts_at')->paginate(20);}
+ public function store(Request $r){$d=$r->validate(['country_id'=>['nullable','exists:countries,id'],'title'=>['required','string','max:255'],'description'=>['nullable','string'],'event_type'=>['required','string','max:40'],'venue'=>['nullable','string','max:255'],'online_url'=>['nullable','url','max:2048'],'starts_at'=>['required','date'],'ends_at'=>['nullable','date','after:starts_at'],'timezone'=>['nullable','timezone']]);$this->assertCountryInput($r,$d);$d['created_by']=$r->user()->id;$d['slug']=Str::slug($d['title']).'-'.Str::lower(Str::random(8));$d['status']='draft';return response()->json(GldEvent::create($d),201);}
+ public function update(Request $r,GldEvent $event){$this->assertRecord($r,$event);abort_unless($event->status==='draft',422);$d=$r->validate(['title'=>['sometimes','required','string','max:255'],'description'=>['nullable','string'],'event_type'=>['sometimes','required','string','max:40'],'venue'=>['nullable','string','max:255'],'online_url'=>['nullable','url','max:2048'],'starts_at'=>['sometimes','required','date'],'ends_at'=>['nullable','date'],'timezone'=>['nullable','timezone']]);$event->update($d);return $event->refresh();}
+ public function publish(Request $r,GldEvent $event){$this->assertRecord($r,$event);abort_unless($event->status==='draft',422);$event->update(['status'=>'published','published_at'=>now()]);return $event->refresh();}
+ public function cancel(Request $r,GldEvent $event){$this->assertRecord($r,$event);abort_unless(in_array($event->status,['draft','published'],true),422);$event->update(['status'=>'cancelled']);return $event->refresh();}
+}
+\n\`\`\`\n### \`app/Http/Controllers/Api/V1/Public/MissionController.php\`\n\`\`\`php\n<?php
+
+namespace App\Http\Controllers\Api\V1\Public;
+
+use App\Http\Controllers\Controller;
+use App\Models\Mission;
+use Illuminate\Http\JsonResponse;
+
+class MissionController extends Controller
+{
+    private const PUBLIC_STATUSES = ['approved', 'in_progress', 'completed'];
+
+    public function index(): JsonResponse
+    {
+        $missions = Mission::query()
+            ->with('country:id,name')
+            ->whereIn('status', self::PUBLIC_STATUSES)
+            ->latest()
+            ->limit(50)
+            ->get()
+            ->map(fn (Mission $mission) => $this->publicData($mission));
+
+        return response()->json(['data' => $missions]);
+    }
+
+    public function show(string $mission): JsonResponse
+    {
+        $record = Mission::query()
+            ->with('country:id,name')
+            ->whereIn('status', self::PUBLIC_STATUSES)
+            ->where(fn ($query) => $query->whereKey($mission)->orWhere('reference', $mission))
+            ->firstOrFail();
+
+        return response()->json(['data' => $this->publicData($record)]);
+    }
+
+    private function publicData(Mission $mission): array
+    {
+        return [
+            'id' => $mission->id,
+            'reference' => $mission->reference,
+            'title' => $mission->title,
+            'description' => $mission->description,
+            'mission_type' => $mission->mission_type,
+            'status' => $mission->status,
+            'country_name' => $mission->country?->name,
+            'province_or_region' => $mission->province_or_region,
+            'locality' => $mission->locality,
+            'planned_start_date' => $mission->planned_start_date?->toDateString(),
+            'planned_end_date' => $mission->planned_end_date?->toDateString(),
+            'actual_start_date' => $mission->actual_start_date?->toDateString(),
+            'actual_end_date' => $mission->actual_end_date?->toDateString(),
+        ];
+    }
+}
+\n\`\`\`\n### \`app/Http/Controllers/Api/V1/Public/GalleryController.php\`\n\`\`\`php\n<?php
+
+namespace App\Http\Controllers\Api\V1\Public;
+
+use App\Http\Controllers\Controller;
+use App\Models\GalleryItem;
+use Illuminate\Http\Request;
+
+class GalleryController extends Controller
+{
+    public function index(Request $request)
+    {
+        return GalleryItem::query()
+            ->where('status', 'published')
+            ->when($request->filled('country'), fn ($query) => $query->where('country_name', (string) $request->input('country')))
+            ->when($request->filled('type'), fn ($query) => $query->where('activity_type', (string) $request->input('type')))
+            ->orderByDesc('activity_date')
+            ->orderByDesc('published_at')
+            ->paginate(12, [
+                'id', 'title', 'slug', 'activity_type', 'country_name', 'location_name',
+                'activity_date', 'description', 'cover_url', 'media', 'results_summary',
+                'results_status', 'published_at',
+            ])->through(function ($item) {
+                if ($item->results_status !== 'verified') {
+                    $item->results_summary = null;
+                }
+                return $item;
+            });
+    }
+
+    public function show(string $slug)
+    {
+        $item = GalleryItem::query()
+            ->where('slug', $slug)
+            ->where('status', 'published')
+            ->firstOrFail([
+                'id', 'title', 'slug', 'activity_type', 'country_name', 'location_name',
+                'activity_date', 'description', 'cover_url', 'media', 'results_summary',
+                'results_status', 'published_at',
+            ]);
+
+        if ($item->results_status !== 'verified') {
+            $item->results_summary = null;
+        }
+
+        return $item;
+    }
+}
+\n\`\`\`\n### \`app/Http/Controllers/Api/V1/Public/YouthActivityController.php\`\n\`\`\`php\n<?php
+
+namespace App\Http\Controllers\Api\V1\Public;
+
+use App\Http\Controllers\Controller;
+use App\Models\YouthActivity;
+use Illuminate\Http\Request;
+
+class YouthActivityController extends Controller
+{
+    public function index(Request $request)
+    {
+        return YouthActivity::query()
+            ->whereIn('status', ['approved', 'completed'])
+            ->when($request->filled('country'), fn ($q) => $q->where('country_name', $request->string('country')))
+            ->when($request->filled('activity_type'), fn ($q) => $q->where('activity_type', $request->string('activity_type')))
+            ->orderByDesc('starts_on')
+            ->paginate(12, ['id', 'title', 'activity_type', 'country_name', 'location_name', 'starts_on', 'ends_on', 'operational_description', 'status']);
+    }
+}
+\n\`\`\`\n### \`app/Http/Controllers/Api/V1/Public/TestimonyController.php\`\n\`\`\`php\n<?php
+
+namespace App\Http\Controllers\Api\V1\Public;
+
+use App\Http\Controllers\Controller;
+use App\Models\Testimony;
+use Illuminate\Http\Request;
+
+class TestimonyController extends Controller
+{
+    private function publicQuery()
+    {
+        return Testimony::query()
+            ->where("status", "published")
+            ->where("visibility", "public")
+            ->where("consent_status", "approved")
+            ->where(fn ($q) => $q->where("is_minor", false)->orWhereNotNull("guardian_consent_received_at"));
+    }
+
+    public function index(Request $request)
+    {
+        return $this->publicQuery()
+            ->with(["media" => fn ($q) => $q->where("publicly_approved", true)->select(["id", "testimony_id", "media_type", "caption", "language"])])
+            ->when($request->filled("language"), fn ($q) => $q->where("language", $request->input("language")))
+            ->when($request->filled("country_id"), fn ($q) => $q->where("country_id", $request->integer("country_id")))
+            ->latest("published_at")
+            ->paginate(12, ["id", "title", "slug", "summary", "language", "category", "person_display_name", "use_pseudonym", "published_at"]);
+    }
+
+    public function show(string $slug)
+    {
+        return $this->publicQuery()
+            ->with(["media" => fn ($q) => $q->where("publicly_approved", true)->select(["id", "testimony_id", "media_type", "caption", "language"])])
+            ->where("slug", $slug)
+            ->firstOrFail(["id", "title", "slug", "summary", "story", "language", "category", "person_display_name", "use_pseudonym", "published_at"]);
+    }
+}
+\n\`\`\`\n### \`app/Http/Controllers/Api/V1/Public/NewsController.php\`\n\`\`\`php\n<?php
+namespace App\Http\Controllers\Api\V1\Public;
+use App\Http\Controllers\Controller;
+use App\Models\NewsArticle;
+use Illuminate\Http\Request;
+class NewsController extends Controller {
+ public function index(Request $r){return NewsArticle::query()->where('status','published')->where('visibility','public')->when($r->filled('language'),fn($q)=>$q->where('language',$r->input('language')))->when($r->filled('country_id'),fn($q)=>$q->where('country_id',$r->integer('country_id')))->latest('published_at')->paginate(12,['id','title','slug','summary','language','cover_path','published_at']);}
+ public function show(string $slug){return NewsArticle::where('slug',$slug)->where('status','published')->where('visibility','public')->firstOrFail(['id','title','slug','summary','body','language','cover_path','published_at']);}
+}
+\n\`\`\`\n### \`database/migrations/2026_01_01_000038_create_events_table.php\`\n\`\`\`php\n<?php
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+return new class extends Migration {
+ public function up(): void { Schema::create('gld_events', function(Blueprint $t) {
+  $t->id(); $t->foreignId('country_id')->nullable()->constrained()->nullOnDelete();
+  $t->foreignId('created_by')->constrained('users')->restrictOnDelete();
+  $t->string('title'); $t->string('slug')->unique(); $t->text('description')->nullable();
+  $t->string('event_type',40)->default('general'); $t->string('venue')->nullable();
+  $t->string('online_url')->nullable(); $t->timestamp('starts_at'); $t->timestamp('ends_at')->nullable();
+  $t->string('timezone',64)->nullable(); $t->string('status',24)->default('draft');
+  $t->timestamp('published_at')->nullable(); $t->timestamps(); $t->index(['country_id','status','starts_at']);
+ }); }
+ public function down(): void { Schema::dropIfExists('gld_events'); }
+};\n\`\`\`\n### \`database/migrations/2026_01_01_000008_create_missions_table.php\`\n\`\`\`php\n<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void
+    {
+        Schema::create('missions', function (Blueprint $table) {
+            $table->id();
+            $table->string('reference')->unique();
+            $table->string('title');
+            $table->text('description')->nullable();
+            $table->string('mission_type')->default('evangelization');
+            $table->string('status')->default('draft');
+            $table->foreignId('country_id')->nullable()->constrained()->restrictOnDelete();
+            $table->foreignId('national_directorate_id')->nullable()
+                ->constrained('national_directorates')->nullOnDelete();
+            $table->string('province_or_region')->nullable();
+            $table->string('locality')->nullable();
+            $table->string('specific_location')->nullable();
+            $table->foreignId('leader_user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->date('planned_start_date')->nullable();
+            $table->date('planned_end_date')->nullable();
+            $table->date('actual_start_date')->nullable();
+            $table->date('actual_end_date')->nullable();
+            $table->text('objectives')->nullable();
+            $table->text('operational_notes')->nullable();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
+            $table->softDeletes();
+
+            $table->index(['country_id', 'status']);
+            $table->index(['leader_user_id', 'status']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('missions');
+    }
+};
+\n\`\`\`\n### \`database/migrations/2026_01_01_000053_create_gallery_items_table.php\`\n\`\`\`php\n<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void
+    {
+        Schema::create('gallery_items', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('created_by')->constrained('users')->restrictOnDelete();
+            $table->string('title', 255);
+            $table->string('slug')->unique();
+            $table->string('activity_type', 80);
+            $table->string('country_name', 120);
+            $table->string('location_name', 180)->nullable();
+            $table->date('activity_date')->nullable();
+            $table->text('description');
+            $table->string('cover_url', 2048)->nullable();
+            $table->json('media')->nullable();
+            $table->text('results_summary')->nullable();
+            $table->string('results_status', 24)->default('pending');
+            $table->foreignId('results_verified_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('results_verified_at')->nullable();
+            $table->string('status', 24)->default('draft');
+            $table->timestamp('submitted_at')->nullable();
+            $table->timestamp('published_at')->nullable();
+            $table->timestamp('archived_at')->nullable();
+            $table->timestamps();
+            $table->index(['status', 'country_name', 'activity_date']);
+            $table->index(['activity_type', 'status']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('gallery_items');
+    }
+};
+\n\`\`\`\n### \`database/migrations/2026_01_01_000054_create_youth_activity_tables.php\`\n\`\`\`php\n<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void
+    {
+        Schema::create('youth_activities', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('created_by')->constrained('users')->restrictOnDelete();
+            $table->string('title', 255);
+            $table->string('activity_type', 40); // youth_crusade, school_visit, workshop, training, other
+            $table->string('country_name', 120);
+            $table->string('location_name', 180)->nullable();
+            $table->date('starts_on')->nullable();
+            $table->date('ends_on')->nullable();
+            $table->text('operational_description');
+            $table->boolean('minors_expected')->default(true);
+            $table->string('status', 24)->default('draft'); // draft, submitted, approved, completed, cancelled
+            $table->unsignedInteger('participants_total')->nullable();
+            $table->json('participant_age_bands')->nullable(); // aggregate counts only; never names of minors
+            $table->text('activity_report')->nullable();
+            $table->timestamp('submitted_at')->nullable();
+            $table->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('approved_at')->nullable();
+            $table->timestamp('completed_at')->nullable();
+            $table->timestamps();
+            $table->index(['status', 'country_name', 'starts_on']);
+            $table->index(['activity_type', 'status']);
+        });
+
+        Schema::create('youth_activity_safeguards', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('youth_activity_id')->unique()->constrained('youth_activities')->cascadeOnDelete();
+            $table->string('responsible_adult', 180)->nullable();
+            $table->string('safeguarding_lead', 180)->nullable();
+            $table->string('school_authorization', 24)->default('not_applicable'); // pending, obtained, refused, not_applicable
+            $table->string('guardian_consent_process', 24)->default('required'); // required, completed, not_applicable
+            $table->string('photo_video_consent', 24)->default('not_collected'); // not_collected, partial, obtained, not_applicable
+            $table->boolean('risk_assessment_completed')->default(false);
+            $table->boolean('safe_transport_arranged')->default(false);
+            $table->boolean('supervision_plan_confirmed')->default(false);
+            $table->text('private_safeguarding_notes')->nullable();
+            $table->foreignId('reviewed_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('reviewed_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('youth_activity_safeguards');
+        Schema::dropIfExists('youth_activities');
+    }
+};
+\n\`\`\`\n### \`database/migrations/2026_01_01_000040_create_testimonies_table.php\`\n\`\`\`php\n<?php
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+return new class extends Migration {
+ public function up(): void { Schema::create('testimonies', function(Blueprint $t) {
+  $t->id(); $t->foreignId('country_id')->nullable()->constrained()->nullOnDelete();
+  $t->foreignId('submitted_by')->constrained('users')->restrictOnDelete();
+  $t->string('title'); $t->string('slug')->unique(); $t->text('summary')->nullable(); $t->longText('story');
+  $t->string('language',10)->default('fr'); $t->string('category',40)->default('general');
+  $t->string('person_display_name')->nullable(); $t->boolean('use_pseudonym')->default(true);
+  $t->boolean('is_minor')->default(false); $t->string('consent_status',24)->default('pending');
+  $t->string('consent_document_path')->nullable(); $t->timestamp('consent_received_at')->nullable();
+  $t->string('guardian_consent_path')->nullable(); $t->timestamp('guardian_consent_received_at')->nullable();
+  $t->string('status',24)->default('draft'); $t->string('visibility',20)->default('private');
+  $t->timestamp('submitted_at')->nullable(); $t->timestamp('approved_at')->nullable();
+  $t->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();
+  $t->timestamp('published_at')->nullable(); $t->timestamp('withdrawn_at')->nullable();
+  $t->timestamps(); $t->index(['country_id','status','visibility']);
+ }); }
+ public function down(): void { Schema::dropIfExists('testimonies'); }
+};\n\`\`\`\n### \`app/Models/Mission.php\`\n\`\`\`php\n<?php
 
 namespace App\Models;
 
