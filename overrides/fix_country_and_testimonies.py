@@ -62,6 +62,12 @@ if "renderCreateForm(path,host); await installCountrySelect(path,host);" not in 
     if call not in source: raise SystemExit("Create-form country selector insertion point not found.")
     source = source.replace(call, "renderCreateForm(path,host); await installCountrySelect(path,host); if(path==='/api/v1/admin/testimonies'){const pseudonym=host.querySelector('[name=\"use_pseudonym\"]');if(pseudonym)pseudonym.checked=true;}", 1)
 
+# Add learner creation to the existing Training module; the API validates territorial scope.
+if "'/api/v1/admin/training/learners':{" not in source:
+    learner_anchor = " '/api/v1/admin/training/courses':"
+    learner_entry = " '/api/v1/admin/training/learners':{title:'Inscrire un apprenant',fields:[['full_name','Nom complet','text',true],['email','Adresse e-mail','email'],['phone','Téléphone','tel'],['country_id','Pays','number'],['organizational_unit_id','Unité organisationnelle (ID)','number'],['preferred_language','Langue préférée (code)','text'],['private_notes','Notes privées (accès réservé)','textarea']]},\\n"
+    if learner_anchor not in source: raise SystemExit("Training learner form anchor missing.")
+    source = source.replace(learner_anchor, learner_entry + learner_anchor, 1)
 # Add the protected testimony draft form.
 if "'/api/v1/admin/testimonies':{" not in source:
     create_anchor = " '/api/v1/admin/youth-activities':"
