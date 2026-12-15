@@ -94,7 +94,7 @@ dispatch = " if((m.key||'').toLowerCase()==='contacts') return openContactsManag
 if source.count(dispatch) != 1:
     raise SystemExit("Applications dispatch anchor missing; refusing patch.")
 source = source.replace(dispatch, dispatch + "\n if((m.key||'').toLowerCase()==='applications') return openApplicationsManagement();", 1)
-scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
+scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
 if len(scripts) != 1:
     raise SystemExit("Expected exactly one inline dashboard script.")
 tmp = Path("/tmp/gld-applications-inline.js")
