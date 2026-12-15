@@ -25,6 +25,7 @@ COPY overrides/gld_persistent_media.py /tmp/gld_persistent_media.py
 COPY overrides/resource_library_ui.py /tmp/resource_library_ui.py
 COPY overrides/fix_country_and_testimonies.py /tmp/fix_country_and_testimonies.py
 COPY overrides/add_events_and_international_reports.py /tmp/add_events_and_international_reports.py
+COPY overrides/add_international_report_export.py /tmp/add_international_report_export.py
 COPY overrides/generate_country_catalog.py /tmp/generate_country_catalog.py
 COPY overrides/secure_gallery_publication.py /tmp/secure_gallery_publication.py
 COPY overrides/collaboration_chat_ui.py /tmp/collaboration_chat_ui.py
@@ -68,7 +69,8 @@ RUN set -eux; \
     python3 /tmp/resource_library_ui.py /src/app; \
     python3 /tmp/lazy_module_tabs.py /src/app; \
     python3 /tmp/fix_country_and_testimonies.py /src/app; \
-    python3 /tmp/add_events_and_international_reports.py /src/app; \
+    python3 /tmp/add_events_and_international_reports.py /src/app;
+    python3 /tmp/add_international_report_export.py /src/app; \
     python3 /tmp/diagnose_dashboard_auth.py /src/app; \
     python3 /tmp/focus_edit_form.py /src/app; \
     python3 /tmp/collaboration_chat_ui.py /src/app; \
