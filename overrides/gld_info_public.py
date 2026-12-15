@@ -129,5 +129,7 @@ html = html.replace(
     "(kind==='mission'?'🌍':kind==='testimony'?'💬':kind==='activity'?'🤝':kind==='gallery'?'📷':kind==='event'?'📅':'📰')"
 )
 
+html = html.replace('href="/welcome"', 'href="/info#apropos"')
+
 view.write_text(html, encoding="utf-8")
 print("GLD INFO public page, live public-content feeds and /info route installed.")
