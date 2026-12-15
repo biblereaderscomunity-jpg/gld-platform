@@ -78,19 +78,25 @@ if "/* GLD lazy module tabs */" not in source:
         }
     </style>""", 1)
 
+# Refresh only the subsection currently open after a lifecycle action.
+old_action_refresh = "const cfgs=moduleViews[window.currentModuleKey]||[];await Promise.all(cfgs.map(([label,p])=>loadModuleList(label,p,host,window.currentModuleKey)));"
+new_action_refresh = "const activePath=window.currentModulePath||path;const activeLabel=window.currentModuleLabel||activePath;await loadModuleList(activeLabel,activePath,host,window.currentModuleKey);"
+if old_action_refresh not in source:
+    raise SystemExit("Could not find the broad row-action refresh; refusing an unsafe change.")
+source = source.replace(old_action_refresh, new_action_refresh, 1)
 view.write_text(source, encoding="utf-8")
 print("GLD lazy module tabs installed: only the selected subsection is requested and rendered.")
 
 
 # A saved record refreshes only the currently selected subsection.
 old_refresh = "const moduleKey=window.currentModuleKey;const cfgs=moduleViews[moduleKey]||[];await Promise.all(cfgs.map(([label,p])=>loadModuleList(label,p,listHost,moduleKey)));"
-new_refresh = "const moduleKey=window.currentModuleKey;const activePath=window.currentModulePath||path;if(activePath===path){listHost.querySelectorAll(':scope > .section').forEach(el=>el.remove());await loadModuleList(cfg.title,activePath,listHost,moduleKey);}"
+new_refresh = "const moduleKey=window.currentModuleKey;const activePath=window.currentModulePath||path;if(activePath===path){listHost.querySelectorAll(':scope > .section').forEach(el=>el.remove());await loadModuleList(window.currentModuleLabel||cfg.title,activePath,listHost,moduleKey);}"
 if old_refresh not in source:
     raise SystemExit("Could not find the broad post-save refresh; refusing an unsafe change.")
 source = source.replace(old_refresh, new_refresh, 1)
 
 old_active = "const [label,path]=configs[i]; if(!path) return;"
-new_active = "const [label,path]=configs[i]; if(!path) return; window.currentModulePath=path;"
+new_active = "const [label,path]=configs[i]; if(!path) return; window.currentModulePath=path; window.currentModuleLabel=label;"
 if old_active not in source:
     raise SystemExit("Could not find selected-tab handler.")
 source = source.replace(old_active, new_active, 1)
