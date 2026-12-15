@@ -3,6 +3,31 @@
 > Base de travail : branche `gld-consolidation`. Cette feuille de route complète le tableau de bord existant ; elle ne le remplace pas.
 
 ## Principes communs
+
+## Règle générale — cycle de vie de toutes les rubriques du dashboard
+
+Cette règle s'applique à **toutes les rubriques et tous les modules concernés du tableau de bord GLD**, et pas uniquement aux événements : actualités, missions, projets, formations, ressources, galerie et médias, témoignages, activités, événements, applications, rapports, contacts/demandes, contributions et tout nouveau module de gestion de contenus.
+
+Pour chaque type d'enregistrement, selon sa nature et ses contraintes métier, le dashboard doit proposer les opérations pertinentes :
+- créer et consulter ;
+- modifier, y compris après publication lorsque cela est autorisé ;
+- enregistrer en brouillon ;
+- soumettre à validation, approuver et publier ;
+- dépublier pour retirer du public sans effacer les données ;
+- archiver et restaurer ;
+- supprimer définitivement après confirmation explicite.
+
+Exigences communes :
+- Les opérations disponibles doivent respecter les permissions du rôle et du périmètre de l'utilisateur, vérifiées côté serveur.
+- Une suppression définitive doit être distincte de l'archivage et de la dépublication, avec confirmation explicite et permission dédiée.
+- Préserver les relations, les pièces jointes, les données financières et les éléments soumis à une obligation de conservation ; ne jamais appliquer une suppression générique qui compromettrait l'intégrité des données.
+- Journaliser les actions sensibles (acteur, date, élément, opération et résultat) et conserver l'historique utile.
+- Prévoir des états et des messages explicites : brouillon, en attente, publié, dépublié, archivé, supprimé.
+- Les éléments dépubliés ou archivés ne doivent plus apparaître dans les interfaces publiques ; seuls les éléments approuvés et publiés y sont visibles.
+- Les rubriques qui ne sont pas des contenus éditoriaux (paramètres, rôles, comptes, transactions, journaux, etc.) doivent avoir un cycle de gestion adapté à leur nature, avec désactivation/révocation ou clôture lorsque l'effacement serait dangereux ou interdit.
+
+Cette règle est une exigence fonctionnelle transversale pour les développements et audits futurs. Elle ne signifie pas que tous les boutons ou endpoints sont déjà implémentés : chaque module doit être vérifié et complété sans casser les fonctions existantes.
+
 - Les applications publiques ont leurs propres interfaces et URLs, distinctes de l'administration.
 - Les contenus explicitement publics sont consultables sans compte ; les actions personnelles ou sensibles exigent une authentification.
 - L'administration GLD conserve la gestion des contenus, des utilisateurs, des rôles et des publications.
