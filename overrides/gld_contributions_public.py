@@ -38,7 +38,7 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
 <header><div class="wrap top"><a class="brand" href="/">GOD'S LIFE DEMONSTRATION<small>ANNONCE • TRANSFORMATION • MISSION</small></a><nav aria-label="Navigation principale"><a href="/">Accueil</a><a href="/portail">Portail GLD</a><a href="/info">À propos</a></nav></div></header>
 <section class="hero"><div class="wrap"><div class="eyebrow">ANNONCE • TRANSFORMATION • MISSION</div><h1>Ensemble, faisons avancer la mission.</h1><p>La contribution à GLD commence par une volonté de servir, une idée, une compétence ou un engagement concret. Présentez-nous votre proposition : l’équipe GLD l’examinera et vous répondra.</p></div></section>
 <main class="wrap"><div class="layout">
-<section class="panel"><h2>Exprimer votre intérêt</h2><p class="intro">Ce formulaire recueille une proposition de participation. Il ne s’agit ni d’un don financier ni d’une transaction.</p>
+<section class="panel"><h2>Exprimer votre intérêt</h2><p class="intro">Ce formulaire vous permet de présenter une proposition de participation à la mission GLD.</p>
 <div class="areas">
 <div class="area"><b>Missions</b><span class="small">Évangélisation, enseignement biblique et accompagnement.</span></div>
 <div class="area"><b>Projets</b><span class="small">Initiatives locales, développement et réalisation de projets.</span></div>
@@ -66,7 +66,7 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
 </form>
 </section>
 <aside class="panel"><h3>Comment cela fonctionne</h3><ol><li>Vous envoyez votre proposition de participation.</li><li>L’équipe GLD la reçoit dans le tableau de bord, rubrique « Contacts / demandes ».</li><li>Elle examine votre proposition et peut vous demander des précisions.</li><li>Vous recevez une référence et un code privé pour suivre l’échange.</li></ol>
-<div class="side-note"><strong>Aucun paiement demandé</strong><p class="small">Cette page ne collecte aucun montant, aucune devise et aucune information bancaire. Elle ne crée aucune opération financière.</p></div>
+<div class="side-note"><strong>Un engagement concret</strong><p class="small">Cette page sert à présenter votre proposition et à organiser un échange avec l’équipe GLD.</p></div>
 <div class="side-note"><strong>ANNONCE • TRANSFORMATION • MISSION</strong><p class="small">LIGHT ALWAYS OVERCOMES.</p></div>
 </aside>
 </div></main>
@@ -104,7 +104,7 @@ if portal.exists():
     nav_link = '<a href="/contribuer">Participer</a>'
     if 'href="/contribuer"' not in p:
         p = p.replace('</nav>', nav_link + '</nav>', 1)
-    card = """<article class="app"><div class="ico">♡</div><h3>Participer à GLD</h3><p>Proposer votre temps, vos compétences ou votre engagement pour les missions et projets GLD.</p><div class="meta">Participation · Aucun paiement</div><a class="btn" href="/contribuer">Exprimer mon intérêt</a></article>"""
+    card = """<article class="app"><div class="ico">♡</div><h3>Participer à GLD</h3><p>Proposer votre temps, vos compétences ou votre engagement pour les missions et projets GLD.</p><div class="meta">Participation · Engagement et service</div><a class="btn" href="/contribuer">Exprimer mon intérêt</a></article>"""
     if 'href="/contribuer">Exprimer mon intérêt</a>' not in p:
         anchor = '</div></section><section><h2 class="section-title">Autres applications publiées</h2>'
         if anchor in p:
