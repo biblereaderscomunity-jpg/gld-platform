@@ -52,7 +52,7 @@ if portal.exists():
             p = p.replace(anchor, anchor + link, 1)
         else:
             p = p.replace('</nav>', link + '</nav>', 1)
-    card = '<article class="app"><div class="ico">♡</div><h3>Contribuer à GLD</h3><p>Soutenir le fonds général, les missions et les projets de God's Life Demonstration.</p><div class="meta">Contributions en préparation · Paiements non ouverts</div><a class="btn" href="/contribuer">Découvrir</a></article>'
+    card = """<article class="app"><div class="ico">♡</div><h3>Contribuer à GLD</h3><p>Soutenir le fonds général, les missions et les projets de God's Life Demonstration.</p><div class="meta">Contributions en préparation · Paiements non ouverts</div><a class="btn" href="/contribuer">Découvrir</a></article>"""
     if 'href="/contribuer">Découvrir</a>' not in p:
         anchor = '<article class="app"><div class="ico">✦</div><h3>GLD Formation</h3>'
         if anchor in p:
