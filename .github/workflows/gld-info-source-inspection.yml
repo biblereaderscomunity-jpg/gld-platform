@@ -62,7 +62,27 @@ jobs:
               out.append(f"### `{rel}`")
               out.append("- Méthodes : "+(", ".join(methods) if methods else "non détectées"))
               out.append("- Statuts littéraux : "+(", ".join(statuses) if statuses else "aucun détecté"))
-          Path("docs/GLD-INFO-SOURCE-AUDIT.md").write_text("\n".join(out)+"\n")
+          out.append("\\n## Extraits des contrôleurs et modèles pour le raccordement GLD INFO\\n")
+          detail_files=[
+            "app/Http/Controllers/Api/V1/Public/NewsController.php",
+            "app/Http/Controllers/Api/V1/Public/TestimonyController.php",
+            "app/Http/Controllers/Api/V1/Public/MissionController.php",
+            "app/Http/Controllers/Api/V1/Public/GalleryController.php",
+            "app/Http/Controllers/Api/V1/Public/YouthActivityController.php",
+            "app/Http/Controllers/Api/V1/Admin/GldEventController.php",
+            "app/Http/Controllers/Api/V1/Admin/NewsArticleController.php",
+            "app/Http/Controllers/Api/V1/Admin/TestimonyController.php",
+            "app/Models/NewsArticle.php","app/Models/Testimony.php",
+            "app/Models/Mission.php","app/Models/GalleryItem.php","app/Models/GldEvent.php"
+          ]
+          for rel in detail_files:
+              p=root/rel
+              if p.exists():
+                  out.append(f"### \`{rel}\`")
+                  out.append("\`\`\`php")
+                  out.append(p.read_text(errors="replace"))
+                  out.append("\`\`\`")
+          Path("docs/GLD-INFO-SOURCE-AUDIT.md").write_text("\\n".join(out)+"\\n")
           PY
       - name: Commit audit report
         run: |
