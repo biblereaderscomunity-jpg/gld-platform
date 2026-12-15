@@ -51,5 +51,83 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:28px 0;font-size:.9rem}footer a{
 </body></html>
 """
 html = html.replace("</body>", "<script>\n(function(){\n const feeds=[\n  {id:'gld-info-news',url:'/api/v1/public/news',kind:'news',empty:'Aucune actualité publique pour le moment.'},\n  {id:'gld-info-missions',url:'/api/v1/public/missions',kind:'mission',empty:'Aucune mission approuvée à afficher pour le moment.'},\n  {id:'gld-info-testimonies',url:'/api/v1/public/testimonies',kind:'testimony',empty:'Aucun témoignage autorisé à la publication pour le moment.'},\n  {id:'gld-info-activities',url:'/api/v1/public/youth-activities',kind:'activity',empty:'Aucune activité publique à afficher pour le moment.'},\n  {id:'gld-info-gallery',url:'/api/v1/public/gallery',kind:'gallery',empty:'Aucune photo ou activité publiée pour le moment.'}\n ];\n function esc(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));}\n function date(v){if(!v)return '';const d=new Date(v);return Number.isNaN(d.getTime())?'':d.toLocaleDateString('fr-FR',{year:'numeric',month:'long',day:'numeric'});}\n function pick(d){if(Array.isArray(d))return d;if(Array.isArray(d.data))return d.data;if(d.data&&Array.isArray(d.data.data))return d.data.data;return [];}\n function card(x,kind){\n  let title=x.title||'Information GLD',summary=x.summary||x.description||x.operational_description||x.story||'';\n  if(kind==='testimony'&&x.person_display_name)summary=(x.use_pseudonym?'Témoignage partagé sous pseudonyme':'Témoignage de '+x.person_display_name)+'. '+summary;\n  let meta=[x.country_name,x.language,date(x.published_at||x.activity_date||x.starts_on)].filter(Boolean).map(esc).join(' · ');\n  let image=x.cover_url||x.cover_path||'';\n  let media=image?'<img src=\"'+esc(image)+'\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:170px;object-fit:cover;border-radius:9px;margin-bottom:12px\">':'';\n  return '<article class=\"card\">'+media+'<div class=\"symbol\">'+(kind==='mission'?'🌍':kind==='testimony'?'💬':kind==='activity'?'🤝':kind==='gallery'?'📷':'📰')+'</div><h3>'+esc(title)+'</h3>'+(meta?'<p style=\"font-size:.82rem;margin-bottom:8px\">'+meta+'</p>':'')+'<p>'+esc(summary)+'</p></article>';\n }\n async function load(f){\n  const el=document.getElementById(f.id);if(!el)return;\n  try{\n   const r=await fetch(f.url,{headers:{'Accept':'application/json'}});\n   if(!r.ok)throw new Error('HTTP '+r.status);\n   const data=await r.json(),items=pick(data);\n   el.innerHTML=items.length?items.slice(0,6).map(x=>card(x,f.kind)).join(''):'<div class=\"notice\">'+esc(f.empty)+'</div>';\n  }catch(e){el.innerHTML='<div class=\"notice\">Cette rubrique est momentanément indisponible. Merci de revenir plus tard.</div>';console.warn('GLD INFO feed '+f.kind,e);}\n }\n feeds.forEach(load);\n})();\n</script>" + "\n</body>")
+
+# Expose only published public events; no admin endpoint is made public.
+api_routes = root / "routes/api.php"
+api_source = api_routes.read_text(encoding="utf-8")
+event_import = "use App\\Http\\Controllers\\Api\\V1\\Public\\EventController as PublicEventController;"
+if event_import not in api_source:
+    anchor = "use App\\Http\\Controllers\\Api\\V1\\Public\\NewsController;"
+    if api_source.count(anchor) != 1:
+        raise SystemExit("GLD INFO: public NewsController import anchor missing.")
+    api_source = api_source.replace(anchor, anchor + "\n" + event_import, 1)
+event_route = "Route::get('/public/events', [PublicEventController::class, 'index']);"
+if event_route not in api_source:
+    anchor = "Route::get('/public/news', [NewsController::class, 'index']);"
+    if api_source.count(anchor) != 1:
+        raise SystemExit("GLD INFO: public news route anchor missing.")
+    api_source = api_source.replace(anchor, anchor + "\n    " + event_route, 1)
+api_routes.write_text(api_source, encoding="utf-8")
+
+event_controller = root / "app/Http/Controllers/Api/V1/Public/EventController.php"
+event_controller.parent.mkdir(parents=True, exist_ok=True)
+event_controller.write_text(r'''<?php
+
+namespace App\Http\Controllers\Api\V1\Public;
+
+use App\Http\Controllers\Controller;
+use App\Models\GldEvent;
+use Illuminate\Http\Request;
+
+class EventController extends Controller
+{
+    public function index(Request $request)
+    {
+        return GldEvent::query()
+            ->with('country:id,name')
+            ->where('status', 'published')
+            ->whereNotNull('published_at')
+            ->when($request->filled('country_id'), fn ($query) => $query->where('country_id', $request->integer('country_id')))
+            ->orderBy('starts_at')
+            ->paginate(12, [
+                'id', 'country_id', 'title', 'slug', 'description', 'event_type',
+                'venue', 'online_url', 'starts_at', 'ends_at', 'timezone', 'published_at',
+            ])
+            ->through(fn (GldEvent $event) => [
+                'id' => $event->id,
+                'title' => $event->title,
+                'slug' => $event->slug,
+                'description' => $event->description,
+                'event_type' => $event->event_type,
+                'country_name' => $event->country?->name,
+                'venue' => $event->venue,
+                'online_url' => $event->online_url,
+                'starts_at' => $event->starts_at?->toIso8601String(),
+                'ends_at' => $event->ends_at?->toIso8601String(),
+                'timezone' => $event->timezone,
+                'published_at' => $event->published_at?->toIso8601String(),
+            ]);
+    }
+}
+''', encoding="utf-8")
+
+# Add the public events feed to GLD INFO and show its actual schedule/location.
+html = html.replace(
+    '<div class="notice">Les événements seront affichés dès que leur point d’accès public sera activé. Seuls les événements publiés seront visibles.</div>',
+    '<div id="gld-info-events" class="grid"><div class="notice">Chargement des événements publiés…</div></div>'
+)
+html = html.replace(
+    "{id:'gld-info-news',url:'/api/v1/public/news',kind:'news',empty:'Aucune actualité publique pour le moment.'},",
+    "{id:'gld-info-news',url:'/api/v1/public/news',kind:'news',empty:'Aucune actualité publique pour le moment.'},\n  {id:'gld-info-events',url:'/api/v1/public/events',kind:'event',empty:'Aucun événement public programmé pour le moment.'},"
+)
+html = html.replace(
+    "let meta=[x.country_name,x.language,date(x.published_at||x.activity_date||x.starts_on)].filter(Boolean).map(esc).join(' · ');",
+    "let meta=[x.country_name,x.venue,x.language,date(x.starts_at||x.published_at||x.activity_date||x.starts_on)].filter(Boolean).map(esc).join(' · ');"
+)
+html = html.replace(
+    "(kind==='mission'?'🌍':kind==='testimony'?'💬':kind==='activity'?'🤝':kind==='gallery'?'📷':'📰')",
+    "(kind==='mission'?'🌍':kind==='testimony'?'💬':kind==='activity'?'🤝':kind==='gallery'?'📷':kind==='event'?'📅':'📰')"
+)
+
 view.write_text(html, encoding="utf-8")
 print("GLD INFO public page, live public-content feeds and /info route installed.")
