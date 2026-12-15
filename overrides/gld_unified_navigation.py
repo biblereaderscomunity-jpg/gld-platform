@@ -23,7 +23,7 @@ for relative in views:
     if not path.is_file():
         raise SystemExit(f"Navigation GLD: expected public page missing: {relative}")
     source = path.read_text(encoding="utf-8")
-    source, count = re.subn(r"<nav\\b[^>]*>.*?</nav>", navigation, source, count=1, flags=re.I | re.S)
+    source, count = re.subn(r"<nav\b[^>]*>.*?</nav>", navigation, source, count=1, flags=re.I | re.S)
     if count != 1:
         raise SystemExit(f"Navigation GLD: expected exactly one navigation block in {relative}; found {count}")
     if not all(item in source for item in required):
