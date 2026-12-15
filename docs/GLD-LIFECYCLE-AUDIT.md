@@ -75,3 +75,16 @@ Code ajouté sur `gld-consolidation` par l'overlay `overrides/gld_lifecycle_mana
 Validation locale de cette tranche : le script a été appliqué deux fois sur une extraction propre de l'archive (idempotence vérifiée); tous les contrôleurs PHP et `routes/api.php` passent `php -l`. Cela ne remplace pas les tests fonctionnels Laravel ni la validation Docker.
 
 **État de déploiement : non déployé.** Les routes et actions backend sont préparées, mais les boutons correspondants dans l'interface dashboard et les tests d'intégration HTTP restent à faire. Aucune modification de la base de production n'a été exécutée.
+
+
+### Interface d'administration — première tranche
+
+Les boutons correspondants ont également été ajoutés au rendu des lignes du tableau de bord :
+- Actualités : dépublier, archiver, restaurer.
+- Événements : dépublier.
+- Galerie : archiver, restaurer.
+- Ressources : dépublier, restaurer.
+
+Chaque transition sensible demande une confirmation dans l'interface. Les éléments restaurés ne sont jamais remis automatiquement en ligne : une nouvelle publication est nécessaire. Le script d'overlay et les contrôleurs sont conçus pour être réappliqués sans dupliquer les ajouts.
+
+Validation locale supplémentaire : le JavaScript du tableau de bord passe `node --check`; les contrôleurs PHP modifiés et les routes passent `php -l`. Le build Docker distant et les tests HTTP d'intégration ne sont pas encore confirmés.
