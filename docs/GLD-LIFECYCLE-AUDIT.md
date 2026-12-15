@@ -59,3 +59,19 @@ La gestion du cycle de vie n'est pas encore uniforme. Le backend dispose déjà 
 - Déploiement uniquement après validation des tests; ne pas réinitialiser ni modifier la base de production pour cet audit.
 
 **Statut :** audit statique initial terminé. Les éléments ci-dessus décrivent les capacités observées dans la source, pas une garantie de disponibilité dans chaque écran de production. Aucune modification du code applicatif ni déploiement n'a été effectué dans le cadre de cet audit.
+
+
+## Première tranche d'implémentation — 15 décembre 2026
+
+Code ajouté sur `gld-consolidation` par l'overlay `overrides/gld_lifecycle_management.py`, appelé pendant la construction Docker :
+
+- Actualités : dépublication vers l'état approuvé non public; archivage avec conservation de l'état antérieur; restauration non publique.
+- Événements : dépublication vers brouillon; annulation distincte; transitions publication/annulation journalisées.
+- Galerie : publication et archivage journalisés; restauration en état non public (une nouvelle publication est requise).
+- Ressources : dépublication et restauration en brouillon privé; revue publiée/rejetée/archivée journalisée; fichiers et traductions conservés.
+- Journal commun : acteur, type d'entité, identifiant, opération et métadonnées non sensibles via `system_audit_events`.
+- Les nouvelles routes héritent des groupes de permissions existants; aucun endpoint de suppression définitive n'a été ajouté.
+
+Validation locale de cette tranche : le script a été appliqué deux fois sur une extraction propre de l'archive (idempotence vérifiée); tous les contrôleurs PHP et `routes/api.php` passent `php -l`. Cela ne remplace pas les tests fonctionnels Laravel ni la validation Docker.
+
+**État de déploiement : non déployé.** Les routes et actions backend sont préparées, mais les boutons correspondants dans l'interface dashboard et les tests d'intégration HTTP restent à faire. Aucune modification de la base de production n'a été exécutée.
