@@ -60,7 +60,7 @@ if "async function installCountrySelect(path,host)" not in source:
 call = "renderCreateForm(path,host);"
 if "renderCreateForm(path,host); await installCountrySelect(path,host);" not in source:
     if call not in source: raise SystemExit("Create-form country selector insertion point not found.")
-    source = source.replace(call, "renderCreateForm(path,host); await installCountrySelect(path,host);", 1)
+    source = source.replace(call, "renderCreateForm(path,host); await installCountrySelect(path,host); if(path==='/api/v1/admin/testimonies'){const pseudonym=host.querySelector('[name=\"use_pseudonym\"]');if(pseudonym)pseudonym.checked=true;}", 1)
 
 # Add the protected testimony draft form.
 if "'/api/v1/admin/testimonies':{" not in source:
