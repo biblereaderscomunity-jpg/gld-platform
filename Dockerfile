@@ -28,6 +28,7 @@ COPY overrides/secure_gallery_publication.py /tmp/secure_gallery_publication.py
 COPY overrides/collaboration_chat_ui.py /tmp/collaboration_chat_ui.py
 COPY overrides/livekit_collaboration.py /tmp/livekit_collaboration.py
 COPY overrides/training_management_ui.py /tmp/training_management_ui.py
+COPY overrides/gld_info_public.py /tmp/gld_info_public.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -61,7 +62,8 @@ RUN set -eux; \
     python3 /tmp/focus_edit_form.py /src/app; \
     python3 /tmp/collaboration_chat_ui.py /src/app; \
     python3 /tmp/livekit_collaboration.py /src/app; \
-    python3 /tmp/training_management_ui.py /src/app
+    python3 /tmp/training_management_ui.py /src/app; \
+    python3 /tmp/gld_info_public.py /src/app
 
 # Applications et outils numériques : interface construite sur les API GLD existantes.
 RUN python3 - <<'PY'
