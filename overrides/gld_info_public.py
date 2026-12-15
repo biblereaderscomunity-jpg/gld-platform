@@ -6,7 +6,7 @@ routes = root / "routes/web.php"
 if not routes.exists():
     raise SystemExit("GLD INFO: routes/web.php not found.")
 source = routes.read_text(encoding="utf-8")
-route = r"\n\n// GLD INFO — public information application\n\\Illuminate\\Support\\Facades\\Route::view('/info', 'gld-info')->name('gld.info');\n"
+route = "\\n\\n// GLD INFO — public information application\\n\\\\Illuminate\\\\Support\\\\Facades\\\\Route::view('/info', 'gld-info')->name('gld.info');\\n"
 if "name('gld.info')" not in source:
     routes.write_text(source.rstrip() + route, encoding="utf-8")
 
