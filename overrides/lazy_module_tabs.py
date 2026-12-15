@@ -42,11 +42,40 @@ if count != 1:
 # Keep the module navigation compact and clearly indicate the selected subsection.
 if "/* GLD lazy module tabs */" not in source:
     source = source.replace("</style>", """
-        /* GLD lazy module tabs */
-        #gldModuleTabs{justify-content:flex-start;gap:8px;overflow-x:auto;padding:4px 0}
-        #gldModuleTabs button{white-space:nowrap;flex:0 0 auto}
-        #gldModuleTabs button[aria-pressed="true"]{background:var(--navy);color:#fff}
-        #gldModuleTabs button[aria-pressed="false"]{background:#eef2f6;color:var(--navy);border:1px solid var(--border)}
+        /* GLD selected-module reading layout */
+        #moduleView{width:100%;min-width:0;scroll-margin-top:16px}
+        #moduleView>.card{width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:clamp(14px,2.5vw,26px);border-radius:16px}
+        #moduleView .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
+        #moduleView .toolbar h2{line-height:1.25;overflow-wrap:anywhere}
+        #gldModuleTabs{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:8px 2px 12px;margin:12px 0;border-bottom:1px solid var(--border)}
+        #gldModuleTabs button{flex:0 0 auto;width:auto!important;min-height:42px;padding:9px 15px;border-radius:10px;white-space:nowrap;font-weight:600}
+        #gldModuleTabs button[aria-pressed="true"]{background:var(--navy);color:#fff;border:1px solid var(--navy)}
+        #gldModuleTabs button[aria-pressed="false"]{background:#f2f4f7;color:var(--navy);border:1px solid #d0d5dd}
+        #gldModuleTabs button:focus-visible,#moduleView button:focus-visible,#moduleView input:focus-visible,#moduleView select:focus-visible,#moduleView textarea:focus-visible{outline:3px solid #84adff;outline-offset:2px}
+        #moduleLists{display:block;width:100%;min-width:0;line-height:1.55}
+        #moduleLists>.section,#moduleLists>.card,#moduleLists .admin-form{width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:14px 0;padding:clamp(12px,2vw,20px);border-radius:12px}
+        #moduleLists h3,#moduleLists h4{line-height:1.35;margin-top:0;overflow-wrap:anywhere}
+        #moduleLists p,#moduleLists label,#moduleLists .status{line-height:1.6;overflow-wrap:anywhere}
+        #moduleLists .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;align-items:start}
+        #moduleLists .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+        #moduleLists input,#moduleLists select,#moduleLists textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+        #moduleLists textarea{min-height:110px;resize:vertical}
+        #moduleLists .form-actions,#moduleLists .row-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+        #moduleLists .form-actions button,#moduleLists .row-actions button{width:auto!important;max-width:100%;min-height:40px;white-space:normal}
+        #moduleLists .table-wrap{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid #e4e7ec;border-radius:10px}
+        #moduleLists table{width:100%;min-width:620px;border-collapse:collapse;table-layout:auto}
+        #moduleLists th,#moduleLists td{padding:11px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #eaecf0;line-height:1.5;overflow-wrap:anywhere}
+        #moduleLists th{position:sticky;top:0;background:#f8fafc;font-weight:700}
+        #moduleLists tr:last-child td{border-bottom:0}
+        #moduleLists .status{color:#475467}
+        @media(max-width:700px){
+          #moduleView>.card{padding:12px}
+          #moduleView .toolbar{align-items:stretch}
+          #moduleView .toolbar>button{width:auto!important}
+          #moduleLists .form-grid{grid-template-columns:minmax(0,1fr)}
+          #moduleLists .admin-form{padding:12px}
+          #moduleLists .form-actions button,#moduleLists .row-actions button{flex:1 1 auto}
+        }
     </style>""", 1)
 
 view.write_text(source, encoding="utf-8")
