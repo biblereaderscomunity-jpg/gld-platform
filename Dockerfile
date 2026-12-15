@@ -16,6 +16,7 @@ COPY package-lock.json /tmp/package-lock.json
 COPY database/seeders/DatabaseSeeder.php /tmp/DatabaseSeeder.php
 COPY database/seeders/GldInternationalAdminSeeder.php /tmp/GldInternationalAdminSeeder.php
 COPY overrides/restore_archives.py /tmp/restore_archives.py
+# GLD lifecycle overlay: reversible editorial transitions and audit logging
 COPY overrides/gld_lifecycle_management.py /tmp/gld_lifecycle_management.py
 COPY overrides/lazy_module_tabs.py /tmp/lazy_module_tabs.py
 COPY overrides/diagnose_dashboard_auth.py /tmp/diagnose_dashboard_auth.py
