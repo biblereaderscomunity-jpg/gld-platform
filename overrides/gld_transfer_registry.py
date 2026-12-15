@@ -244,6 +244,7 @@ class TransferRegistryController extends Controller
     {
         $this->globalAdmin($request);
         $record = $this->provider($id);
+        abort_unless((int) $record->created_by !== (int) $request->user()->id, 403, 'La vérification doit être effectuée par un administrateur différent du créateur.');
         abort_unless($record->status !== 'verified', 409, 'Ce prestataire est déjà vérifié.');
         $data = $request->validate([
             'license_status' => ['required', Rule::in(['active'])],
@@ -340,6 +341,7 @@ class TransferRegistryController extends Controller
     {
         $this->globalAdmin($request);
         $record = DB::table('transfer_corridors')->where('id', $id)->first() ?? abort(404);
+        abort_unless((int) $record->created_by !== (int) $request->user()->id, 403, 'L’approbation doit être effectuée par un administrateur différent du créateur.');
         $provider = $this->provider((int) $record->provider_id);
         abort_unless($provider->status === 'verified' && $provider->contract_status === 'signed' && $provider->contract_expires_at >= now()->toDateString(), 422, 'Le prestataire ou son contrat n’est pas valide.');
         $data = $request->validate([
