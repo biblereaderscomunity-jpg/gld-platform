@@ -97,4 +97,19 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
 </script>
 </body></html>
 """, encoding='utf-8')
-print('GLD participation form installed; it uses the existing contact-request workflow and does not touch financial records.')
+# Add the participation route to the existing public portal navigation and application grid.
+portal = root / 'resources/views/gld-portal.blade.php'
+if portal.exists():
+    p = portal.read_text(encoding='utf-8')
+    nav_link = '<a href="/contribuer">Participer</a>'
+    if 'href="/contribuer"' not in p:
+        p = p.replace('</nav>', nav_link + '</nav>', 1)
+    card = """<article class="app"><div class="ico">♡</div><h3>Participer à GLD</h3><p>Proposer votre temps, vos compétences ou votre engagement pour les missions et projets GLD.</p><div class="meta">Participation · Aucun paiement</div><a class="btn" href="/contribuer">Exprimer mon intérêt</a></article>"""
+    if 'href="/contribuer">Exprimer mon intérêt</a>' not in p:
+        anchor = '</div></section><section><h2 class="section-title">Autres applications publiées</h2>'
+        if anchor in p:
+            p = p.replace(anchor, card + '</div></section><section><h2 class="section-title">Autres applications publiées</h2>', 1)
+        else:
+            raise SystemExit('GLD portal application-grid insertion anchor missing.')
+    portal.write_text(p, encoding='utf-8')
+print('GLD participation page and public portal entry installed; no payment or financial records.')
