@@ -50,7 +50,7 @@ Permissions dédiées à créer/vérifier dans le système d'autorisations exist
 - `transfer.corridors.approve`
 - `transfer.audit.view`
 
-La création/modification d'une fiche ne donne pas le droit de la vérifier ou de l'approuver. Les opérations doivent respecter les périmètres pays/organisation existants. Aucun contournement du middleware d'authentification ni aucune permission globale implicite.
+La création/modification d'une fiche ne donne pas le droit de la vérifier ou de l'approuver : le créateur ne peut pas vérifier son propre prestataire ni approuver son propre corridor. Un second administrateur international autorisé est requis pour ces validations. Les opérations doivent respecter les périmètres pays/organisation existants. Aucun contournement du middleware d'authentification ni aucune permission globale implicite.
 
 ## 5. Audit et conservation
 
