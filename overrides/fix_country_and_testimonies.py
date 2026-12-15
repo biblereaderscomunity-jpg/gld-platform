@@ -65,15 +65,15 @@ if "renderCreateForm(path,host); await installCountrySelect(path,host);" not in 
 # Add the protected testimony draft form.
 if "'/api/v1/admin/testimonies':{" not in source:
     create_anchor = " '/api/v1/admin/youth-activities':"
-    create_entry = " '/api/v1/admin/testimonies':{title:'Créer un témoignage (brouillon privé)',fields:[['title','Titre du témoignage','text',true],['summary','Résumé','textarea'],['story','Récit du témoignage','textarea',true],['language','Langue (code, ex. fr)','text',true],['category','Catégorie','text'],['country_id','Pays','number'],['person_display_name','Nom à afficher (facultatif)','text'],['use_pseudonym','Publier sous pseudonyme','checkbox'],['is_minor','La personne est mineure','checkbox']]},\\n"
+    create_entry = " '/api/v1/admin/testimonies':{title:'Créer un témoignage (brouillon privé)',fields:[['title','Titre du témoignage','text',true],['summary','Résumé','textarea'],['story','Récit du témoignage','textarea',true],['language','Langue (code, ex. fr)','text',true],['category','Catégorie','text'],['country_id','Pays','number'],['person_display_name','Nom à afficher (facultatif)','text'],['use_pseudonym','Publier sous pseudonyme','checkbox'],['is_minor','La personne est mineure','checkbox']]},\n"
     if create_anchor not in source: raise SystemExit("Testimony form anchor missing.")
     source = source.replace(create_anchor, create_entry + create_anchor, 1)
 # Add workflow actions only once.
 if "path==='/api/v1/admin/testimonies'&&status==='draft'" not in source:
     actions_anchor = " if(path==='/api/v1/admin/finance/transactions'&&status==='approved'&&['contribution','expense'].includes(record.transaction_type)&&!record.reversal_of_id&&!record.reversal)add('Créer une contre-écriture','reverse');"
-    actions = " if(path==='/api/v1/admin/testimonies'&&status==='draft')add('Soumettre','submit');\\n if(path==='/api/v1/admin/testimonies'&&status==='submitted')add('Examiner','review');\\n if(path==='/api/v1/admin/testimonies'&&record.consent_status!=='approved'&&status!=='withdrawn')add('Enregistrer le consentement','consent');\\n if(path==='/api/v1/admin/testimonies'&&status==='approved'&&record.consent_status==='approved')add('Publier','publish');\\n if(path==='/api/v1/admin/testimonies'&&status==='published')add('Retirer','withdraw');"
+    actions = " if(path==='/api/v1/admin/testimonies'&&status==='draft')add('Soumettre','submit');\n if(path==='/api/v1/admin/testimonies'&&status==='submitted')add('Examiner','review');\n if(path==='/api/v1/admin/testimonies'&&record.consent_status!=='approved'&&status!=='withdrawn')add('Enregistrer le consentement','consent');\n if(path==='/api/v1/admin/testimonies'&&status==='approved'&&record.consent_status==='approved')add('Publier','publish');\n if(path==='/api/v1/admin/testimonies'&&status==='published')add('Retirer','withdraw');"
     if actions_anchor not in source: raise SystemExit("Testimony action anchor missing.")
-    source = source.replace(actions_anchor, actions_anchor + "\\n" + actions, 1)
+    source = source.replace(actions_anchor, actions_anchor + "\n" + actions, 1)
 
 helper = r'''
 function refreshSelectedModule(host){
