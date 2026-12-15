@@ -57,7 +57,7 @@ jobs:
               p=root/rel
               if "/Controllers/" not in rel: continue
               src=p.read_text(errors="replace")
-              methods=re.findall(r"function\\s+(\\w+)\\s*\\(",src)
+              methods=re.findall(r"function\s+(\w+)\s*\(",src)
               statuses=sorted(set(re.findall(r"['\"](?:draft|published|approved|submitted|archived)['\"]",src,re.I)))
               out.append(f"### `{rel}`")
               out.append("- Méthodes : "+(", ".join(methods) if methods else "non détectées"))
