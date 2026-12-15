@@ -156,6 +156,14 @@ class TransferRegistryController extends Controller
             ?? abort(404, 'Prestataire introuvable.');
     }
 
+    public function audits(Request $request): JsonResponse
+    {
+        $this->globalAdmin($request);
+        $rows = DB::table('transfer_registry_audits')
+            ->orderByDesc('created_at')->limit(100)->get();
+        return response()->json(['data' => $rows]);
+    }
+
     public function providers(Request $request): JsonResponse
     {
         $this->globalAdmin($request);
@@ -406,6 +414,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth:sanctum', 'can:manage-finance'])
     ->prefix('v1/admin/transfer-registry')
     ->group(function () {
+        Route::get('/audits', [TransferRegistryController::class, 'audits']);
         Route::get('/providers', [TransferRegistryController::class, 'providers']);
         Route::post('/providers', [TransferRegistryController::class, 'storeProvider']);
         Route::patch('/providers/{id}', [TransferRegistryController::class, 'updateProvider']);
