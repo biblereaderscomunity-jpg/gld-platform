@@ -1,0 +1,75 @@
+name: GLD INFO source inspection
+on:
+  push:
+    branches:
+      - gld-consolidation
+    paths:
+      - '.github/workflows/gld-info-source-inspection.yml'
+      - 'GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip'
+      - 'Dockerfile'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gld-consolidation
+      - name: Extract and inspect the original Laravel source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gld docs
+          unzip -q GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip -d /tmp/gld
+          ROOT="$(dirname "$(find /tmp/gld -type f -name artisan -print -quit)")"
+          test -f "$ROOT/routes/api.php"
+          python3 - "$ROOT" <<'PY'
+          from pathlib import Path
+          import re, sys
+          root=Path(sys.argv[1])
+          out=[]
+          out.append("# GLD INFO — audit des sources réelles\n")
+          out.append("Généré automatiquement depuis l’archive originale, sans la modifier.\n")
+          api=(root/"routes/api.php").read_text(errors="replace")
+          web=(root/"routes/web.php").read_text(errors="replace") if (root/"routes/web.php").exists() else ""
+          out.append("## Routes API — communication, actualités, témoignages, événements, galerie, missions\n")
+          keys=re.compile(r"news|article|testimon|event|gallery|media|mission|youth|public|resource",re.I)
+          lines=[]
+          for name,src in [("routes/api.php",api),("routes/web.php",web)]:
+              for n,line in enumerate(src.splitlines(),1):
+                  if keys.search(line):
+                      lines.append(f"- `{name}:{n}` — `{line.strip()}`")
+          out.extend(lines or ["Aucune route correspondante détectée dans les fichiers de routes."])
+          out.append("\n## Fichiers sources correspondants\n")
+          dirs=["app/Http/Controllers","app/Models","app/Policies","database/migrations"]
+          found=[]
+          for d in dirs:
+              p=root/d
+              if p.exists():
+                  for f in p.rglob("*.php"):
+                      if keys.search(f.name) or keys.search(str(f.relative_to(root))):
+                          found.append(str(f.relative_to(root)))
+          out.extend(f"- `{x}`" for x in sorted(found))
+          out.append("\n## Méthodes de contrôleurs et références aux statuts de publication\n")
+          for rel in sorted(found):
+              p=root/rel
+              if "/Controllers/" not in rel: continue
+              src=p.read_text(errors="replace")
+              methods=re.findall(r"function\\s+(\\w+)\\s*\\(",src)
+              statuses=sorted(set(re.findall(r"['\"](?:draft|published|approved|submitted|archived)['\"]",src,re.I)))
+              out.append(f"### `{rel}`")
+              out.append("- Méthodes : "+(", ".join(methods) if methods else "non détectées"))
+              out.append("- Statuts littéraux : "+(", ".join(statuses) if statuses else "aucun détecté"))
+          Path("docs/GLD-INFO-SOURCE-AUDIT.md").write_text("\n".join(out)+"\n")
+          PY
+      - name: Commit audit report
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/GLD-INFO-SOURCE-AUDIT.md
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Add GLD INFO source integration audit"
+          git push origin HEAD:gld-consolidation
