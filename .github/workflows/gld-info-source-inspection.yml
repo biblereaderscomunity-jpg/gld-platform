@@ -72,7 +72,9 @@ jobs:
             "app/Http/Controllers/Api/V1/Admin/GldEventController.php",
             "app/Http/Controllers/Api/V1/Admin/NewsArticleController.php",
             "app/Http/Controllers/Api/V1/Admin/TestimonyController.php",
-            "app/Models/NewsArticle.php","app/Models/Testimony.php",
+            "app/Models/NewsArticle.php","app/Models/Testimony.php","app/Models/GldEvent.php","app/Models/Mission.php","app/Models/GalleryItem.php","app/Models/YouthActivity.php",
+            "app/Http/Controllers/Api/V1/Admin/GldEventController.php","app/Http/Controllers/Api/V1/Public/MissionController.php","app/Http/Controllers/Api/V1/Public/GalleryController.php","app/Http/Controllers/Api/V1/Public/YouthActivityController.php","app/Http/Controllers/Api/V1/Public/TestimonyController.php","app/Http/Controllers/Api/V1/Public/NewsController.php",
+            "database/migrations/2026_01_01_000038_create_events_table.php","database/migrations/2026_01_01_000008_create_missions_table.php","database/migrations/2026_01_01_000053_create_gallery_items_table.php","database/migrations/2026_01_01_000054_create_youth_activity_tables.php","database/migrations/2026_01_01_000040_create_testimonies_table.php",
             "app/Models/Mission.php","app/Models/GalleryItem.php","app/Models/GldEvent.php"
           ]
           for rel in detail_files:
