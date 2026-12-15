@@ -75,6 +75,29 @@ if source.count(marker) != 1 or "async function openApplicationsManagement()" in
 ui = r"""async function openApplicationsManagement(){
  const root=$('moduleView');root.classList.remove('hidden');
  root.innerHTML='<div class="card"><div class="toolbar"><div><h2 style="margin:0">Gestion des Applications &amp; Outils Numériques</h2><p class="status">Catalogue, accès, publication et traductions des outils GLD.</p></div><button type="button" id="gldAppsBack" style="width:auto">Retour</button></div><div id="gldAppsStats" class="grid"></div><div class="toolbar"><h3>Catalogue des applications</h3><button type="button" id="gldAppsAdd" style="width:auto">+ Ajouter</button></div><div class="admin-form"><div class="form-grid"><div class="field"><label>Rechercher</label><input id="gldAppsSearch" placeholder="Nom, identifiant, description"></div><div class="field"><label>Statut</label><select id="gldAppsFilter"><option value="">Tous les statuts</option><option value="planned">Planifiée</option><option value="development">En développement</option><option value="testing">En test</option><option value="published">Publiée</option><option value="paused">En pause</option><option value="retired">Retirée</option></select></div></div></div><div id="gldAppsEditor"></div><div class="form-grid" style="grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);align-items:start"><div><div id="gldAppsList" class="status">Chargement…</div><div class="toolbar"><button id="gldAppsPrev" type="button" style="width:auto" disabled>Précédent</button><span id="gldAppsPage" class="status"></span><button id="gldAppsNext" type="button" style="width:auto" disabled>Suivant</button></div></div><aside id="gldAppsDetail" class="admin-form"><h3>Détail de l’application</h3><p class="status">Sélectionnez une application.</p></aside></div></div>';
+ var shell=root.firstElementChild;shell.classList.add('gldAppsShell');shell.insertAdjacentHTML('afterbegin', `<style>
+.gldAppsShell{display:block!important;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:visible}
+.gldAppsShell *{box-sizing:border-box}
+.gldAppsShell .toolbar{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:16px 0}
+.gldAppsShell .toolbar>*{min-width:0}
+.gldAppsShell .grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:14px!important;width:100%}
+.gldAppsShell .grid>.card{min-width:0;width:auto!important;max-width:none!important;margin:0!important}
+.gldAppsShell .form-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important;gap:14px!important;align-items:start;width:100%}
+.gldAppsShell .field{display:flex!important;flex-direction:column!important;gap:6px!important;min-width:0;width:100%}
+.gldAppsShell .field input,.gldAppsShell .field select,.gldAppsShell .field textarea{width:100%!important;max-width:100%;min-width:0}
+.gldAppsShell #gldAppsList{display:block!important;width:100%;min-width:0;overflow-x:auto}
+.gldAppsShell .table-wrap{display:block;width:100%;max-width:100%;overflow-x:auto;border:1px solid #d0d5dd;border-radius:10px}
+.gldAppsShell table{width:100%!important;min-width:560px;border-collapse:collapse;table-layout:auto}
+.gldAppsShell th,.gldAppsShell td{padding:12px 10px;text-align:left;vertical-align:middle;border-bottom:1px solid #eaecf0;white-space:normal;overflow-wrap:anywhere}
+.gldAppsShell th{font-weight:700}
+.gldAppsShell .row-actions,.gldAppsShell .form-actions{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px}
+.gldAppsShell .row-actions button,.gldAppsShell .form-actions button{width:auto!important;max-width:100%;white-space:normal}
+.gldAppsShell #gldAppsDetail{display:block!important;min-width:0;width:100%;height:auto;align-self:start;overflow-wrap:anywhere}
+.gldAppsShell #gldAppsDetail p{line-height:1.6;overflow-wrap:anywhere}
+.gldAppsShell .admin-form{min-width:0;max-width:100%;width:100%;margin:14px 0;padding:16px}
+.gldAppsShell .status,.gldAppsShell .form-feedback{overflow-wrap:anywhere}
+@media(max-width:700px){.gldAppsShell .toolbar{align-items:stretch}.gldAppsShell .toolbar button{width:100%!important}.gldAppsShell .form-grid{grid-template-columns:minmax(0,1fr)!important}.gldAppsShell .admin-form{padding:12px}.gldAppsShell .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>`);
  root.scrollIntoView({behavior:'smooth',block:'start'});$('gldAppsBack').onclick=closeModule;
  var list=$('gldAppsList'),editor=$('gldAppsEditor'),detail=$('gldAppsDetail'),rows=[],page=1,last=1,selected=null;
  var statuses={planned:'Planifiée',development:'En développement',testing:'En test',published:'Publiée',paused:'En pause',retired:'Retirée'};
