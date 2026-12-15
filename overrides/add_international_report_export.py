@@ -96,9 +96,14 @@ if 'id="gldReportExport"' not in v:
     if v.count(function_anchor) != 1:
         raise SystemExit('GLD report export: dashboard module function anchor not found uniquely.')
     v = v.replace(function_anchor, export_function + function_anchor, 1)
-    listener_anchor = " const host=$('moduleLists'); window.currentModuleKey=m.key||'';"
-    if v.count(listener_anchor) != 1:
+    listener_anchors = [
+        " const tabs=$('gldModuleTabs'), host=$('moduleLists'); window.currentModuleKey=m.key||'';",
+        " const host=$('moduleLists'); window.currentModuleKey=m.key||'';",
+    ]
+    matches = [anchor for anchor in listener_anchors if v.count(anchor) == 1]
+    if len(matches) != 1:
         raise SystemExit('GLD report export: dashboard module host anchor not found uniquely.')
+    listener_anchor = matches[0]
     v = v.replace(listener_anchor, listener_anchor + "\n if(m.key==='international_reports') $('gldReportExport').addEventListener('click',exportInternationalReportCsv);", 1)
 dashboard.write_text(v, encoding='utf-8')
 print('GLD international report CSV export installed (same protected report data; Excel-compatible UTF-8 CSV).')
