@@ -69,6 +69,25 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
 <div class="side-note"><strong>Un engagement concret</strong><p class="small">Cette page sert à présenter votre proposition et à organiser un échange avec l’équipe GLD.</p></div>
 <div class="side-note"><strong>ANNONCE • TRANSFORMATION • MISSION</strong><p class="small">LIGHT ALWAYS OVERCOMES.</p></div>
 </aside>
+<section class="panel" id="resumeConversation" style="margin-top:22px">
+<h2>Suivre un échange avec GLD</h2>
+<p class="intro">Utilisez la référence et le code privé reçus après l’envoi de votre proposition. Votre code reste confidentiel.</p>
+<form id="resumeForm">
+<div class="field"><label for="resumeReference">Référence GLD</label><input id="resumeReference" name="reference" required maxlength="20" placeholder="GLD-0000001"></div>
+<div class="field"><label for="resumeToken">Code privé de suivi</label><input id="resumeToken" name="token" type="password" required maxlength="100" autocomplete="off"></div>
+<button class="submit" id="resumeButton" type="submit">Consulter mes échanges</button>
+</form>
+<div id="conversationArea" style="display:none;margin-top:18px">
+<h3 id="conversationHeading">Conversation</h3>
+<div id="conversationMessages" aria-live="polite"></div>
+<form id="visitorReplyForm">
+<div class="field"><label for="visitorReply">Votre message à GLD</label><textarea id="visitorReply" name="message" required maxlength="5000" placeholder="Écrivez votre message…"></textarea></div>
+<button class="submit" id="visitorReplyButton" type="submit">Envoyer le message</button>
+</form>
+</div>
+<div class="result error" id="conversationError" role="alert" style="display:none"></div>
+<p class="small">Pour votre sécurité, le code privé n’est pas enregistré dans le navigateur. La conversation est accessible pendant 90 jours après sa dernière activité.</p>
+</section>
 </div></main>
 <footer><div class="wrap">© <span id="year"></span> God's Life Demonstration · LIGHT ALWAYS OVERCOMES</div></footer>
 <script>
@@ -92,6 +111,53 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
    const note=document.createElement('p');note.textContent='Conservez cette référence et ce code en lieu sûr. Le code privé permet de poursuivre les échanges avec GLD. Il ne sera plus affiché après fermeture de cette page.';
    result.append(title,ref,code,note);form.reset();button.textContent='Proposition envoyée';
   }catch(error){message(error.message,true);button.disabled=false;button.textContent='Réessayer l’envoi';}
+ });
+ const resumeForm=document.getElementById('resumeForm'),conversationArea=document.getElementById('conversationArea'),conversationMessages=document.getElementById('conversationMessages'),conversationError=document.getElementById('conversationError'),visitorReplyForm=document.getElementById('visitorReplyForm');
+ let activeConversation=null;
+ function showConversationError(text){conversationError.style.display='block';conversationError.textContent=text;}
+ function renderConversation(data){
+  conversationArea.style.display='block';conversationError.style.display='none';
+  document.getElementById('conversationHeading').textContent='Conversation '+data.reference+' · '+data.status;
+  conversationMessages.replaceChildren();
+  (data.messages||[]).forEach(item=>{
+   const article=document.createElement('article');article.className='area';article.style.margin='10px 0';
+   const author=document.createElement('strong');author.textContent=item.author_type==='staff'?'Équipe GLD':'Vous';
+   const date=document.createElement('p');date.className='small';date.textContent=item.sent_at||item.created_at||'';
+   const body=document.createElement('p');body.textContent=item.message||'';
+   article.append(author,date,body);conversationMessages.append(article);
+  });
+  const closed=['closed','rejected'].includes(data.status);
+  visitorReplyForm.style.display=closed?'none':'block';
+  if(closed){const note=document.createElement('p');note.className='small';note.textContent='Cette conversation est clôturée. Contactez GLD si vous souhaitez demander sa réouverture.';conversationMessages.append(note);}
+ }
+ async function fetchConversation(){
+  const reference=resumeForm.elements.reference.value.trim().toUpperCase();
+  const match=reference.match(/^GLD-(\\d{7})$/);
+  if(!match)throw new Error('Vérifiez le format de la référence (ex. GLD-0000001).');
+  const token=resumeForm.elements.token.value.trim();
+  if(!token)throw new Error('Saisissez votre code privé.');
+  const response=await fetch('/api/v1/public/contact-requests/'+Number(match[1])+'/messages',{headers:{Accept:'application/json','X-GLD-Conversation-Token':token}});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.message||'Impossible de retrouver cette conversation.');
+  activeConversation={id:Number(match[1]),token};
+  renderConversation(data);
+ }
+ resumeForm.addEventListener('submit',async event=>{
+  event.preventDefault();const button=document.getElementById('resumeButton');button.disabled=true;button.textContent='Vérification…';
+  try{await fetchConversation();}catch(error){conversationArea.style.display='none';showConversationError(error.message);}
+  finally{button.disabled=false;button.textContent='Consulter mes échanges';}
+ });
+ visitorReplyForm.addEventListener('submit',async event=>{
+  event.preventDefault();if(!activeConversation)return;
+  const button=document.getElementById('visitorReplyButton'),message=visitorReplyForm.elements.message.value.trim();if(!message)return;
+  button.disabled=true;button.textContent='Envoi…';
+  try{
+   const response=await fetch('/api/v1/public/contact-requests/'+activeConversation.id+'/messages',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json','X-GLD-Conversation-Token':activeConversation.token},body:JSON.stringify({message})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.message||'Votre message n’a pas pu être envoyé.');
+   visitorReplyForm.reset();await fetchConversation();
+  }catch(error){showConversationError(error.message);}
+  finally{button.disabled=false;button.textContent='Envoyer le message';}
  });
 })();
 </script>
