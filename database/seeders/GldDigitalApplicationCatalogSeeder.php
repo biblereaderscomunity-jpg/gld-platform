@@ -92,12 +92,12 @@ class GldDigitalApplicationCatalogSeeder extends Seeder
                 'slug' => 'gld-projets',
                 'category' => 'Projets & initiatives',
                 'name' => 'GLD Projets',
-                'description' => 'Présentation et suivi des projets, bénéficiaires, réalisations et besoins. Interface autonome à finaliser.',
+                'description' => 'Découvrez les projets GLD publiés, leurs objectifs, leurs réalisations et les avancées communiquées publiquement.',
                 'icon_key' => 'folder-kanban',
                 'access_type' => 'public',
-                'launch_mode' => 'planned',
-                'launch_url' => null,
-                'status' => 'planned',
+                'launch_mode' => 'internal',
+                'launch_url' => '/projets',
+                'status' => 'published',
                 'is_featured' => false,
                 'sort_order' => 70,
             ],
@@ -141,6 +141,14 @@ class GldDigitalApplicationCatalogSeeder extends Seeder
                         'description' => 'Découvrez les missions GLD publiées, les actions de terrain et les nouvelles des équipes dans les pays.',
                         'launch_mode' => 'internal',
                         'launch_url' => '/missions',
+                        'status' => 'published',
+                    ]);
+                }
+                if ($application['slug'] === 'gld-projets' && $existing->status === 'planned') {
+                    $existing->update([
+                        'description' => 'Découvrez les projets GLD publiés, leurs objectifs, leurs réalisations et les avancées communiquées publiquement.',
+                        'launch_mode' => 'internal',
+                        'launch_url' => '/projets',
                         'status' => 'published',
                     ]);
                 }

@@ -42,6 +42,7 @@ COPY overrides/gld_transfer_registry_ui.py /tmp/gld_transfer_registry_ui.py
 COPY overrides/gld_unified_navigation.py /tmp/gld_unified_navigation.py
 COPY overrides/gld_home_navigation.py /tmp/gld_home_navigation.py
 COPY overrides/gld_missions_public.py /tmp/gld_missions_public.py
+COPY overrides/gld_projects_public.py /tmp/gld_projects_public.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -88,7 +89,8 @@ RUN set -eux; \
     python3 /tmp/gld_transfer_registry_ui.py /src/app; \
     python3 /tmp/gld_unified_navigation.py /src/app; \
     python3 /tmp/gld_home_navigation.py /src/app; \
-    python3 /tmp/gld_missions_public.py /src/app
+    python3 /tmp/gld_missions_public.py /src/app; \
+    python3 /tmp/gld_projects_public.py /src/app
 
 # Applications et outils numériques : interface construite sur les API GLD existantes.
 RUN python3 - <<'PY'
