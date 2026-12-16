@@ -26,8 +26,6 @@ if start >= 0:
         raise SystemExit("Incomplete previous GLD navigation patch; refusing unsafe edit.")
     source = source[:start] + source[end + len(end_marker):]
 
-# Each menu item opens its own dedicated page. Do not hide arbitrary sections
-# on the homepage: doing so can conceal the direct-access panel and page content.
 safe_patch = r"""
 <!-- GLD_SINGLE_SECTION_NAV_V2 -->
 <style>
@@ -41,10 +39,10 @@ safe_patch = r"""
 (function(){
  "use strict";
  function markCurrent(){
-  var path=window.location.pathname.replace(/\\/+$/,"")||"/";
+  var path=window.location.pathname.replace(/\/+$/,"")||"/";
   document.querySelectorAll("nav a[href]").forEach(function(link){
    var url;try{url=new URL(link.getAttribute("href"),window.location.origin)}catch(e){return}
-   var target=url.pathname.replace(/\\/+$/,"")||"/";
+   var target=url.pathname.replace(/\/+$/,"")||"/";
    var active=target===path;
    link.classList.toggle("gld-nav-active",active);
    if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
@@ -56,10 +54,10 @@ safe_patch = r"""
 </script>
 <!-- /GLD_SINGLE_SECTION_NAV_V2 -->
 """
-match = re.search(r"</body\\s*>", source, flags=re.I)
+match = re.search(r"</body\s*>", source, flags=re.I)
 if match:
-    source = source[:match.start()] + safe_patch + "\\n" + source[match.start():]
+    source = source[:match.start()] + safe_patch + "\n" + source[match.start():]
 else:
-    source += "\\n" + safe_patch
+    source += "\n" + safe_patch
 home.write_text(source, encoding="utf-8")
-print("Removed unsafe automatic section hiding; public navigation now uses dedicated pages and preserves homepage content.")
+print("Removed unsafe automatic section hiding; dedicated pages preserve their complete content.")
