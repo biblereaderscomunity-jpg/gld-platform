@@ -29,7 +29,7 @@ block = r"""
 .gld-direct-spaces{background:#f4f6f8;color:#142b43;padding:26px 0 30px;border-bottom:1px solid #e0e5eb}
 .gld-direct-spaces .gld-space-wrap{width:min(1100px,calc(100% - 36px));margin:0 auto}
 .gld-direct-spaces h2{margin:0 0 15px;color:#8b7443;font-size:.92rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
-.gld-direct-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gld-direct-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .gld-direct-grid a{display:flex;align-items:center;justify-content:center;min-height:64px;padding:12px 14px;background:#fff;border:1px solid #d8dee6;border-radius:10px;color:#183149;text-decoration:none;font-weight:750;text-align:center;box-shadow:0 1px 2px rgba(16,35,55,.04);transition:border-color .18s,background .18s,transform .18s}
 .gld-direct-grid a:hover,.gld-direct-grid a:focus-visible{border-color:#b69a58;background:#fffaf0;outline:0}
 .gld-direct-grid a:active{transform:translateY(1px)}
@@ -45,6 +45,9 @@ block = r"""
 <a href="/formation">GLD Formation</a>
 <a href="/contribuer">Participation</a>
 <a href="/transfer">GLD Transfer</a>
+<a href="/ressources">GLD Ressources</a>
+<a href="/missions">GLD Missions</a>
+<a href="/projets">GLD Projets</a>
 </div>
 </div>
 </section>
