@@ -55,15 +55,12 @@ html = html.replace("</body>", "<script>\n(function(){\n const feeds=[\n  {id:'g
 # Expose only published public events; no admin endpoint is made public.
 api_routes = root / "routes/api.php"
 api_source = api_routes.read_text(encoding="utf-8")
-event_import = "use App\\Http\\Controllers\\Api\\V1\\Public\\EventController as PublicEventController;"
-if event_import not in api_source:
-    anchor = "use App\\Http\\Controllers\\Api\\V1\\Public\\NewsController;"
+event_marker = "// GLD_INFO_PUBLIC_EVENTS_V1"
+if event_marker not in api_source:
+    anchor = "Route::get('/public/news', [NewsController::class, 'index']);"
     if api_source.count(anchor) != 1:
-        raise SystemExit("GLD INFO: public NewsController import anchor missing.")
-    api_source = api_source.replace(anchor, anchor + "\n" + event_import, 1)
-event_route = "Route::get('/public/events', [PublicEventController::class, 'index']);"
-if event_route not in api_source:
-    anchor = "Route::get('/public/news', [NewsController::class, 'index']);\n    // GLD_INFO_PUBLIC_EVENTS_V1
+        raise SystemExit("GLD INFO: public news route anchor missing or ambiguous.")
+    event_route = r"""// GLD_INFO_PUBLIC_EVENTS_V1
 Route::get('/public/events', function (\\Illuminate\\Http\\Request $request) {
     return \\App\\Models\\GldEvent::query()
         ->where('status', 'published')
@@ -71,10 +68,8 @@ Route::get('/public/events', function (\\Illuminate\\Http\\Request $request) {
         ->when($request->filled('country_id'), fn ($query) => $query->where('country_id', $request->integer('country_id')))
         ->orderBy('starts_at')
         ->paginate(12, ['id', 'title', 'slug', 'description', 'event_type', 'venue', 'online_url', 'starts_at', 'ends_at', 'timezone', 'published_at']);
-});"
-    if api_source.count(anchor) != 1:
-        raise SystemExit("GLD INFO: public news route anchor missing.")
-    api_source = api_source.replace(anchor, anchor + "\n    " + event_route, 1)
+});"""
+    api_source = api_source.replace(anchor, anchor + "\\n    " + event_route, 1)
 api_routes.write_text(api_source, encoding="utf-8")
 
 event_controller = root / "app/Http/Controllers/Api/V1/Public/EventController.php"
