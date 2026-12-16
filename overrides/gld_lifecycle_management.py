@@ -187,12 +187,12 @@ news_controller.write_text(news_source, encoding="utf-8")
 
 api = root / "routes/api.php"
 api_source = api.read_text(encoding="utf-8")
-old_route = "            Route::post('/news/{article}/archive', [NewsArticleController::class, 'archive']);"
-new_route = old_route + "\n            Route::post('/news/{article}/revise', [NewsArticleController::class, 'revise']);"
+route_anchor = "            Route::post('/news/{article}/restore', [NewsArticleController::class, 'restore']);"
+new_route = route_anchor + "\n            Route::post('/news/{article}/revise', [NewsArticleController::class, 'revise']);"
 if new_route not in api_source:
-    if old_route not in api_source:
-        raise SystemExit("GLD news archive route anchor missing for revision action.")
-    api_source = api_source.replace(old_route, new_route, 1)
+    if route_anchor not in api_source:
+        raise SystemExit("GLD news restore route anchor missing for revision action.")
+    api_source = api_source.replace(route_anchor, new_route, 1)
 api.write_text(api_source, encoding="utf-8")
 
 # Expose lifecycle controls in the existing dashboard row action renderer.
