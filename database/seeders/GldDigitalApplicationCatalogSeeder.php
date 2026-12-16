@@ -66,12 +66,12 @@ class GldDigitalApplicationCatalogSeeder extends Seeder
                 'slug' => 'gld-ressources',
                 'category' => 'Bibliothèque & ressources',
                 'name' => 'GLD Ressources',
-                'description' => 'Bibliothèque numérique de documents, supports, publications et ressources validées. Publication autonome à finaliser.',
+                'description' => 'Consultez la bibliothèque publique GLD : documents, publications, supports et ressources validées.',
                 'icon_key' => 'library',
                 'access_type' => 'public',
-                'launch_mode' => 'planned',
-                'launch_url' => null,
-                'status' => 'planned',
+                'launch_mode' => 'internal',
+                'launch_url' => '/ressources',
+                'status' => 'published',
                 'is_featured' => false,
                 'sort_order' => 50,
             ],
@@ -149,6 +149,14 @@ class GldDigitalApplicationCatalogSeeder extends Seeder
                         'description' => 'Découvrez les projets GLD publiés, leurs objectifs, leurs réalisations et les avancées communiquées publiquement.',
                         'launch_mode' => 'internal',
                         'launch_url' => '/projets',
+                        'status' => 'published',
+                    ]);
+                }
+                if ($application['slug'] === 'gld-ressources' && $existing->status === 'planned') {
+                    $existing->update([
+                        'description' => 'Consultez la bibliothèque publique GLD : documents, publications, supports et ressources validées.',
+                        'launch_mode' => 'internal',
+                        'launch_url' => '/ressources',
                         'status' => 'published',
                     ]);
                 }
