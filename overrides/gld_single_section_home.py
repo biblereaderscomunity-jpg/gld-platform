@@ -13,6 +13,31 @@ if marker in source:
 
 patch = r"""
 <!-- GLD_SINGLE_SECTION_NAV_V1 -->
+<style id="gld-home-active-nav-style">
+nav a.gld-nav-active { color:#fff !important; background:#b69a58 !important; border-radius:7px; }
+nav a { touch-action:manipulation; }
+</style>
+<script id="gld-home-active-nav-script">
+(function(){
+ "use strict";
+ function update(){
+  var path=window.location.pathname.replace(/\\/+$/,"") || "/";
+  document.querySelectorAll("nav").forEach(function(nav){
+   nav.querySelectorAll("a[href]").forEach(function(link){
+    var url; try{url=new URL(link.getAttribute("href"),window.location.origin);}catch(e){return;}
+    var target=url.pathname.replace(/\\/+$/,"") || "/";
+    var active=target===path;
+    link.classList.toggle("gld-nav-active",active);
+    if(active) link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+   });
+  });
+ }
+ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",update);
+ else update();
+ window.addEventListener("pageshow",update);
+})();
+</script>
 <style>
 /* A compact, touch-friendly public header on phones. */
 @media (max-width: 760px) {
