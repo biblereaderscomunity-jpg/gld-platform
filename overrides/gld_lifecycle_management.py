@@ -199,20 +199,19 @@ api.write_text(api_source, encoding="utf-8")
 view = root / "resources/views/dashboard.blade.php"
 patch(view, [
     (" if(path==='/api/v1/admin/news'&&status==='submitted')add('Approuver','approve');",
-     " if(path==='/api/v1/admin/news'&&status==='submitted')add('Approuver','approve');\n if(path==='/api/v1/admin/news'&&status==='submitted')add('Rejeter','reject');"),
+     " if(path==='/api/v1/admin/news'&&status==='submitted')add('Approuver','approve');\\n if(path==='/api/v1/admin/news'&&status==='submitted')add('Rejeter','reject');"),
     (" if(path==='/api/v1/admin/news'&&status==='approved'&&record.visibility==='public')add('Publier','publish');",
-     " if(path==='/api/v1/admin/news'&&status==='approved'&&record.visibility==='public')add('Publier','publish');\n if(path==='/api/v1/admin/news'&&status==='rejected')add('Corriger et resoumettre','revise');"),
-     " if(path==='/api/v1/admin/news'&&status==='approved'&&record.visibility==='public')add('Publier','publish');\n if(path==='/api/v1/admin/news'&&status==='published')add('Dépublier','unpublish');\n if(path==='/api/v1/admin/news'&&status!=='archived')add('Archiver','archive');\n if(path==='/api/v1/admin/news'&&status==='archived')add('Restaurer','restore');"),
+     " if(path==='/api/v1/admin/news'&&status==='approved'&&record.visibility==='public')add('Publier','publish');\\n if(path==='/api/v1/admin/news'&&status==='rejected')add('Corriger et resoumettre','revise');\\n if(path==='/api/v1/admin/news'&&status==='published')add('Dépublier','unpublish');\\n if(path==='/api/v1/admin/news'&&status!=='archived')add('Archiver','archive');\\n if(path==='/api/v1/admin/news'&&status==='archived')add('Restaurer','restore');"),
     (" if(path==='/api/v1/admin/resources'&&status==='pending_review')add('Approuver publication','approve');",
-     " if(path==='/api/v1/admin/resources'&&status==='pending_review')add('Approuver publication','approve');\n if(path==='/api/v1/admin/resources'&&status==='published')add('Dépublier','unpublish');\n if(path==='/api/v1/admin/resources'&&status==='archived')add('Restaurer','restore');"),
+     " if(path==='/api/v1/admin/resources'&&status==='pending_review')add('Approuver publication','approve');\\n if(path==='/api/v1/admin/resources'&&status==='published')add('Dépublier','unpublish');\\n if(path==='/api/v1/admin/resources'&&status==='archived')add('Restaurer','restore');"),
     (" if(path==='/api/v1/admin/gallery'&&status==='submitted')add('Publier (résultats à vérifier)','publish');",
-     " if(path==='/api/v1/admin/gallery'&&status==='submitted')add('Publier (résultats à vérifier)','publish');\n if(path==='/api/v1/admin/gallery'&&status==='published')add('Archiver','archive');\n if(path==='/api/v1/admin/gallery'&&status==='archived')add('Restaurer','restore');"),
+     " if(path==='/api/v1/admin/gallery'&&status==='submitted')add('Publier (résultats à vérifier)','publish');\\n if(path==='/api/v1/admin/gallery'&&status==='published')add('Archiver','archive');\\n if(path==='/api/v1/admin/gallery'&&status==='archived')add('Restaurer','restore');"),
     (" if(path==='/api/v1/admin/events'&&status==='draft')add('Publier','publish');",
-     " if(path==='/api/v1/admin/events'&&status==='draft')add('Publier','publish');\n if(path==='/api/v1/admin/events'&&status==='published')add('Dépublier','unpublish');"),
+     " if(path==='/api/v1/admin/events'&&status==='draft')add('Publier','publish');\\n if(path==='/api/v1/admin/events'&&status==='published')add('Dépublier','unpublish');"),
     (" if(['approve','publish'].includes(action)&&!confirm('Confirmer cette action ? Elle sera enregistrée dans GLD et pourra modifier le statut ou la visibilité de cet élément.'))return;",
      " if(['approve','reject','publish','unpublish','restore','revise'].includes(action)&&!confirm('Confirmer cette transition éditoriale ? Elle sera enregistrée dans le journal GLD.'))return;"),
-    (" if(path==='/api/v1/admin/news'){url=action==='approve'?\`/api/v1/admin/news/\${id}/review\`:\`\${path}/\${id}/\${action}\`;if(action==='approve')body={decision:'approved'};}",
-     " if(path==='/api/v1/admin/news'){url=['approve','reject'].includes(action)?\`/api/v1/admin/news/\${id}/review\`:\`\${path}/\${id}/\${action}\`;if(['approve','reject'].includes(action))body={decision:action==='approve'?'approved':'rejected'};}"
-]);
+    (" if(path==='/api/v1/admin/news'){url=action==='approve'?\\`/api/v1/admin/news/\\${id}/review\\`:\\\`\\${path}/\\${id}/\\${action}\\`;if(action==='approve')body={decision:'approved'};}",
+     " if(path==='/api/v1/admin/news'){url=['approve','reject'].includes(action)?\\`/api/v1/admin/news/\\${id}/review\\`:\\\`\\${path}/\\${id}/\\${action}\\`;if(['approve','reject'].includes(action))body={decision:action==='approve'?'approved':'rejected'};}")
+]);;
 
 print("GLD editorial lifecycle endpoints and audit logging installed.")
