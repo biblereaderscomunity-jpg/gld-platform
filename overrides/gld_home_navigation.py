@@ -3,14 +3,13 @@ import re
 
 root = Path("/src/app")
 views = root / "resources/views"
-candidates = list(views.rglob("*.blade.php"))
 home = None
-for path in candidates:
+for path in views.rglob("*.blade.php"):
     try:
         source = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         continue
-    if "Ensemble, faisons avancer la mission" in source or "ANNONCE" in source and "TRANSFORMATION" in source and "MISSION" in source:
+    if "Ensemble, faisons avancer la mission" in source or ("ANNONCE" in source and "TRANSFORMATION" in source and "MISSION" in source):
         home = path
         break
 if home is None:
