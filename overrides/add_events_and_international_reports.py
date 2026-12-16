@@ -22,7 +22,7 @@ if anchor not in s:
 additions = []
 # Événements remain inside the more complete Communication module; do not add a duplicate top-level card.
 if "'key' => 'international_reports'" not in s:
-    additions.append("            ['key' => 'international_reports', 'label' => 'Rapports internationaux', 'permission' => 'communication.manage', 'endpoint' => '/api/v1/admin/international-reports'],")
+    additions.append("            ['key' => 'international_reports', 'label' => 'Rapports internationaux', 'permission' => 'dashboard.international.view', 'endpoint' => '/api/v1/admin/international-reports'],")
 if additions:
     s = s.replace(anchor, anchor + "\n" + "\n".join(additions), 1)
     dash.write_text(s, encoding="utf-8")
