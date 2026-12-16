@@ -2,62 +2,142 @@ from pathlib import Path
 import re
 
 root = Path("/src/app")
-views = root / "resources/views"
-home = None
-for path in views.rglob("*.blade.php"):
-    try:
-        source = path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
-        continue
-    if "Ensemble, faisons avancer la mission" in source or ("ANNONCE" in source and "TRANSFORMATION" in source and "MISSION" in source):
-        home = path
-        break
-if home is None:
-    home = views / "welcome.blade.php"
-    if not home.is_file():
-        raise SystemExit("GLD homepage view not found; refusing to alter an unknown view.")
+app = root / "resources/js/App.vue"
+css = root / "resources/css/app.css"
 
-source = home.read_text(encoding="utf-8")
-start = source.find("<!-- GLD_SINGLE_SECTION_NAV_V1 -->")
-if start >= 0:
-    end_marker = "<!-- /GLD_SINGLE_SECTION_NAV_V1 -->"
-    end = source.find(end_marker, start)
-    if end < 0:
-        raise SystemExit("Incomplete previous GLD navigation patch; refusing unsafe edit.")
-    source = source[:start] + source[end + len(end_marker):]
+if not app.is_file() or not css.is_file():
+    raise SystemExit("GLD central navigation: Vue application or stylesheet not found; refusing deployment patch.")
 
-safe_patch = r"""
-<!-- GLD_SINGLE_SECTION_NAV_V2 -->
-<style>
-@media(max-width:760px){
- header nav,nav[aria-label*="avigation"],.navbar nav{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;max-width:100%}
- header nav a,nav[aria-label*="avigation"] a,.navbar nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 7px;line-height:1.25;white-space:normal;touch-action:manipulation}
- a[href*="contribuer"],a[href*="particip"]{position:relative;inset:auto;float:none;transform:none;max-width:100%;min-height:44px;align-items:center;justify-content:center;pointer-events:auto;touch-action:manipulation}
+source = app.read_text(encoding="utf-8")
+style = css.read_text(encoding="utf-8")
+marker = "GLD_CENTRAL_SECTION_SWITCH_V1"
+
+if marker in source and marker in style:
+    print("GLD central section navigation already installed.")
+    raise SystemExit(0)
+if marker in source or marker in style:
+    raise SystemExit("Incomplete GLD central navigation patch; refusing a partial re-patch.")
+
+api_anchor = "const api = '/api/v1/public/contact-requests';"
+if source.count(api_anchor) != 1:
+    raise SystemExit("GLD central navigation: expected API initialization anchor exactly once.")
+
+state = """
+// GLD_CENTRAL_SECTION_SWITCH_V1
+const activeSection = ref('accueil');
+const allowedSections = ['accueil', 'vision', 'activites', 'formations', 'missions', 'projets', 'applications', 'ressources', 'temoignages', 'actualites', 'contact', 'participer'];
+
+function syncSectionFromHash() {
+  const section = window.location.hash.replace(/^#/, '');
+  if (allowedSections.includes(section)) activeSection.value = section;
 }
-</style>
-<script>
-(function(){
- "use strict";
- function markCurrent(){
-  var path=window.location.pathname.replace(/\/+$/,"")||"/";
-  document.querySelectorAll("nav a[href]").forEach(function(link){
-   var url;try{url=new URL(link.getAttribute("href"),window.location.origin)}catch(e){return}
-   var target=url.pathname.replace(/\/+$/,"")||"/";
-   var active=target===path;
-   link.classList.toggle("gld-nav-active",active);
-   if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
-  });
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",markCurrent);else markCurrent();
- window.addEventListener("pageshow",markCurrent);
-})();
-</script>
-<!-- /GLD_SINGLE_SECTION_NAV_V2 -->
+
+function selectSection(section) {
+  if (!allowedSections.includes(section)) return;
+  activeSection.value = section;
+  const hash = '#' + section;
+  if (window.location.hash !== hash) window.history.pushState({ gldSection: section }, '', hash);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 """
-match = re.search(r"</body\s*>", source, flags=re.I)
-if match:
-    source = source[:match.start()] + safe_patch + "\n" + source[match.start():]
-else:
-    source += "\n" + safe_patch
-home.write_text(source, encoding="utf-8")
-print("Removed unsafe automatic section hiding; dedicated pages preserve their complete content.")
+source = source.replace(api_anchor, api_anchor + "\n" + state, 1)
+
+nav = {
+    "Accueil": "accueil",
+    "À propos": "vision",
+    "Activités": "activites",
+    "Formations": "formations",
+    "Missions": "missions",
+    "Projets": "projets",
+    "Applications": "applications",
+    "Ressources": "ressources",
+    "Témoignages": "temoignages",
+    "Actualités": "actualites",
+    "Contact": "contact",
+}
+for label, key in nav.items():
+    old = f'<a href="#{ "vision" if key == "vision" else key }">{label}</a>'
+    new = (
+        f'<a href="#{ "vision" if key == "vision" else key }" '
+        f':class="{{ \'is-active\': activeSection === \'{key}\' }}" '
+        f':aria-current="activeSection === \'{key}\' ? \'page\' : null" '
+        f'@click.prevent="selectSection(\'{key}\')">{label}</a>'
+    )
+    if source.count(old) != 1:
+        raise SystemExit(f"GLD central navigation: expected one menu link for {label}.")
+    source = source.replace(old, new, 1)
+
+cta_old = '<a href="#participer" class="nav-cta">Participer</a>'
+cta_new = '<a href="#participer" class="nav-cta" @click.prevent="selectSection(\'participer\')">Participer</a>'
+if source.count(cta_old) != 1:
+    raise SystemExit("GLD central navigation: participation menu action not found exactly once.")
+source = source.replace(cta_old, cta_new, 1)
+
+brand_old = '<a class="brand" href="#accueil">'
+brand_new = '<a class="brand" href="#accueil" @click.prevent="selectSection(\'accueil\')">'
+if source.count(brand_old) != 1:
+    raise SystemExit("GLD central navigation: brand home link not found exactly once.")
+source = source.replace(brand_old, brand_new, 1)
+
+primary_old = '<a class="primary-link" href="#participer">'
+primary_new = '<a class="primary-link" href="#participer" @click.prevent="selectSection(\'participer\')">'
+if source.count(primary_old) != 2:
+    raise SystemExit("GLD central navigation: expected two participation calls to action.")
+source = source.replace(primary_old, primary_new)
+
+sections = {
+    'accueil': '<section id="accueil" class="hero">',
+    'vision': '<section id="vision" class="intro-section">',
+    'realisations': '<section id="realisations" class="gallery-section">',
+    'activites': '<section id="activites" class="catalog-section">',
+    'formations': '<section id="formations" class="catalog-section muted-section">',
+    'missions': '<section id="missions" class="catalog-section">',
+    'projets': '<section id="projets" class="catalog-section muted-section">',
+    'applications': '<section id="applications" class="catalog-section">',
+    'ressources': '<section id="ressources" class="catalog-section muted-section">',
+    'temoignages': '<section id="temoignages" class="catalog-section">',
+    'actualites': '<section id="actualites" class="catalog-section muted-section">',
+    'contact': '<section id="contact" class="catalog-section contact-intro">',
+    'participer': '<section id="participer" class="participate-section">',
+}
+for section, opening in sections.items():
+    if source.count(opening) != 1:
+        raise SystemExit(f"GLD central navigation: section opening not found exactly once: {section}.")
+    source = source.replace(opening, opening[:-1] + f' v-show="activeSection === \'{ "activites" if section == "realisations" else section }\'">', 1)
+
+chat_opening = '<section class="chat-section">'
+if source.count(chat_opening) != 1:
+    raise SystemExit("GLD central navigation: participation conversation section not found exactly once.")
+source = source.replace(chat_opening, '<section class="chat-section" v-show="activeSection === \'participer\'">', 1)
+
+mounted = "onMounted(() => {\n  loadGallery();"
+if source.count(mounted) != 1:
+    raise SystemExit("GLD central navigation: Vue mount hook anchor not found exactly once.")
+source = source.replace(
+    mounted,
+    "onMounted(() => {\n  syncSectionFromHash();\n  window.addEventListener('popstate', syncSectionFromHash);\n  window.addEventListener('hashchange', syncSectionFromHash);\n  loadGallery();",
+    1,
+)
+
+style += """
+
+/* GLD_CENTRAL_SECTION_SWITCH_V1 */
+.topbar nav a.is-active:not(.nav-cta){
+  color:#10243A;
+  font-weight:700;
+  border-bottom:2px solid #C5A15A;
+}
+.topbar nav a.nav-cta{
+  background:#10243A;
+  color:#fff;
+  border-bottom:0;
+}
+@media(max-width:700px){
+  .topbar nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:100%}
+  .topbar nav a{display:inline-flex!important;align-items:center;min-height:42px;padding:8px 7px;white-space:normal}
+}
+"""
+
+app.write_text(source, encoding="utf-8")
+css.write_text(style, encoding="utf-8")
+print("GLD central navigation installed: one selected section is visible; all other sections remain in the Vue page and retain their state.")
