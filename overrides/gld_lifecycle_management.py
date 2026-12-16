@@ -210,8 +210,8 @@ patch(view, [
      " if(path==='/api/v1/admin/events'&&status==='draft')add('Publier','publish');\\n if(path==='/api/v1/admin/events'&&status==='published')add('Dépublier','unpublish');"),
     (" if(['approve','publish'].includes(action)&&!confirm('Confirmer cette action ? Elle sera enregistrée dans GLD et pourra modifier le statut ou la visibilité de cet élément.'))return;",
      " if(['approve','reject','publish','unpublish','restore','revise'].includes(action)&&!confirm('Confirmer cette transition éditoriale ? Elle sera enregistrée dans le journal GLD.'))return;"),
-    (" if(path==='/api/v1/admin/news'){url=action==='approve'?\\`/api/v1/admin/news/\\${id}/review\\`:\\\`\\${path}/\\${id}/\\${action}\\`;if(action==='approve')body={decision:'approved'};}",
-     " if(path==='/api/v1/admin/news'){url=['approve','reject'].includes(action)?\\`/api/v1/admin/news/\\${id}/review\\`:\\\`\\${path}/\\${id}/\\${action}\\`;if(['approve','reject'].includes(action))body={decision:action==='approve'?'approved':'rejected'};}")
+    (" if(path==='/api/v1/admin/news'){url=action==='approve'?`/api/v1/admin/news/${id}/review`:`${path}/${id}/${action}`;if(action==='approve')body={decision:'approved'};}",
+     " if(path==='/api/v1/admin/news'){url=['approve','reject'].includes(action)?`/api/v1/admin/news/${id}/review`:`${path}/${id}/${action}`;if(['approve','reject'].includes(action))body={decision:action==='approve'?'approved':'rejected'};}")
 ]);;
 
 print("GLD editorial lifecycle endpoints and audit logging installed.")
