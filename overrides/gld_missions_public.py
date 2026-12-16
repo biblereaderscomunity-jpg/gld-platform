@@ -6,7 +6,7 @@ web = root / "routes/web.php"
 source = web.read_text(encoding="utf-8")
 route = "\\Illuminate\\Support\\Facades\\Route::view('/missions', 'gld-missions')->name('gld.missions');"
 if "name('gld.missions')" not in source:
-    web.write_text(source.rstrip() + "\\n\\n// GLD Missions — public field mission catalogue\\n" + route + "\\n", encoding="utf-8")
+    web.write_text(source.rstrip() + "\n\n// GLD Missions — public field mission catalogue\n" + route + "\n", encoding="utf-8")
 
 view = root / "resources/views/gld-missions.blade.php"
 view.parent.mkdir(parents=True, exist_ok=True)
