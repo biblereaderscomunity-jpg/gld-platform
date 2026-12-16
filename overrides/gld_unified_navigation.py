@@ -34,10 +34,10 @@ patch = r"""
 (function(){
  "use strict";
  function update(){
-  var path=window.location.pathname.replace(/\\/+$/,"")||"/";
+  var path=window.location.pathname.replace(/\/+$/,"")||"/";
   document.querySelectorAll(".gld-global-nav a[data-gld-nav]").forEach(function(link){
    var url;try{url=new URL(link.getAttribute("href"),window.location.origin)}catch(e){return}
-   var target=url.pathname.replace(/\\/+$/,"")||"/";
+   var target=url.pathname.replace(/\/+$/,"")||"/";
    var active=target===path;
    link.classList.toggle("gld-nav-active",active);
    if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
@@ -54,14 +54,14 @@ for relative in views:
         continue
     source = path.read_text(encoding="utf-8")
     if "gld-global-nav" not in source:
-        header_end = re.search(r"</header\\s*>", source, flags=re.I)
+        header_end = re.search(r"</header\s*>", source, flags=re.I)
         if not header_end:
-            body_end = re.search(r"<body\\b[^>]*>", source, flags=re.I)
+            body_end = re.search(r"<body\b[^>]*>", source, flags=re.I)
             if not body_end:
                 raise SystemExit(f"GLD global navigation: no safe insertion point in {relative}")
             insertion = body_end.end()
         else:
             insertion = header_end.end()
-        source = source[:insertion] + "\\n" + navigation + "\\n" + patch + source[insertion:]
+        source = source[:insertion] + "\n" + navigation + "\n" + patch + source[insertion:]
     path.write_text(source, encoding="utf-8")
-print("Installed a separate global navigation while preserving each page's own subsection navigation.")
+print("Installed global navigation without replacing local subsection navigation.")
