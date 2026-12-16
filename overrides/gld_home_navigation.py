@@ -14,7 +14,7 @@ if not home.is_file():
             candidate = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
-        if re.search(r'<(?:div|main)[^>]+id=["\\']app["\\']', candidate) or "@vite(" in candidate:
+        if re.search(r"""<(?:div|main)[^>]+id=["']app["']""", candidate) or "@vite(" in candidate:
             candidates.append(path)
     if len(candidates) != 1:
         raise SystemExit("GLD central homepage could not be identified uniquely; refusing to insert direct-access links into a microsite.")
