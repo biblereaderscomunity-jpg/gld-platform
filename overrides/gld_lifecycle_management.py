@@ -173,10 +173,35 @@ for old, new in routes:
         if old not in s: raise SystemExit("GLD lifecycle route anchor missing: " + old)
         s = s.replace(old, new, 1)
 p.write_text(s, encoding="utf-8")
+# Rejected news can return to draft for correction without erasing review history.
+news_controller = root / "app/Http/Controllers/Api/V1/Admin/NewsArticleController.php"
+news_source = news_controller.read_text(encoding="utf-8")
+revise_method = """ public function revise(Request $r, NewsArticle $article){$this->assertRecord($r,$article);abort_unless($article->status==='rejected',409,'Seul un article rejeté peut être repris pour correction.');$article->update(['status'=>'draft','submitted_at'=>null,'approved_at'=>null,'approved_by'=>null,'published_at'=>null,'archived_at'=>null]);$this->recordLifecycle($r,$article,'news.reopened_for_revision');return $article->refresh();}
+"""
+if revise_method.strip() not in news_source:
+    archive_anchor = " public function archive(Request $r,NewsArticle $article)"
+    if archive_anchor not in news_source:
+        raise SystemExit("GLD news archive method anchor missing for revision action.")
+    news_source = news_source.replace(archive_anchor, revise_method + archive_anchor, 1)
+news_controller.write_text(news_source, encoding="utf-8")
+
+api = root / "routes/api.php"
+api_source = api.read_text(encoding="utf-8")
+old_route = "            Route::post('/news/{article}/archive', [NewsArticleController::class, 'archive']);"
+new_route = old_route + "\n            Route::post('/news/{article}/revise', [NewsArticleController::class, 'revise']);"
+if new_route not in api_source:
+    if old_route not in api_source:
+        raise SystemExit("GLD news archive route anchor missing for revision action.")
+    api_source = api_source.replace(old_route, new_route, 1)
+api.write_text(api_source, encoding="utf-8")
+
 # Expose lifecycle controls in the existing dashboard row action renderer.
 view = root / "resources/views/dashboard.blade.php"
 patch(view, [
+    (" if(path==='/api/v1/admin/news'&&status==='submitted')add('Approuver','approve');",
+     " if(path==='/api/v1/admin/news'&&status==='submitted')add('Approuver','approve');\n if(path==='/api/v1/admin/news'&&status==='submitted')add('Rejeter','reject');"),
     (" if(path==='/api/v1/admin/news'&&status==='approved'&&record.visibility==='public')add('Publier','publish');",
+     " if(path==='/api/v1/admin/news'&&status==='approved'&&record.visibility==='public')add('Publier','publish');\n if(path==='/api/v1/admin/news'&&status==='rejected')add('Corriger et resoumettre','revise');"),
      " if(path==='/api/v1/admin/news'&&status==='approved'&&record.visibility==='public')add('Publier','publish');\n if(path==='/api/v1/admin/news'&&status==='published')add('Dépublier','unpublish');\n if(path==='/api/v1/admin/news'&&status!=='archived')add('Archiver','archive');\n if(path==='/api/v1/admin/news'&&status==='archived')add('Restaurer','restore');"),
     (" if(path==='/api/v1/admin/resources'&&status==='pending_review')add('Approuver publication','approve');",
      " if(path==='/api/v1/admin/resources'&&status==='pending_review')add('Approuver publication','approve');\n if(path==='/api/v1/admin/resources'&&status==='published')add('Dépublier','unpublish');\n if(path==='/api/v1/admin/resources'&&status==='archived')add('Restaurer','restore');"),
@@ -185,7 +210,9 @@ patch(view, [
     (" if(path==='/api/v1/admin/events'&&status==='draft')add('Publier','publish');",
      " if(path==='/api/v1/admin/events'&&status==='draft')add('Publier','publish');\n if(path==='/api/v1/admin/events'&&status==='published')add('Dépublier','unpublish');"),
     (" if(['approve','publish'].includes(action)&&!confirm('Confirmer cette action ? Elle sera enregistrée dans GLD et pourra modifier le statut ou la visibilité de cet élément.'))return;",
-     " if(['approve','publish','unpublish','restore'].includes(action)&&!confirm('Confirmer cette transition ? Elle sera enregistrée dans le journal GLD.'))return;")
+     " if(['approve','reject','publish','unpublish','restore','revise'].includes(action)&&!confirm('Confirmer cette transition éditoriale ? Elle sera enregistrée dans le journal GLD.'))return;"),
+    (" if(path==='/api/v1/admin/news'){url=action==='approve'?\`/api/v1/admin/news/\${id}/review\`:\`\${path}/\${id}/\${action}\`;if(action==='approve')body={decision:'approved'};}",
+     " if(path==='/api/v1/admin/news'){url=['approve','reject'].includes(action)?\`/api/v1/admin/news/\${id}/review\`:\`\${path}/\${id}/\${action}\`;if(['approve','reject'].includes(action))body={decision:action==='approve'?'approved':'rejected'};}"
 ]);
 
 print("GLD editorial lifecycle endpoints and audit logging installed.")
