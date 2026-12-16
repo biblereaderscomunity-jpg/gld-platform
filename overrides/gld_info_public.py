@@ -61,15 +61,15 @@ if event_marker not in api_source:
     if api_source.count(anchor) != 1:
         raise SystemExit("GLD INFO: public news route anchor missing or ambiguous.")
     event_route = r"""// GLD_INFO_PUBLIC_EVENTS_V1
-Route::get('/public/events', function (\\Illuminate\\Http\\Request $request) {
-    return \\App\\Models\\GldEvent::query()
+Route::get('/public/events', function (\Illuminate\Http\Request $request) {
+    return \App\Models\GldEvent::query()
         ->where('status', 'published')
         ->whereNotNull('published_at')
         ->when($request->filled('country_id'), fn ($query) => $query->where('country_id', $request->integer('country_id')))
         ->orderBy('starts_at')
         ->paginate(12, ['id', 'title', 'slug', 'description', 'event_type', 'venue', 'online_url', 'starts_at', 'ends_at', 'timezone', 'published_at']);
 });"""
-    api_source = api_source.replace(anchor, anchor + "\\n    " + event_route, 1)
+    api_source = api_source.replace(anchor, anchor + "\n    " + event_route, 1)
 api_routes.write_text(api_source, encoding="utf-8")
 
 event_controller = root / "app/Http/Controllers/Api/V1/Public/EventController.php"
