@@ -3,19 +3,22 @@ import re
 
 root = Path("/src/app")
 views = root / "resources/views"
-home = None
-for path in views.rglob("*.blade.php"):
-    try:
-        source = path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
-        continue
-    if "Ensemble, faisons avancer la mission" in source or ("ANNONCE" in source and "TRANSFORMATION" in source and "MISSION" in source):
-        home = path
-        break
-if home is None:
-    home = views / "welcome.blade.php"
-    if not home.is_file():
-        raise SystemExit("GLD homepage view not found; cannot safely restore direct-access spaces.")
+# The public microsites also contain the GLD motto. Never choose a microsite
+# (GLD INFO, portal, training, etc.) as the central homepage.
+home = views / "welcome.blade.php"
+if not home.is_file():
+    # Fall back only to a Blade view that mounts the central Vue application.
+    candidates = []
+    for path in views.rglob("*.blade.php"):
+        try:
+            candidate = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        if re.search(r'<(?:div|main)[^>]+id=["\\']app["\\']', candidate) or "@vite(" in candidate:
+            candidates.append(path)
+    if len(candidates) != 1:
+        raise SystemExit("GLD central homepage could not be identified uniquely; refusing to insert direct-access links into a microsite.")
+    home = candidates[0]
 
 source = home.read_text(encoding="utf-8")
 marker = "GLD_DIRECT_SPACES_V2"
