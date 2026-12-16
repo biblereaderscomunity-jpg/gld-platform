@@ -105,12 +105,12 @@ class GldDigitalApplicationCatalogSeeder extends Seeder
                 'slug' => 'gld-collaboration',
                 'category' => 'Coordination & collaboration',
                 'name' => 'GLD Collaboration',
-                'description' => 'Espaces de travail, échanges d’équipe, tâches et coordination interne. Accès réservé aux membres autorisés ; lancement autonome à finaliser.',
+                'description' => 'Espaces de travail privés, gestion des membres et messagerie d’équipe pour la coordination interne GLD. Accès réservé aux collaborateurs autorisés depuis le tableau de bord.',
                 'icon_key' => 'users',
                 'access_type' => 'staff',
-                'launch_mode' => 'planned',
-                'launch_url' => null,
-                'status' => 'planned',
+                'launch_mode' => 'internal',
+                'launch_url' => '/dashboard',
+                'status' => 'published',
                 'is_featured' => false,
                 'sort_order' => 80,
             ],
@@ -118,12 +118,12 @@ class GldDigitalApplicationCatalogSeeder extends Seeder
                 'slug' => 'gld-rapports-internationaux',
                 'category' => 'Pilotage & rapports',
                 'name' => 'GLD Rapports internationaux',
-                'description' => 'Consultation et consolidation des rapports internationaux pour les responsables autorisés. Accès interne et publication autonome à finaliser.',
+                'description' => 'Consultation des indicateurs internationaux GLD et export des rapports au format CSV compatible Excel. Accès réservé aux responsables autorisés depuis le tableau de bord.',
                 'icon_key' => 'chart-no-axes-combined',
                 'access_type' => 'staff',
-                'launch_mode' => 'planned',
-                'launch_url' => null,
-                'status' => 'planned',
+                'launch_mode' => 'internal',
+                'launch_url' => '/dashboard',
+                'status' => 'published',
                 'is_featured' => false,
                 'sort_order' => 90,
             ],
@@ -157,6 +157,22 @@ class GldDigitalApplicationCatalogSeeder extends Seeder
                         'description' => 'Consultez la bibliothèque publique GLD : documents, publications, supports et ressources validées.',
                         'launch_mode' => 'internal',
                         'launch_url' => '/ressources',
+                        'status' => 'published',
+                    ]);
+                }
+                if ($application['slug'] === 'gld-collaboration' && $existing->status === 'planned') {
+                    $existing->update([
+                        'description' => 'Espaces de travail privés, gestion des membres et messagerie d’équipe pour la coordination interne GLD. Accès réservé aux collaborateurs autorisés depuis le tableau de bord.',
+                        'launch_mode' => 'internal',
+                        'launch_url' => '/dashboard',
+                        'status' => 'published',
+                    ]);
+                }
+                if ($application['slug'] === 'gld-rapports-internationaux' && $existing->status === 'planned') {
+                    $existing->update([
+                        'description' => 'Consultation des indicateurs internationaux GLD et export des rapports au format CSV compatible Excel. Accès réservé aux responsables autorisés depuis le tableau de bord.',
+                        'launch_mode' => 'internal',
+                        'launch_url' => '/dashboard',
                         'status' => 'published',
                     ]);
                 }
