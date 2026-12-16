@@ -1,0 +1,46 @@
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+web = root / "routes/web.php"
+source = web.read_text(encoding="utf-8")
+route = "\\Illuminate\\Support\\Facades\\Route::view('/missions', 'gld-missions')->name('gld.missions');"
+if "name('gld.missions')" not in source:
+    web.write_text(source.rstrip() + "\\n\\n// GLD Missions — public field mission catalogue\\n" + route + "\\n", encoding="utf-8")
+
+view = root / "resources/views/gld-missions.blade.php"
+view.parent.mkdir(parents=True, exist_ok=True)
+view.write_text(r"""<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="GLD Missions — découvrez les missions publiées et les actions de terrain de God's Life Demonstration.">
+<meta name="theme-color" content="#102b55"><title>GLD Missions — Sur le terrain</title>
+<style>
+:root{--n:#102b55;--b:#1e5aa8;--g:#e9b949;--ink:#182230;--m:#667085;--p:#f4f6fa;--l:#e4e9f1}
+*{box-sizing:border-box}body{margin:0;background:var(--p);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+header{background:var(--n);color:white;border-bottom:4px solid var(--g)}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:16px 0}.brand{color:#fff;text-decoration:none;font-weight:850;letter-spacing:.08em}.brand small{display:block;font-size:.68rem;color:#d7e4f5;font-weight:500}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:.92rem}
+.hero{background:linear-gradient(120deg,var(--n),var(--b));color:#fff;padding:65px 0}.eyebrow{color:#f5d889;font-size:.78rem;letter-spacing:.18em;font-weight:800}.hero h1{font-size:clamp(2.4rem,6vw,4.2rem);line-height:1.08;max-width:800px;margin:13px 0}.hero p{max-width:760px;color:#e4edfa;font-size:1.08rem}
+main{padding:40px 0 65px}.intro{max-width:800px;margin-bottom:24px}.intro h2{color:var(--n);margin:0 0 7px}.muted{color:var(--m)}.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.toolbar input,.toolbar select{min-width:0;flex:1 1 220px;padding:12px 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:white}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.card{background:white;border:1px solid var(--l);border-radius:14px;padding:22px;min-width:0;box-shadow:0 4px 16px #102b5508}.symbol{width:44px;height:44px;border-radius:12px;background:#eaf1fb;color:var(--n);display:grid;place-items:center;font-size:1.35rem}.card h3{color:var(--n);margin:12px 0 6px}.card p{color:var(--m);margin:0 0 10px;overflow-wrap:anywhere}.meta{font-size:.82rem;color:#52627a;margin:8px 0}.tag{display:inline-block;background:#edf3fb;color:#234f85;border-radius:30px;padding:4px 9px;font-size:.76rem;font-weight:750}.notice{background:white;border:1px dashed #b8c7dc;border-radius:12px;padding:20px;color:var(--m);grid-column:1/-1}.empty{padding:12px 0;color:var(--m)}.btn{display:inline-block;margin-top:10px;padding:10px 14px;border-radius:8px;background:var(--g);color:#172b48;text-decoration:none;font-weight:800}
+footer{background:#0b1f3d;color:#d8e3f2;padding:24px 0;font-size:.9rem}footer a{color:white}
+@media(max-width:760px){.top{align-items:flex-start;flex-direction:column}.hero{padding:48px 0}.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="wrap top"><a class="brand" href="/missions">GLD MISSIONS<small>GOD'S LIFE DEMONSTRATION</small></a><nav aria-label="Navigation principale"><a href="/">Accueil GLD</a><a href="/portail">Portail GLD</a><a href="/info">GLD INFO</a><a href="/contribuer">Participer</a></nav></div></header>
+<section class="hero"><div class="wrap"><div class="eyebrow">ANNONCE • TRANSFORMATION • MISSION</div><h1>La mission en action, sur le terrain.</h1><p>Découvrez les missions publiées, les initiatives locales et les actions des équipes de God's Life Demonstration. Cette page présente uniquement les informations validées pour diffusion publique.</p></div></section>
+<main class="wrap"><section class="intro"><h2>Missions et actions de terrain</h2><p class="muted">Les informations sont partagées depuis le registre GLD existant. Les données privées des équipes, des bénéficiaires et des participants ne sont pas exposées.</p></section>
+<div class="toolbar"><input id="search" type="search" placeholder="Rechercher une mission, un pays ou une activité" aria-label="Rechercher"><select id="country" aria-label="Filtrer par pays"><option value="">Tous les pays</option></select></div>
+<div id="missions" class="grid"><div class="notice">Chargement des missions publiques…</div></div>
+</main><footer><div class="wrap">© <span id="year"></span> God's Life Demonstration · LIGHT ALWAYS OVERCOMES · <a href="/portail">Portail GLD</a></div></footer>
+<script>
+(function(){
+ const host=document.getElementById('missions'),search=document.getElementById('search'),country=document.getElementById('country');
+ document.getElementById('year').textContent=new Date().getFullYear();let items=[];
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const list=d=>Array.isArray(d)?d:Array.isArray(d.data)?d.data:Array.isArray(d.data?.data)?d.data.data:[];
+ const date=v=>{if(!v)return '';const d=new Date(v);return Number.isNaN(d.getTime())?'':d.toLocaleDateString('fr-FR',{year:'numeric',month:'long',day:'numeric'});};
+ function render(){const q=search.value.trim().toLocaleLowerCase('fr'),c=country.value;const rows=items.filter(x=>{const text=[x.title,x.summary,x.description,x.operational_description,x.country_name,x.region_name].join(' ').toLocaleLowerCase('fr');return (!q||text.includes(q))&&(!c||String(x.country_name||'')===c);});if(!rows.length){host.innerHTML='<div class="notice">Aucune mission ne correspond à votre recherche. Les nouvelles missions seront affichées après validation et publication par GLD.</div>';return;}host.innerHTML=rows.map(x=>{const title=x.title||'Mission GLD';const summary=x.summary||x.description||x.operational_description||'Une action de terrain de God's Life Demonstration.';const meta=[x.country_name,x.region_name,date(x.published_at||x.activity_date||x.starts_on)].filter(Boolean).map(esc).join(' · ');const category=x.mission_type||x.category||'Mission GLD';return '<article class="card"><div class="symbol">🌍</div><span class="tag">'+esc(category)+'</span><h3>'+esc(title)+'</h3>'+(meta?'<div class="meta">'+meta+'</div>':'')+'<p>'+esc(summary)+'</p></article>';}).join('');}
+ async function load(){try{const r=await fetch('/api/v1/public/missions',{headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();items=list(data);const countries=[...new Set(items.map(x=>x.country_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));country.innerHTML='<option value="">Tous les pays</option>'+countries.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');render();}catch(e){host.innerHTML='<div class="notice">Le registre public des missions est momentanément indisponible. Consultez GLD INFO pour les autres informations de la mission.</div>';console.warn('GLD Missions',e);}}
+ search.addEventListener('input',render);country.addEventListener('change',render);load();
+})();
+</script></body></html>
+""", encoding="utf-8")
+print("GLD Missions public application installed using the existing published-missions API.")

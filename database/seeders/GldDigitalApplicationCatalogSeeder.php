@@ -136,6 +136,14 @@ class GldDigitalApplicationCatalogSeeder extends Seeder
                 ->first();
 
             if ($existing) {
+                if ($application['slug'] === 'gld-missions' && $existing->status === 'planned') {
+                    $existing->update([
+                        'description' => 'Découvrez les missions GLD publiées, les actions de terrain et les nouvelles des équipes dans les pays.',
+                        'launch_mode' => 'internal',
+                        'launch_url' => '/missions',
+                        'status' => 'published',
+                    ]);
+                }
                 continue;
             }
 
