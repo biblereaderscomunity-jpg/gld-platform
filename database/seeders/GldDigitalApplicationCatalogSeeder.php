@@ -1,0 +1,145 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\DigitalApplication;
+use Illuminate\Database\Seeder;
+
+class GldDigitalApplicationCatalogSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $applications = [
+            [
+                'slug' => 'gld-info',
+                'category' => 'Information & communication',
+                'name' => 'GLD INFO',
+                'description' => 'Actualités officielles, missions, événements, témoignages, galerie et activités de la jeunesse GLD.',
+                'icon_key' => 'newspaper',
+                'access_type' => 'public',
+                'launch_mode' => 'internal',
+                'launch_url' => '/info',
+                'status' => 'published',
+                'is_featured' => true,
+                'sort_order' => 10,
+            ],
+            [
+                'slug' => 'gld-formation',
+                'category' => 'Formation & capacitation',
+                'name' => 'GLD Formation',
+                'description' => 'Catalogue des formations publiées et demandes d’inscription aux parcours GLD.',
+                'icon_key' => 'graduation-cap',
+                'access_type' => 'public',
+                'launch_mode' => 'internal',
+                'launch_url' => '/formation',
+                'status' => 'published',
+                'is_featured' => true,
+                'sort_order' => 20,
+            ],
+            [
+                'slug' => 'gld-participation',
+                'category' => 'Engagement & participation',
+                'name' => 'Participation GLD',
+                'description' => 'Proposer son engagement, ses compétences, une collaboration missionnaire, un projet ou un partenariat.',
+                'icon_key' => 'hand-heart',
+                'access_type' => 'public',
+                'launch_mode' => 'internal',
+                'launch_url' => '/contribuer',
+                'status' => 'published',
+                'is_featured' => true,
+                'sort_order' => 30,
+            ],
+            [
+                'slug' => 'gld-transfer',
+                'category' => 'Contributions & transferts',
+                'name' => 'GLD Transfer',
+                'description' => 'Espace informatif sur les contributions et les transferts. Les transactions restent désactivées jusqu’à validation des partenaires et des exigences réglementaires.',
+                'icon_key' => 'arrow-left-right',
+                'access_type' => 'public',
+                'launch_mode' => 'internal',
+                'launch_url' => '/transfer',
+                'status' => 'published',
+                'is_featured' => false,
+                'sort_order' => 40,
+            ],
+            [
+                'slug' => 'gld-ressources',
+                'category' => 'Bibliothèque & ressources',
+                'name' => 'GLD Ressources',
+                'description' => 'Bibliothèque numérique de documents, supports, publications et ressources validées. Publication autonome à finaliser.',
+                'icon_key' => 'library',
+                'access_type' => 'public',
+                'launch_mode' => 'planned',
+                'launch_url' => null,
+                'status' => 'planned',
+                'is_featured' => false,
+                'sort_order' => 50,
+            ],
+            [
+                'slug' => 'gld-missions',
+                'category' => 'Missions & terrain',
+                'name' => 'GLD Missions',
+                'description' => 'Espace dédié au suivi public des missions, des équipes, des besoins et des activités de terrain. Interface autonome à finaliser ; les nouvelles missions restent consultables dans GLD INFO.',
+                'icon_key' => 'globe',
+                'access_type' => 'public',
+                'launch_mode' => 'planned',
+                'launch_url' => null,
+                'status' => 'planned',
+                'is_featured' => false,
+                'sort_order' => 60,
+            ],
+            [
+                'slug' => 'gld-projets',
+                'category' => 'Projets & initiatives',
+                'name' => 'GLD Projets',
+                'description' => 'Présentation et suivi des projets, bénéficiaires, réalisations et besoins. Interface autonome à finaliser.',
+                'icon_key' => 'folder-kanban',
+                'access_type' => 'public',
+                'launch_mode' => 'planned',
+                'launch_url' => null,
+                'status' => 'planned',
+                'is_featured' => false,
+                'sort_order' => 70,
+            ],
+            [
+                'slug' => 'gld-collaboration',
+                'category' => 'Coordination & collaboration',
+                'name' => 'GLD Collaboration',
+                'description' => 'Espaces de travail, échanges d’équipe, tâches et coordination interne. Accès réservé aux membres autorisés ; lancement autonome à finaliser.',
+                'icon_key' => 'users',
+                'access_type' => 'staff',
+                'launch_mode' => 'planned',
+                'launch_url' => null,
+                'status' => 'planned',
+                'is_featured' => false,
+                'sort_order' => 80,
+            ],
+            [
+                'slug' => 'gld-rapports-internationaux',
+                'category' => 'Pilotage & rapports',
+                'name' => 'GLD Rapports internationaux',
+                'description' => 'Consultation et consolidation des rapports internationaux pour les responsables autorisés. Accès interne et publication autonome à finaliser.',
+                'icon_key' => 'chart-no-axes-combined',
+                'access_type' => 'staff',
+                'launch_mode' => 'planned',
+                'launch_url' => null,
+                'status' => 'planned',
+                'is_featured' => false,
+                'sort_order' => 90,
+            ],
+        ];
+
+        foreach ($applications as $application) {
+            $existing = DigitalApplication::query()
+                ->where('slug', $application['slug'])
+                ->orWhereRaw('LOWER(name) = ?', [mb_strtolower($application['name'])])
+                ->first();
+
+            if ($existing) {
+                continue;
+            }
+
+            DigitalApplication::create($application);
+        }
+    }
+}

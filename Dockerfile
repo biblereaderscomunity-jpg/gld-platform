@@ -15,6 +15,7 @@ COPY composer.lock /tmp/composer.lock
 COPY package-lock.json /tmp/package-lock.json
 COPY database/seeders/DatabaseSeeder.php /tmp/DatabaseSeeder.php
 COPY database/seeders/GldInternationalAdminSeeder.php /tmp/GldInternationalAdminSeeder.php
+COPY database/seeders/GldDigitalApplicationCatalogSeeder.php /tmp/GldDigitalApplicationCatalogSeeder.php
 COPY overrides/restore_archives.py /tmp/restore_archives.py
 # GLD lifecycle overlay: reversible editorial transitions and audit logging
 COPY overrides/gld_lifecycle_management.py /tmp/gld_lifecycle_management.py
@@ -63,6 +64,7 @@ RUN set -eux; \
     cp /tmp/package-lock.json /src/app/package-lock.json; \
     cp /tmp/DatabaseSeeder.php /src/app/database/seeders/DatabaseSeeder.php; \
     cp /tmp/GldInternationalAdminSeeder.php /src/app/database/seeders/GldInternationalAdminSeeder.php; \
+    cp /tmp/GldDigitalApplicationCatalogSeeder.php /src/app/database/seeders/GldDigitalApplicationCatalogSeeder.php; \
     python3 /tmp/restore_archives.py /src/app; \
     python3 /tmp/gld_lifecycle_management.py /src/app; \
     python3 /tmp/gld_persistent_media.py /src/app; \
