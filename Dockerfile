@@ -45,6 +45,7 @@ COPY overrides/gld_single_section_home.py /tmp/gld_single_section_home.py
 COPY overrides/gld_missions_public.py /tmp/gld_missions_public.py
 COPY overrides/gld_projects_public.py /tmp/gld_projects_public.py
 COPY overrides/gld_resources_public.py /tmp/gld_resources_public.py
+COPY overrides/gld_media_assets.py.gz /tmp/gld_media_assets.py.gz
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -169,6 +170,9 @@ controller.write_text(controller_source.replace(old_label, new_label, 1), encodi
 print("GLD applications module label made explicit.")
 print("GLD applications UI installed; JavaScript syntax OK.")
 PY
+
+# GLD media: secure uploads, review controls and public cover images
+RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_media_assets.py').write_bytes(gzip.decompress(Path('/tmp/gld_media_assets.py.gz').read_bytes()))" && python3 /tmp/gld_media_assets.py /src/app
 
 # Repair the orphaned async token in the bundled dashboard JavaScript.
 # Validate the complete inline script before the image can build.
