@@ -45,7 +45,7 @@ COPY overrides/gld_single_section_home.py /tmp/gld_single_section_home.py
 COPY overrides/gld_missions_public.py /tmp/gld_missions_public.py
 COPY overrides/gld_projects_public.py /tmp/gld_projects_public.py
 COPY overrides/gld_resources_public.py /tmp/gld_resources_public.py
-COPY overrides/gld_media_assets.py.gz /tmp/gld_media_assets.py.gz
+COPY overrides/gld_media_overlays.zip /tmp/gld_media_overlays.zip
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -171,8 +171,11 @@ print("GLD applications module label made explicit.")
 print("GLD applications UI installed; JavaScript syntax OK.")
 PY
 
-# GLD media: secure uploads, review controls and public cover images
-RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_media_assets.py').write_bytes(gzip.decompress(Path('/tmp/gld_media_assets.py.gz').read_bytes()))" && python3 /tmp/gld_media_assets.py /src/app
+# GLD media: source overlays are stored as readable Python files in a validated ZIP.
+RUN set -eux; \
+    unzip -q /tmp/gld_media_overlays.zip -d /tmp/gld-media-overlays; \
+    python3 /tmp/gld-media-overlays/gld_media_assets.py /src/app; \
+    python3 /tmp/gld-media-overlays/gld_media_dashboard.py /src/app
 
 # Repair the orphaned async token in the bundled dashboard JavaScript.
 # Validate the complete inline script before the image can build.
