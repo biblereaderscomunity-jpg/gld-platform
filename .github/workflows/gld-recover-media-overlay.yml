@@ -1,0 +1,44 @@
+name: GLD Recover Media Overlay
+on:
+  push:
+    branches: [gld-consolidation]
+    paths:
+      - ".github/workflows/gld-recover-media-overlay.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gld-consolidation
+          fetch-depth: 0
+      - name: Recover source from prior gzip stream
+        run: |
+          set -euo pipefail
+          git show 364e0ea7f5c3b383f865006bed990398fd429693:overrides/gld_media_assets.py.gz > /tmp/original.gz
+          python3 - <<'PY'
+          import zlib, gzip
+          from pathlib import Path
+          raw = Path('/tmp/original.gz').read_bytes()
+          if raw[:2] != b'\x1f\x8b':
+              raise SystemExit('Unexpected gzip header')
+          source = zlib.decompress(raw[10:-8], -zlib.MAX_WBITS)
+          if len(source) != 22678:
+              raise SystemExit(f'Unexpected recovered size: {len(source)}')
+          compile(source.decode('utf-8'), 'gld_media_assets.py', 'exec')
+          Path('/tmp/gld_media_assets.py').write_bytes(source)
+          Path('/tmp/gld_media_assets.py.gz').write_bytes(gzip.compress(source, compresslevel=9, mtime=0))
+          print('Recovered source bytes:', len(source))
+          PY
+          gzip -t /tmp/gld_media_assets.py.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gld-recovered-media-overlay
+          path: |
+            /tmp/gld_media_assets.py
+            /tmp/gld_media_assets.py.gz
+          if-no-files-found: error
