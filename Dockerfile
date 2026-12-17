@@ -45,7 +45,10 @@ COPY overrides/gld_single_section_home.py /tmp/gld_single_section_home.py
 COPY overrides/gld_missions_public.py /tmp/gld_missions_public.py
 COPY overrides/gld_projects_public.py /tmp/gld_projects_public.py
 COPY overrides/gld_resources_public.py /tmp/gld_resources_public.py
-COPY overrides/gld_media_overlays.zip /tmp/gld_media_overlays.zip
+COPY overrides/gld_media_overlays.part0 /tmp/gld-media-part0
+COPY overrides/gld_media_overlays.part1 /tmp/gld-media-part1
+COPY overrides/gld_media_overlays.part2 /tmp/gld-media-part2
+COPY overrides/gld_media_overlays.part3 /tmp/gld-media-part3
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -173,7 +176,14 @@ PY
 
 # GLD media: source overlays are stored as readable Python files in a validated ZIP.
 RUN set -eux; \
-    unzip -q /tmp/gld_media_overlays.zip -d /tmp/gld-media-overlays; \
+    cat /tmp/gld-media-part0 > /tmp/gld_media_overlays.b64; \\
+    head -c 4000 /tmp/gld-media-part1 >> /tmp/gld_media_overlays.b64; \\
+    cat /tmp/gld-media-part2 >> /tmp/gld_media_overlays.b64; \\
+    head -c 3936 /tmp/gld-media-part3 >> /tmp/gld_media_overlays.b64; \\
+    test "$(wc -c < /tmp/gld_media_overlays.b64)" -eq 15936; \\
+    base64 -d /tmp/gld_media_overlays.b64 > /tmp/gld_media_overlays.zip; \\
+    unzip -tq /tmp/gld_media_overlays.zip; \\
+    unzip -q /tmp/gld_media_overlays.zip -d /tmp/gld-media-overlays;
     python3 /tmp/gld-media-overlays/gld_media_assets.py /src/app; \
     python3 /tmp/gld-media-overlays/gld_media_dashboard.py /src/app
 
