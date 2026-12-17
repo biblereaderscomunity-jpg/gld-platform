@@ -26,13 +26,14 @@ jobs:
           test -n "$ARTISAN"
           ROOT="$(dirname "$ARTISAN")"
           echo "Laravel source root: $ROOT"
-          for dir in app routes resources database/migrations database/seeders tests; do
+          for dir in app routes resources database/migrations database/seeders tests docker; do
             if [ -d "$ROOT/$dir" ]; then
               mkdir -p "audit-source/$dir"
               cp -a "$ROOT/$dir/." "audit-source/$dir/"
             fi
           done
-          for file in composer.json phpunit.xml artisan; do
+          if [ -d overrides ]; then mkdir -p audit-source/overrides && cp -a overrides/. audit-source/overrides/; fi
+          for file in composer.json phpunit.xml artisan Dockerfile railway.toml; do
             if [ -f "$ROOT/$file" ]; then cp "$ROOT/$file" "audit-source/$file"; fi
           done
           find audit-source -type f | sort > audit-source/FILE_INDEX.txt
