@@ -1,0 +1,22 @@
+name: Inspect GLD source archive
+on:
+  push:
+    branches:
+      - inspect-gld-archive-20261217
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract original source archive
+        run: |
+          mkdir -p /tmp/gld-source
+          unzip -q GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip -d /tmp/gld-source
+          find /tmp/gld-source -maxdepth 2 -type f | head -80
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gld-source-extracted
+          path: /tmp/gld-source/
+          retention-days: 1
