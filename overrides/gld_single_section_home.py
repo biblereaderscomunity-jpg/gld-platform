@@ -71,8 +71,8 @@ cta_old = '<a href="#participer" class="nav-cta">Participer</a>'
 cta_new = """<details class="gld-participate-menu"><summary>Participer</summary><div class="gld-participate-submenu">
 <a href="/contribuer#proposer">Proposer une idée / s’engager</a>
 <a href="/contribuer#contribution-financiere">Participer financièrement</a>
-<a href="/transfer">Applications de transfert</a>
-<a href="/transfer#prestataires">Prestataires et applications</a>
+<a href="/transfer">Applications de contribution</a>
+<a href="/transfer#prestataires">Moyens de contribution</a>
 </div></details>"""
 if source.count(cta_old) != 1:
     raise SystemExit("GLD central navigation: participation menu action not found exactly once.")
