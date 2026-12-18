@@ -44,9 +44,9 @@ Les permissions historiques contenant le mot « corridors » sont conservées po
 
 ## Vérifications encore nécessaires
 
-- Exécuter les tests de compilation Docker et d'acceptation après les dernières modifications.
-- Compléter les tests HTTP réels d'autorisation (notamment 403) sur base temporaire.
-- Vérifier les vues publiques et le tableau de bord en navigateur.
+- Compilation Docker et tests d'acceptation sur PostgreSQL temporaire : réussis sur le commit `b670cda` (18 décembre 2026).
+- Les tests HTTP réels d'autorisation (notamment les réponses 401/403) restent à ajouter et à exécuter sur une base temporaire ; les contrôles actuels de permission sont statiques.
+- Vérifier les vues publiques et le tableau de bord en navigateur avant toute intégration.
 - Obtenir les validations juridiques, licences et contrats avant toute activation.
 
 ## Production
