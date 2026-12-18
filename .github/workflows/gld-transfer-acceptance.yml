@@ -174,3 +174,79 @@ jobs:
           grep -F "gldTransferRegistryAccessProbe" overrides/gld_transfer_registry_ui.py
           grep -F "popstate" overrides/gld_transfer_registry_ui.py
           echo "GLD contribution access guard and dashboard navigation safeguards verified."
+
+      - name: Exercise real HTTP 401 and 403 authorization responses
+        env:
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+        run: |
+          set -euo pipefail
+          IMAGE=gld-platform:transfer-acceptance
+          docker run -d --name gld-transfer-http-probe --network host --entrypoint sh \
+            -e APP_ENV=testing -e APP_DEBUG=false -e APP_KEY="$APP_KEY" \
+            -e DB_CONNECTION=pgsql -e DB_HOST=127.0.0.1 -e DB_PORT=5432 \
+            -e DB_DATABASE=gld_transfer_clean -e DB_USERNAME=gld_test -e DB_PASSWORD=gld_test_password \
+            -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync \
+            "$IMAGE" -lc 'php artisan serve --host=0.0.0.0 --port=8080'
+          cleanup() { docker rm -f gld-transfer-http-probe >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+
+          URL=http://127.0.0.1:8080/api/v1/admin/transfer-registry/providers
+          for attempt in $(seq 1 30); do
+            if curl --silent --output /dev/null "$URL"; then break; fi
+            sleep 2
+          done
+
+          unauth_status=$(curl --silent --output /tmp/gld-unauth.json --write-out '%{http_code}' \
+            -H 'Accept: application/json' "$URL")
+          test "$unauth_status" = "401" || {
+            echo "Expected unauthenticated HTTP 401, got $unauth_status" >&2
+            cat /tmp/gld-unauth.json >&2
+            exit 1
+          }
+
+          # Create an isolated user with no user_assignments and a short-lived Sanctum token.
+          # The user is inserted from the actual test schema, so no production identity is used.
+          token=$(docker exec gld-transfer-http-probe php -r '
+            require "vendor/autoload.php";
+            $app = require "bootstrap/app.php";
+            $app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();
+            $schema = Illuminate\\Support\\Facades\\Schema::getColumns("users");
+            $values = [];
+            foreach ($schema as $column) {
+                $name = $column["name"];
+                if ($name === "id" || $column["auto_increment"] || $column["default"] !== null || $column["nullable"]) continue;
+                $type = strtolower($column["type"]);
+                if ($name === "email") $value = "gld-http-probe@example.invalid";
+                elseif (str_contains($name, "password")) $value = password_hash("probe-only-password", PASSWORD_BCRYPT);
+                elseif (str_contains($name, "name")) $value = "GLD HTTP Probe";
+                elseif (str_contains($name, "active") || str_contains($name, "enabled")) $value = true;
+                elseif (str_contains($name, "_at") || str_contains($type, "timestamp") || $type === "date") $value = now();
+                elseif (str_contains($type, "bool")) $value = false;
+                elseif (str_contains($type, "int") || str_contains($type, "numeric")) $value = 1;
+                elseif (str_contains($type, "json")) $value = "{}";
+                elseif (str_contains($type, "char") || str_contains($type, "text")) $value = "probe";
+                else throw new RuntimeException("Unmapped required users column: ".$name." (".$type.")");
+                $values[$name] = $value;
+            }
+            $id = Illuminate\\Support\\Facades\\DB::table("users")->insertGetId($values);
+            $plain = "gld-http-probe-secret";
+            $tokenId = Illuminate\\Support\\Facades\\DB::table("personal_access_tokens")->insertGetId([
+                "tokenable_type" => "App\\\\Models\\\\User",
+                "tokenable_id" => $id,
+                "name" => "GLD isolated HTTP authorization probe",
+                "token" => hash("sha256", $plain),
+                "abilities" => json_encode(["*"]),
+                "created_at" => now(),
+                "updated_at" => now()
+            ]);
+            echo $tokenId."|".$plain;
+          ')
+
+          auth_status=$(curl --silent --output /tmp/gld-auth-forbidden.json --write-out '%{http_code}' \
+            -H 'Accept: application/json' -H "Authorization: Bearer $token" "$URL")
+          test "$auth_status" = "403" || {
+            echo "Expected authenticated-but-unassigned HTTP 403, got $auth_status" >&2
+            cat /tmp/gld-auth-forbidden.json >&2
+            exit 1
+          }
+          echo "Real HTTP authorization verified: unauthenticated=401; authenticated without GLD assignment=403."
