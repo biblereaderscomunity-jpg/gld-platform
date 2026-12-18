@@ -36,7 +36,7 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
 </style>
 </head>
 <body>
-<header><div class="wrap top"><a class="brand" href="/">GOD'S LIFE DEMONSTRATION<small>ANNONCE • TRANSFORMATION • MISSION</small></a><nav aria-label="Navigation principale"><a href="/">Accueil</a><a href="/portail">Portail GLD</a><a href="/info">À propos</a></nav></div></header>
+<header><div class="wrap top"><a class="brand" href="/">GOD'S LIFE DEMONSTRATION<small>ANNONCE • TRANSFORMATION • MISSION</small></a><nav aria-label="Navigation principale"><a href="/">Accueil</a><a href="/portail">Portail GLD</a><a href="/a-propos">À propos</a></nav></div></header>
 <section class="hero"><div class="wrap"><div class="eyebrow">ANNONCE • TRANSFORMATION • MISSION</div><h1>Ensemble, faisons avancer la mission.</h1><p>La contribution à GLD commence par une volonté de servir, une idée, une compétence ou un engagement concret. Présentez-nous votre proposition : l’équipe GLD l’examinera et vous répondra.</p></div></section>
 <main class="wrap">
 <section class="participation-paths" aria-label="Façons de participer à GLD">
