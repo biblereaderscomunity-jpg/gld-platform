@@ -367,7 +367,7 @@ class TransferRegistryController extends Controller
         $data = $request->validate([
             'provider_id' => ['required', 'integer', 'exists:transfer_providers,id'],
             'sending_country' => ['required', 'regex:/^[A-Z]{2}$/'],
-            'receiving_country' => ['required', 'regex:/^[A-Z]{2}$/', 'different:sending_country'],
+            'receiving_country' => ['required', 'regex:/^[A-Z]{2}$/],
             'sending_currency' => ['required', 'regex:/^[A-Z]{3}$/'],
             'receiving_currency' => ['required', 'regex:/^[A-Z]{3}$/'],
             'service_type' => ['required', Rule::in(['gld_contribution'])],
@@ -382,7 +382,7 @@ class TransferRegistryController extends Controller
             'review_notes' => ['nullable', 'string', 'max:3000'],
         ]);
         $provider = $this->provider((int) $data['provider_id']);
-        abort_unless($provider->status === 'verified', 422, 'Le prestataire doit être vérifié avant de créer un corridor.');
+        abort_unless($provider->status === 'verified', 422, 'Le prestataire doit être vérifié avant de créer un parcours de contribution.');
         $id = DB::table('transfer_corridors')->insertGetId([
             ...$data,
             'fee_schedule' => isset($data['fee_schedule']) ? json_encode($data['fee_schedule']) : null,
@@ -390,7 +390,7 @@ class TransferRegistryController extends Controller
             'created_by' => $request->user()->id,
             'created_at' => now(), 'updated_at' => now(),
         ]);
-        $this->audit($request, 'corridor', $id, 'corridor.created', null, 'blocked');
+        $this->audit($request, 'contribution_route', $id, 'contribution_route.created', null, 'blocked');
         return response()->json(['corridor' => DB::table('transfer_corridors')->where('id', $id)->first()], 201);
     }
 
@@ -434,7 +434,7 @@ class TransferRegistryController extends Controller
     {
         $this->authorizeTransfer($request, 'transfer.corridors.approve');
         $record = DB::table('transfer_corridors')->where('id', $id)->first() ?? abort(404);
-        abort_unless($record->status === 'approved_for_sandbox', 409, 'Le corridor doit être approuvé pour les tests sandbox.');
+        abort_unless($record->status === 'approved_for_sandbox', 409, 'Le parcours de contribution doit être approuvé pour les tests sandbox.');
         $data = $request->validate(['test_reference' => ['required', 'string', 'max:180'], 'result' => ['required', Rule::in(['passed', 'failed'])], 'notes' => ['required', 'string', 'max:3000']]);
         $before = $record->status;
         $status = $data['result'] === 'passed' ? 'sandbox_testing' : 'blocked';
