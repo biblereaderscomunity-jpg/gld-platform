@@ -104,3 +104,5 @@ jobs:
           ./vendor/bin/phpunit --testdox
 
 # Re-run PostgreSQL migration and PHPUnit validation after dependency refresh.
+
+# Revalidate the refreshed Composer lockfile on this workflow revision.
