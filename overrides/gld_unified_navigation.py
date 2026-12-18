@@ -87,7 +87,7 @@ web_routes = root / "routes/web.php"
 routes_source = web_routes.read_text(encoding="utf-8")
 about_route = "Route::view('/a-propos', 'gld-about')->name('gld.about');"
 if about_route not in routes_source:
-    web_routes.write_text(routes_source.rstrip() + "\\n\\n" + about_route + "\\n", encoding="utf-8")
+    web_routes.write_text(routes_source.rstrip() + "\n\n" + about_route + "\n", encoding="utf-8")
 about_view = root / "resources/views/gld-about.blade.php"
 about_view.parent.mkdir(parents=True, exist_ok=True)
 if not about_view.exists():
@@ -115,5 +115,14 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}
 <section class="motto">ANNONCE • TRANSFORMATION • MISSION<span>LIGHT ALWAYS OVERCOMES</span></section>
 </main><footer><div class="wrap">© <span id="year"></span> God's Life Demonstration</div></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear();</script></body></html>""", encoding="utf-8")
+
+# The about page is created after the first pass; add the shared menu to it as well.
+about_source = about_view.read_text(encoding="utf-8")
+if "gld-global-nav" not in about_source:
+    about_header = re.search(r"</header\\s*>", about_source, flags=re.I)
+    if not about_header:
+        raise SystemExit("GLD about page has no safe navigation insertion point.")
+    about_source = about_source[:about_header.end()] + "\\n" + navigation + "\\n" + patch + about_source[about_header.end():]
+    about_view.write_text(about_source, encoding="utf-8")
 
 print("Installed GLD about page and unified participation navigation.")
