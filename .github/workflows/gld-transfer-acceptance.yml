@@ -231,7 +231,7 @@ jobs:
             $id = Illuminate\\Support\\Facades\\DB::table("users")->insertGetId($values);
             $plain = "gld-http-probe-secret";
             $tokenId = Illuminate\\Support\\Facades\\DB::table("personal_access_tokens")->insertGetId([
-                "tokenable_type" => "App\\\\Models\\\\User",
+                "tokenable_type" => "App".chr(92)."Models".chr(92)."User",
                 "tokenable_id" => $id,
                 "name" => "GLD isolated HTTP authorization probe",
                 "token" => hash("sha256", $plain),
