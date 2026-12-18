@@ -121,7 +121,7 @@ jobs:
           required_ui = [
               "Missions archivées", "/api/v1/admin/missions/archived",
               "Projets archivés", "/api/v1/admin/projects/archived",
-              'data-row-action="restore"'
+              "add('Restaurer','restore')"
           ]
           missing_ui = [item for item in required_ui if item not in dashboard]
           if missing_ui:
