@@ -112,16 +112,16 @@ jobs:
               "$IMAGE" -r '
                 require "vendor/autoload.php";
                 $app = require "bootstrap/app.php";
-                $app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();
+                $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
                 foreach (["transfer_providers", "transfer_corridors", "transfer_registry_audits"] as $table) {
-                    if (!Illuminate\\Support\\Facades\\Schema::hasTable($table)) {
-                        fwrite(STDERR, "Missing table: $table\\n"); exit(1);
+                    if (!Illuminate\Support\Facades\Schema::hasTable($table)) {
+                        fwrite(STDERR, "Missing table: $table\n"); exit(1);
                     }
                 }
                 $expected = ["transfer.providers.view","transfer.providers.manage","transfer.providers.verify","transfer.corridors.view","transfer.corridors.manage","transfer.corridors.approve","transfer.audit.view"];
-                $count = Illuminate\\Support\\Facades\\DB::table("permissions")->whereIn("code", $expected)->count();
-                if ($count !== 7) { fwrite(STDERR, "Expected 7 Transfer permissions, found $count\\n"); exit(1); }
-                echo "Schema and seven permissions verified.\\n";
+                $count = Illuminate\Support\Facades\DB::table("permissions")->whereIn("code", $expected)->count();
+                if ($count !== 7) { fwrite(STDERR, "Expected 7 Transfer permissions, found $count\n"); exit(1); }
+                echo "Schema and seven permissions verified.\n";
               '
           done
 
