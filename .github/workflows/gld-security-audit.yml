@@ -156,4 +156,4 @@ jobs:
           path: gld-security-audit.txt
           retention-days: 7
 
-# Run the read-only audit whenever application or dependency locks change.
+# Re-check dependency advisories and source security inventory after lockfile refresh.

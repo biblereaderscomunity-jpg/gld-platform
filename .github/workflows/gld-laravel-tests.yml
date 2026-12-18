@@ -103,4 +103,4 @@ jobs:
           mkdir -p tests/Unit
           ./vendor/bin/phpunit --testdox
 
-# CI refresh: validate the committed dependency lockfile and PostgreSQL migrations.
+# Re-run PostgreSQL migration and PHPUnit validation after dependency refresh.
