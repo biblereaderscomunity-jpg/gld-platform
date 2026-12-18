@@ -21,6 +21,7 @@ navigation = """<nav class="gld-global-nav" aria-label="Navigation générale GL
 <a href="/projets" data-gld-nav="projects">Projets</a>
 <a href="/ressources" data-gld-nav="resources">Ressources</a>
 <a href="/contribuer" data-gld-nav="participate">Participer</a>
+<a href="/transfer" data-gld-nav="transfer">GLD Transfer</a>
 </nav>"""
 patch = r"""
 <style id="gld-global-navigation-style">
