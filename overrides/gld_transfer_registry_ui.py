@@ -84,6 +84,7 @@ window.addEventListener('load', async function gldTransferRegistryAccessProbe(){
   button.style.cssText='position:fixed;right:18px;bottom:18px;z-index:9998;width:auto;padding:12px 16px;border:0;border-radius:10px;background:#102b55;color:#fff;font-weight:800;box-shadow:0 4px 18px #102b5540;cursor:pointer';
   button.addEventListener('click',function(){const url=new URL(window.location.href);url.searchParams.set('module','transfer-registry');history.pushState({gldTransferRegistry:true},'',url);openTransferRegistry().catch(e=>alert(e.message));});
   document.body.appendChild(button);
+  window.addEventListener('popstate',function(){if(new URL(window.location.href).searchParams.get('module')==='transfer-registry'){openTransferRegistry().catch(e=>console.error('GLD Transfer:',e));}else{closeModule();}});
   if(new URL(window.location.href).searchParams.get('module')==='transfer-registry')openTransferRegistry().catch(e=>console.error('GLD Transfer:',e));
  }catch(e){}
 });
