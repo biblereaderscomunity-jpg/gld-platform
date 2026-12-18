@@ -9,6 +9,7 @@ on:
       - 'GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip'
       - 'composer.lock'
       - 'database/seeders/**'
+      - 'tests/Feature/GLDAuthTokenLifecycleTest.php'
       - '.github/workflows/gld-laravel-tests.yml'
   workflow_dispatch:
 
