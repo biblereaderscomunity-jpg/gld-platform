@@ -78,7 +78,7 @@ jobs:
           cp tests/Feature/GLDFinancialSafeguardsTest.php \
             "$RUNNER_TEMP/gld-project/tests/Feature/GLDFinancialSafeguardsTest.php"
 
-          cp tests/Feature/GLDContactManagementTest.php \\
+          cp tests/Feature/GLDContactManagementTest.php \
             "$RUNNER_TEMP/gld-project/tests/Feature/GLDContactManagementTest.php"
 
           python3 overrides/secure_gallery_publication.py "$RUNNER_TEMP/gld-project"
