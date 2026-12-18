@@ -179,6 +179,14 @@ class TransferRegistryController extends Controller
             ->where('user_assignments.user_id', $request->user()->id)
             ->where('user_assignments.is_active', true)
             ->where('user_assignments.is_global_scope', true)
+            ->where(function ($query): void {
+                $query->whereNull('user_assignments.starts_at')
+                    ->orWhere('user_assignments.starts_at', '<=', now());
+            })
+            ->where(function ($query): void {
+                $query->whereNull('user_assignments.ends_at')
+                    ->orWhere('user_assignments.ends_at', '>=', now());
+            })
             ->where('permissions.code', $permissionCode)
             ->exists();
 
