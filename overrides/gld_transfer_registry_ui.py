@@ -41,7 +41,7 @@ if "async function openTransferRegistry()" not in source:
   await loadProviders();
   panel.innerHTML='<div class="admin-form"><h3>Enregistrer un corridor</h3><form id="gldTRCorridorForm"><div class="form-grid">'+
   '<div class="field"><label>Prestataire vérifié</label><select name="provider_id" required><option value="">Choisir</option>'+providers.filter(p=>p.status==='verified').map(p=>'<option value="'+p.id+'">'+esc(p.legal_name)+'</option>').join('')+'</select></div>'+
-  '<div class="field"><label>Type de service</label><select name="service_type"><option value="gld_contribution">Contribution GLD</option><option value="p2p_remittance">Transfert P2P</option></select></div>'+
+  '<div class="field"><label>Type de service</label><select name="service_type"><option value="p2p_remittance">Transfert entre personnes (P2P)</option></select></div>'+
   '<div class="field"><label>Pays d’envoi (ISO)</label><input name="sending_country" maxlength="2" pattern="[A-Z]{2}" required></div><div class="field"><label>Pays de réception (ISO)</label><input name="receiving_country" maxlength="2" pattern="[A-Z]{2}" required></div>'+
   '<div class="field"><label>Devise d’envoi (ISO)</label><input name="sending_currency" maxlength="3" pattern="[A-Z]{3}" required></div><div class="field"><label>Devise de réception (ISO)</label><input name="receiving_currency" maxlength="3" pattern="[A-Z]{3}" required></div>'+
   '<div class="field"><label>Montant minimum (facultatif)</label><input name="minimum_amount" type="number" min="0" step="0.0001"></div><div class="field"><label>Montant maximum (facultatif)</label><input name="maximum_amount" type="number" min="0" step="0.0001"></div>'+
