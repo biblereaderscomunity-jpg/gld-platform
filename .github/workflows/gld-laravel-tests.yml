@@ -68,6 +68,10 @@ jobs:
           cp database/seeders/GldInternationalAdminSeeder.php \
             "$RUNNER_TEMP/gld-project/database/seeders/GldInternationalAdminSeeder.php"
 
+          mkdir -p "$RUNNER_TEMP/gld-project/tests/Feature"
+          cp tests/Feature/GLDAuthTokenLifecycleTest.php \
+            "$RUNNER_TEMP/gld-project/tests/Feature/GLDAuthTokenLifecycleTest.php"
+
       - name: Install PHP dependencies including test tools
         working-directory: ${{ runner.temp }}/gld-project
         run: |
