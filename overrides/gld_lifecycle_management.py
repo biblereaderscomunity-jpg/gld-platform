@@ -205,7 +205,7 @@ patch(view, [
     (" const add=(label,action)=>actions.push(`<button type=\"button\" data-row-action=\"${action}\" data-id=\"${Number(id)}\" data-path=\"${escapeHtml(path)}\">${label}</button>`);",
      " const add=(label,action)=>actions.push(`<button type=\"button\" data-row-action=\"${action}\" data-id=\"${Number(id)}\" data-path=\"${escapeHtml(path)}\">${label}</button>`);\n if(path==='/api/v1/admin/missions/archived'&&status==='archived')add('Restaurer','restore');\n if(path==='/api/v1/admin/projects/archived')add('Restaurer','restore');"),
     (" else if(path==='/api/v1/admin/projects'){",
-     " else if(path==='/api/v1/admin/missions/archived'&&action==='restore'){url=path.replace('/archived','')+'/'+id+'/restore';}\\n else if(path==='/api/v1/admin/projects/archived'&&action==='restore'){url=path.replace('/archived','')+'/'+id+'/restore';}\\n else if(path==='/api/v1/admin/projects'){"),
+     " else if(path==='/api/v1/admin/missions/archived'&&action==='restore'){url=path.replace('/archived','')+'/'+id+'/restore';} else if(path==='/api/v1/admin/projects/archived'&&action==='restore'){url=path.replace('/archived','')+'/'+id+'/restore';} else if(path==='/api/v1/admin/projects'){"),
     (" if(path==='/api/v1/admin/news'&&status==='submitted')add('Approuver','approve');",
      " if(path==='/api/v1/admin/news'&&status==='submitted')add('Approuver','approve');\n if(path==='/api/v1/admin/news'&&status==='submitted')add('Rejeter','reject');"),
     (" if(path==='/api/v1/admin/news'&&status==='approved'&&record.visibility==='public')add('Publier','publish');",
