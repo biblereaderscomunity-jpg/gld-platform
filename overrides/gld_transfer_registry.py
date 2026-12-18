@@ -367,7 +367,7 @@ class TransferRegistryController extends Controller
         $data = $request->validate([
             'provider_id' => ['required', 'integer', 'exists:transfer_providers,id'],
             'sending_country' => ['required', 'regex:/^[A-Z]{2}$/'],
-            'receiving_country' => ['required', 'regex:/^[A-Z]{2}$/],
+            'receiving_country' => ['required', 'regex:/^[A-Z]{2}$/'],
             'sending_currency' => ['required', 'regex:/^[A-Z]{3}$/'],
             'receiving_currency' => ['required', 'regex:/^[A-Z]{3}$/'],
             'service_type' => ['required', Rule::in(['gld_contribution'])],
