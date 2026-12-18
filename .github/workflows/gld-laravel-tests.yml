@@ -128,7 +128,7 @@ jobs:
               raise SystemExit("Missing archived-record dashboard controls: " + repr(missing_ui))
           print("Validated archived mission/project dashboard lists and restore controls.")
           PY
-          sed -n '/<script>/,/<\\/script>/p' resources/views/dashboard.blade.php | sed '1d;$d' > "$RUNNER_TEMP/dashboard.js"
+          awk 'index($0,"<script>"){inside=1;next} index($0,"</script>"){inside=0} inside' resources/views/dashboard.blade.php > "$RUNNER_TEMP/dashboard.js"
           node --check "$RUNNER_TEMP/dashboard.js"
 
       - name: Run migrations and PHPUnit tests
