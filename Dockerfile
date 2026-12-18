@@ -50,6 +50,7 @@ COPY overrides/gld_contacts_management.py /tmp/gld_contacts_management.py
 COPY overrides/gld_financial_management.py.gz /tmp/gld_financial_management.py.gz
 COPY overrides/gld_financial_safeguards.py /tmp/gld_financial_safeguards.py
 COPY overrides/gld_reports_settings.py /tmp/gld_reports_settings.py
+COPY overrides/gld_dashboard_application_stats.py /tmp/gld_dashboard_application_stats.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -100,6 +101,8 @@ RUN set -eux; \
     python3 /tmp/gld_missions_public.py /src/app; \
     python3 /tmp/gld_projects_public.py /src/app; \
     python3 /tmp/gld_resources_public.py /src/app
+
+RUN python3 /tmp/gld_dashboard_application_stats.py /src/app
 
 # Applications et outils numériques : interface construite sur les API GLD existantes.
 RUN python3 - <<'PY'
