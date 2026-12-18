@@ -157,3 +157,5 @@ jobs:
           retention-days: 7
 
 # Re-check dependency advisories and source security inventory after lockfile refresh.
+
+# Revalidate the refreshed dependency lockfile on this workflow revision.
