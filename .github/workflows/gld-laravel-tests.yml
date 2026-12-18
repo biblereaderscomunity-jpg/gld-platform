@@ -116,6 +116,17 @@ jobs:
           if missing:
               raise SystemExit("Missing GLD lifecycle routes: " + repr(missing))
           print(f"Validated {len(expected)} lifecycle routes.")
+
+          dashboard = open("resources/views/dashboard.blade.php", encoding="utf-8").read()
+          required_ui = [
+              "Missions archivées", "/api/v1/admin/missions/archived",
+              "Projets archivés", "/api/v1/admin/projects/archived",
+              "data-row-action=\\"restore\\""
+          ]
+          missing_ui = [item for item in required_ui if item not in dashboard]
+          if missing_ui:
+              raise SystemExit("Missing archived-record dashboard controls: " + repr(missing_ui))
+          print("Validated archived mission/project dashboard lists and restore controls.")
           PY
 
       - name: Run migrations and PHPUnit tests
