@@ -24,16 +24,15 @@ Production cible : `gld-consolidation`
 
 ### Réussies sur la branche de préparation
 
-- Le build Docker complet a réussi sur le commit `fcb587ebda536d81a1ba1b7624b55f08f57af546`, via les événements push et pull request.
-- Le Dockerfile exécute les overlays Transfer, les contrôles PHP intégrés et `php artisan route:list`; l'image est construite en validation seulement (`push: false`), sans déploiement.
-- Les deux runs GitHub Actions sont verts :
-  - PR : https://github.com/biblereaderscomunity-jpg/gld-platform/actions/runs/50372343773
-  - Push : https://github.com/biblereaderscomunity-jpg/gld-platform/actions/runs/50372336550
+- Le build Docker complet a réussi sur la branche de préparation, sans publication d'image ni déploiement.
+- Les migrations ont réussi sur deux bases PostgreSQL temporaires indépendantes : installation complète à vide et mise à niveau additive d'un schéma GLD préexistant. Les trois tables Transfer et les sept permissions dédiées ont été vérifiées dans les deux bases.
+- Les 11 routes API protégées du registre sont présentes.
+- Les contrôles de code confirment la vérification de l'affectation globale active, des dates `starts_at` / `ends_at` et du refus 403 en cas de permission insuffisante.
+- Runs d'acceptation verts : PR https://github.com/biblereaderscomunity-jpg/gld-platform/actions/runs/50374677312 et push https://github.com/biblereaderscomunity-jpg/gld-platform/actions/runs/50374668931.
 
 ### Non exécutées — ne pas présenter comme validées
 
-- Migration des tables Transfer sur une base PostgreSQL temporaire.
-- Recette API authentifiée : administrateur international autorisé, utilisateur finance sans droit Transfer (HTTP 403), affectation globale absente ou expirée (HTTP 403).
+- Recette API HTTP réelle avec sessions/tokens : administrateur international autorisé, utilisateur sans droit Transfer (HTTP 403), affectation globale absente ou expirée (HTTP 403). Les contrôles actuels sont des vérifications statiques du garde d'accès, pas des appels API authentifiés.
 - Recette navigateur réelle : ouverture directe, rechargement, précédent/suivant et affichage mobile.
 - Revue fonctionnelle et juridique de chaque corridor avant activation.
 
@@ -43,3 +42,4 @@ Production cible : `gld-consolidation`
 - Le workflow Laravel existant vérifie la branche de production et ne constitue pas une preuve de test de cette préparation Transfer.
 - La PR reste en brouillon et ne doit pas être fusionnée ni déployée sur Railway tant que les contrôles non exécutés ci-dessus ne sont pas réalisés sur un environnement non productif.
 - Aucune migration n'a été exécutée sur PostgreSQL de production. Ne pas réinitialiser PostgreSQL, ne pas modifier le ZIP original et ne pas activer de transferts réels.
+- GLD Giving et GLD Transfer restent strictement séparés : le registre des corridors Transfer n'accepte que `p2p_remittance`; les contributions GLD ne peuvent pas être enregistrées comme corridors P2P.
