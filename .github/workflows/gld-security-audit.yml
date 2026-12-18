@@ -8,6 +8,8 @@ on:
       - gld-consolidation
     paths:
       - 'GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip'
+      - 'composer.lock'
+      - 'package-lock.json'
       - '.github/workflows/gld-security-audit.yml'
 
 permissions:
@@ -154,4 +156,4 @@ jobs:
           path: gld-security-audit.txt
           retention-days: 7
 
-# CI refresh: run validation after dependency lockfile generation.
+# Run the read-only audit whenever application or dependency locks change.
