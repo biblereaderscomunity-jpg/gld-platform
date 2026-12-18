@@ -2,6 +2,12 @@ name: GLD - Generate dependency lockfiles
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - gld-consolidation
+    paths:
+      - 'GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip'
+      - '.github/workflows/gld-generate-lockfiles.yml'
 
 permissions:
   contents: write
