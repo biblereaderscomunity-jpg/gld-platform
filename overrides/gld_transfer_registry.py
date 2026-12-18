@@ -370,7 +370,7 @@ class TransferRegistryController extends Controller
             'receiving_country' => ['required', 'regex:/^[A-Z]{2}$/', 'different:sending_country'],
             'sending_currency' => ['required', 'regex:/^[A-Z]{3}$/'],
             'receiving_currency' => ['required', 'regex:/^[A-Z]{3}$/'],
-            'service_type' => ['required', Rule::in(['gld_contribution', 'p2p_remittance'])],
+            'service_type' => ['required', Rule::in(['p2p_remittance'])],
             'minimum_amount' => ['nullable', 'numeric', 'min:0'],
             'maximum_amount' => ['nullable', 'numeric', 'gt:minimum_amount'],
             'limit_period' => ['nullable', 'string', 'max:80'],
