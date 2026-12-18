@@ -198,6 +198,14 @@ api.write_text(api_source, encoding="utf-8")
 # Expose lifecycle controls in the existing dashboard row action renderer.
 view = root / "resources/views/dashboard.blade.php"
 patch(view, [
+    (" missions:[['Missions','/api/v1/admin/missions']],",
+     " missions:[['Missions','/api/v1/admin/missions'],['Missions archivées','/api/v1/admin/missions/archived']],"),
+    (" projects:[['Projets','/api/v1/admin/projects']],",
+     " projects:[['Projets','/api/v1/admin/projects'],['Projets archivés','/api/v1/admin/projects/archived']],"),
+    (" const add=(label,action)=>actions.push(`<button type=\"button\" data-row-action=\"${action}\" data-id=\"${Number(id)}\" data-path=\"${escapeHtml(path)}\">${label}</button>`);",
+     " const add=(label,action)=>actions.push(`<button type=\"button\" data-row-action=\"${action}\" data-id=\"${Number(id)}\" data-path=\"${escapeHtml(path)}\">${label}</button>`);\n if(path==='/api/v1/admin/missions/archived'&&status==='archived')add('Restaurer','restore');\n if(path==='/api/v1/admin/projects/archived')add('Restaurer','restore');"),
+    (" else if(path==='/api/v1/admin/projects'){url=action==='approve'?\`/api/v1/admin/projects/${id}/review\`:\`/api/v1/admin/projects/${id}/publish\`;body=action==='approve'?{decision:'approved'}:{is_public:true,public_summary:button.dataset.summary||''};}",
+     " else if(path==='/api/v1/admin/missions/archived'&&action==='restore'){url=\`/api/v1/admin/missions/${id}/restore\`;}\n else if(path==='/api/v1/admin/projects/archived'&&action==='restore'){url=\`/api/v1/admin/projects/${id}/restore\`;}\n else if(path==='/api/v1/admin/projects'){url=action==='approve'?\`/api/v1/admin/projects/${id}/review\`:\`/api/v1/admin/projects/${id}/publish\`;body=action==='approve'?{decision:'approved'}:{is_public:true,public_summary:button.dataset.summary||''};}")
     (" if(path==='/api/v1/admin/news'&&status==='submitted')add('Approuver','approve');",
      " if(path==='/api/v1/admin/news'&&status==='submitted')add('Approuver','approve');\n if(path==='/api/v1/admin/news'&&status==='submitted')add('Rejeter','reject');"),
     (" if(path==='/api/v1/admin/news'&&status==='approved'&&record.visibility==='public')add('Publier','publish');",
