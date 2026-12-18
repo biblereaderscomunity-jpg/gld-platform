@@ -473,9 +473,9 @@ Route::middleware(['auth:sanctum'])
         Route::post('/providers/{id}/suspend', [TransferRegistryController::class, 'suspendProvider']);
         Route::get('/corridors', [TransferRegistryController::class, 'corridors']);
         Route::post('/corridors', [TransferRegistryController::class, 'storeCorridor']);
-        Route::post('/corridors/{id}/approve-sandbox', [TransferRegistryController::class, 'approveSandbox'])->middleware('can:approve-finance');
-        Route::post('/corridors/{id}/sandbox-test', [TransferRegistryController::class, 'recordSandboxTest'])->middleware('can:approve-finance');
-        Route::post('/corridors/{id}/suspend', [TransferRegistryController::class, 'suspendCorridor'])->middleware('can:approve-finance');
+        Route::post('/corridors/{id}/approve-sandbox', [TransferRegistryController::class, 'approveSandbox']);
+        Route::post('/corridors/{id}/sandbox-test', [TransferRegistryController::class, 'recordSandboxTest']);
+        Route::post('/corridors/{id}/suspend', [TransferRegistryController::class, 'suspendCorridor']);
     });
 ''', encoding='utf-8')
 
