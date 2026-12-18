@@ -27,8 +27,8 @@ navigation = """<nav class="gld-global-nav" aria-label="Navigation générale GL
 <div class="gld-nav-submenu">
 <a href="/contribuer#proposer">Proposer une idée / s’engager</a>
 <a href="/contribuer#contribution-financiere">Participer financièrement</a>
-<a href="/transfer">Applications de transfert</a>
-<a href="/transfer#applications">Prestataires et applications</a>
+<a href="/transfer">Applications de contribution</a>
+<a href="/transfer#applications">Moyens de contribution</a>
 </div>
 </details>
 </nav>"""
