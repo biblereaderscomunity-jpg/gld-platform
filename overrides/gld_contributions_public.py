@@ -42,7 +42,7 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
 <section class="participation-paths" aria-label="Façons de participer à GLD">
 <div class="participation-choice"><h2>Proposer une idée ou s’engager</h2><p>Partagez une initiative, vos compétences, votre temps ou votre volonté de servir dans une mission ou un projet.</p><a href="#proposer">Présenter ma proposition</a></div>
 <div class="participation-choice" id="contribution-financiere"><h2>Participer financièrement</h2><p>Soutenez les missions et projets GLD par une contribution destinée à l’organisation. Les modalités officielles seront communiquées dès leur validation.</p><a href="/transfer#contributions">Voir les informations sur les contributions</a></div>
-<div class="participation-choice"><h2>Applications de transfert</h2><p>Accédez aux informations sur les parcours de transfert et les prestataires qui seront vérifiés pour chaque pays.</p><a href="/transfer#applications">Découvrir les applications</a></div>
+<div class="participation-choice"><h2>Applications de contribution</h2><p>Accédez aux informations sur les parcours de transfert et les prestataires qui seront vérifiés pour chaque pays.</p><a href="/transfer#applications">Découvrir les moyens de contribution</a></div>
 </section>
 <div class="layout">
 <section class="panel" id="proposer"><h2>Exprimer votre intérêt</h2><p class="intro">Ce formulaire vous permet de présenter une proposition de participation à la mission GLD.</p>
