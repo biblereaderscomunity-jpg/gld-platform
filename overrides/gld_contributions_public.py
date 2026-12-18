@@ -23,6 +23,7 @@ view.write_text(r"""<!doctype html>
 nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none}.hero{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;padding:48px 0}
 .eyebrow{font-size:.78rem;letter-spacing:.18em;color:#f5d889;font-weight:800}.hero h1{font-size:clamp(2.3rem,6vw,3.8rem);line-height:1.1;max-width:780px;margin:12px 0}.hero p{max-width:740px;color:#e4edfa}
 main{padding:32px 0 64px}.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:20px;align-items:start}
+.participation-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}.participation-choice{background:#fff;border:1px solid var(--line);border-radius:13px;padding:19px}.participation-choice h2{color:var(--navy);font-size:1.12rem;margin:0 0 8px}.participation-choice p{color:var(--muted);font-size:.93rem;min-height:76px}.participation-choice a{display:inline-block;color:var(--blue);font-weight:800;text-decoration:none}.participation-choice a:hover{text-decoration:underline}
 .panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:24px;min-width:0}.panel h2,.panel h3{color:var(--navy);margin-top:0}
 .intro{color:var(--muted)}.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}.area{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:12px}.area b{display:block;color:var(--navy)}
 .field{margin:15px 0}.field label{display:block;font-weight:750;margin-bottom:6px;color:#344054}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #cfd7e3;border-radius:9px;font:inherit;background:#fff;color:var(--ink)}.field textarea{min-height:110px;resize:vertical}
@@ -31,14 +32,20 @@ main{padding:32px 0 64px}.layout{display:grid;grid-template-columns:minmax(0,1.3
 aside li{margin:10px 0}.side-note{background:#f7f9fc;border-radius:10px;padding:14px;margin-top:16px}.side-note strong{color:var(--navy)}
 footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{color:#fff}
 .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
-@media(max-width:760px){.top{align-items:flex-start;flex-direction:column}.layout{grid-template-columns:1fr}.areas{grid-template-columns:1fr}.hero{padding:40px 0}}
+@media(max-width:760px){.top{align-items:flex-start;flex-direction:column}.layout{grid-template-columns:1fr}.participation-paths{grid-template-columns:1fr}.participation-choice p{min-height:0}.areas{grid-template-columns:1fr}.hero{padding:40px 0}}
 </style>
 </head>
 <body>
 <header><div class="wrap top"><a class="brand" href="/">GOD'S LIFE DEMONSTRATION<small>ANNONCE • TRANSFORMATION • MISSION</small></a><nav aria-label="Navigation principale"><a href="/">Accueil</a><a href="/portail">Portail GLD</a><a href="/info">À propos</a></nav></div></header>
 <section class="hero"><div class="wrap"><div class="eyebrow">ANNONCE • TRANSFORMATION • MISSION</div><h1>Ensemble, faisons avancer la mission.</h1><p>La contribution à GLD commence par une volonté de servir, une idée, une compétence ou un engagement concret. Présentez-nous votre proposition : l’équipe GLD l’examinera et vous répondra.</p></div></section>
-<main class="wrap"><div class="layout">
-<section class="panel"><h2>Exprimer votre intérêt</h2><p class="intro">Ce formulaire vous permet de présenter une proposition de participation à la mission GLD.</p>
+<main class="wrap">
+<section class="participation-paths" aria-label="Façons de participer à GLD">
+<div class="participation-choice"><h2>Proposer une idée ou s’engager</h2><p>Partagez une initiative, vos compétences, votre temps ou votre volonté de servir dans une mission ou un projet.</p><a href="#proposer">Présenter ma proposition</a></div>
+<div class="participation-choice" id="contribution-financiere"><h2>Participer financièrement</h2><p>Soutenez les missions et projets GLD par une contribution destinée à l’organisation. Les modalités officielles seront communiquées dès leur validation.</p><a href="/transfer#contributions">Voir les informations sur les contributions</a></div>
+<div class="participation-choice"><h2>Applications de transfert</h2><p>Accédez aux informations sur les parcours de transfert et les prestataires qui seront vérifiés pour chaque pays.</p><a href="/transfer#applications">Découvrir les applications</a></div>
+</section>
+<div class="layout">
+<section class="panel" id="proposer"><h2>Exprimer votre intérêt</h2><p class="intro">Ce formulaire vous permet de présenter une proposition de participation à la mission GLD.</p>
 <div class="areas">
 <div class="area"><b>Missions</b><span class="small">Évangélisation, enseignement biblique et accompagnement.</span></div>
 <div class="area"><b>Projets</b><span class="small">Initiatives locales, développement et réalisation de projets.</span></div>
