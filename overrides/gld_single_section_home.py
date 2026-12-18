@@ -77,10 +77,6 @@ cta_new = """<details class="gld-participate-menu"><summary>Participer</summary>
 if source.count(cta_old) != 1:
     raise SystemExit("GLD central navigation: participation menu action not found exactly once.")
 source = source.replace(cta_old, cta_new, 1)
-cta_new = '<a href="#participer" class="nav-cta" @click.prevent="selectSection(\'participer\')">Participer</a>'
-if source.count(cta_old) != 1:
-    raise SystemExit("GLD central navigation: participation menu action not found exactly once.")
-source = source.replace(cta_old, cta_new, 1)
 
 brand_old = '<a class="brand" href="#accueil">'
 brand_new = '<a class="brand" href="#accueil" @click.prevent="selectSection(\'accueil\')">'
