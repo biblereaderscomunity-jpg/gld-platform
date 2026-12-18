@@ -6,6 +6,7 @@ import sys
 root = Path(sys.argv[1])
 controller = root / "app/Http/Controllers/Api/V1/Admin/ContactRequestController.php"
 view = root / "resources/views/dashboard.blade.php"
+js = view.read_text(encoding="utf-8")
 
 php = controller.read_text(encoding="utf-8")
 old = """            ->when($request->filled('request_type'), fn ($q) => $q->where('request_type', $request->input('request_type')))
