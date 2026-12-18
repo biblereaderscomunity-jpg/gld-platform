@@ -119,10 +119,10 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}
 # The about page is created after the first pass; add the shared menu to it as well.
 about_source = about_view.read_text(encoding="utf-8")
 if "gld-global-nav" not in about_source:
-    about_header = re.search(r"</header\\s*>", about_source, flags=re.I)
+    about_header = re.search(r"</header\s*>", about_source, flags=re.I)
     if not about_header:
         raise SystemExit("GLD about page has no safe navigation insertion point.")
-    about_source = about_source[:about_header.end()] + "\\n" + navigation + "\\n" + patch + about_source[about_header.end():]
+    about_source = about_source[:about_header.end()] + "\n" + navigation + "\n" + patch + about_source[about_header.end():]
     about_view.write_text(about_source, encoding="utf-8")
 
 print("Installed GLD about page and unified participation navigation.")
