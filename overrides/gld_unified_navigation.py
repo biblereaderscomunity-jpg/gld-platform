@@ -5,7 +5,6 @@ root = Path("/src/app")
 views = [
     "resources/views/gld-portal.blade.php",
     "resources/views/gld-about.blade.php",
-    "resources/views/welcome.blade.php",
     "resources/views/gld-info.blade.php",
     "resources/views/gld-training.blade.php",
     "resources/views/gld-contributions.blade.php",
