@@ -11,6 +11,7 @@ on:
       - 'overrides/gld_lifecycle_management.py'
       - 'overrides/secure_gallery_publication.py'
       - 'overrides/gld_financial_safeguards.py'
+      - 'overrides/gld_contacts_management.py'
       - 'tests/Feature/**'
       - '.github/workflows/gld-laravel-tests.yml'
   workflow_dispatch:
@@ -77,9 +78,13 @@ jobs:
           cp tests/Feature/GLDFinancialSafeguardsTest.php \
             "$RUNNER_TEMP/gld-project/tests/Feature/GLDFinancialSafeguardsTest.php"
 
+          cp tests/Feature/GLDContactManagementTest.php \\
+            "$RUNNER_TEMP/gld-project/tests/Feature/GLDContactManagementTest.php"
+
           python3 overrides/secure_gallery_publication.py "$RUNNER_TEMP/gld-project"
           python3 overrides/restore_archives.py "$RUNNER_TEMP/gld-project"
           python3 overrides/gld_lifecycle_management.py "$RUNNER_TEMP/gld-project"
+          python3 overrides/gld_contacts_management.py "$RUNNER_TEMP/gld-project"
           python3 overrides/gld_financial_safeguards.py "$RUNNER_TEMP/gld-project"
 
       - name: Install PHP dependencies including test tools
