@@ -43,3 +43,11 @@ Production cible : `gld-consolidation`
 - La PR reste en brouillon et ne doit pas être fusionnée ni déployée sur Railway tant que les contrôles non exécutés ci-dessus ne sont pas réalisés sur un environnement non productif.
 - Aucune migration n'a été exécutée sur PostgreSQL de production. Ne pas réinitialiser PostgreSQL, ne pas modifier le ZIP original et ne pas activer de transferts réels.
 - GLD Giving et GLD Transfer restent strictement séparés : le registre des corridors Transfer n'accepte que `p2p_remittance`; les contributions GLD ne peuvent pas être enregistrées comme corridors P2P.
+
+
+## Organisation publique demandée
+
+- La rubrique « À propos » est distincte de GLD INFO et présente brièvement GLD, sa vision, sa mission et ses objectifs.
+- La rubrique « Participer » propose trois parcours visibles : proposer une idée / s'engager, participer financièrement, et accéder aux applications de transfert.
+- Les applications de transfert sont un sous-menu de « Participer » ; aucun prestataire ou lien de transaction n'est affiché comme disponible avant validation.
+- La participation financière est distincte des transferts P2P. La page publique informe sur les contributions GLD, sans activer de paiement.
