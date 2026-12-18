@@ -52,6 +52,14 @@ jobs:
             --prefer-dist \
             --no-progress
 
+      - name: Audit locked npm dependencies
+        working-directory: ${{ runner.temp }}/gld-project
+        run: |
+          set -eu
+          cp "$GITHUB_WORKSPACE/package-lock.json" package-lock.json
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=high
+
       - name: Audit locked Composer dependencies
         working-directory: ${{ runner.temp }}/gld-project
         run: |
