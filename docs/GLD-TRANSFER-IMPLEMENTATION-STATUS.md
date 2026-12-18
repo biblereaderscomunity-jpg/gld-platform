@@ -18,7 +18,7 @@ Production cible : `gld-consolidation`
   - `transfer.corridors.approve`
   - `transfer.audit.view`
 - Une migration additive crée ces permissions et les rattache uniquement aux rôles d'administration internationale déjà connus (`global-administrator` et `international-administrator`). Elle ne crée aucun utilisateur, ne modifie aucun périmètre d'affectation et ne touche pas aux tables comptables. La relation Eloquent `Role::permissions()` et les modèles `Role` / `Permission` sont confirmés par le seeder d'administration internationale présent dans le dépôt.
-- Les endpoints conservent l'authentification Sanctum et vérifient le périmètre global actif ainsi que la permission précise pour chaque action. Les permissions financières génériques ne servent plus de substitut aux droits Transfer.
+- Les endpoints conservent l'authentification Sanctum et vérifient l'affectation globale active, ses dates de validité (`starts_at` / `ends_at`) ainsi que la permission précise pour chaque action. Les permissions financières génériques ne servent plus de substitut aux droits Transfer.
 
 ## Vérifications à effectuer lors du build et de la recette
 
