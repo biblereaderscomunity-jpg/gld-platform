@@ -12,6 +12,7 @@ on:
       - 'overrides/secure_gallery_publication.py'
       - 'overrides/gld_financial_safeguards.py'
       - 'overrides/gld_contacts_management.py'
+      - 'overrides/gld_dashboard_application_stats.py'
       - 'tests/Feature/**'
       - '.github/workflows/gld-laravel-tests.yml'
   workflow_dispatch:
@@ -86,6 +87,7 @@ jobs:
           python3 overrides/gld_lifecycle_management.py "$RUNNER_TEMP/gld-project"
           python3 overrides/gld_contacts_management.py "$RUNNER_TEMP/gld-project"
           python3 overrides/gld_financial_safeguards.py "$RUNNER_TEMP/gld-project"
+          python3 overrides/gld_dashboard_application_stats.py "$RUNNER_TEMP/gld-project"
 
       - name: Install PHP dependencies including test tools
         working-directory: ${{ runner.temp }}/gld-project
@@ -103,6 +105,8 @@ jobs:
             | xargs -0 -n1 php -l
           php -l routes/api.php
           php artisan route:list --json > "$RUNNER_TEMP/gld-routes.json"
+          grep -F "where('status', 'published')->count()" app/Http/Controllers/Api/V1/Admin/DashboardController.php
+          grep -F "Applications publiées" resources/views/dashboard.blade.php
           python3 - "$RUNNER_TEMP/gld-routes.json" <<'PY'
           import json, sys
           routes = json.load(open(sys.argv[1], encoding="utf-8"))
