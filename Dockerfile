@@ -49,6 +49,7 @@ COPY overrides/gld_media_assets.py.gz /tmp/gld_media_assets.py.gz
 COPY overrides/gld_contacts_management.py /tmp/gld_contacts_management.py
 COPY overrides/gld_financial_management.py.gz /tmp/gld_financial_management.py.gz
 COPY overrides/gld_financial_safeguards.py /tmp/gld_financial_safeguards.py
+COPY overrides/gld_reports_settings.py /tmp/gld_reports_settings.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -213,6 +214,9 @@ RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_financial_
     && python3 /tmp/gld_financial_management.py /src/app
 
 RUN python3 /tmp/gld_financial_safeguards.py /src/app
+
+# GLD international reporting and controlled system settings interfaces
+RUN python3 /tmp/gld_reports_settings.py /src/app
 
 FROM node:22-bookworm-slim AS assets
 
