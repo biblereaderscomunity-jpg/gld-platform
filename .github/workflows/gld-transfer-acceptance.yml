@@ -165,7 +165,7 @@ jobs:
           grep -F "where('user_assignments.is_global_scope', true)" overrides/gld_transfer_registry.py
           grep -F "user_assignments.starts_at" overrides/gld_transfer_registry.py
           grep -F "user_assignments.ends_at" overrides/gld_transfer_registry.py
-          grep -F "abort_unless($allowed, 403" overrides/gld_transfer_registry.py
+          grep -F 'abort_unless($allowed, 403' overrides/gld_transfer_registry.py
           grep -F "gldTransferRegistryAccessProbe" overrides/gld_transfer_registry_ui.py
           grep -F "popstate" overrides/gld_transfer_registry_ui.py
           echo "Transfer access guard and dashboard navigation safeguards verified."
