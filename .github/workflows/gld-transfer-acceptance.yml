@@ -166,6 +166,11 @@ jobs:
           grep -F "user_assignments.starts_at" overrides/gld_transfer_registry.py
           grep -F "user_assignments.ends_at" overrides/gld_transfer_registry.py
           grep -F 'abort_unless($allowed, 403' overrides/gld_transfer_registry.py
+          grep -F "Rule::in(['gld_contribution'])" overrides/gld_transfer_registry.py
+          if grep -Eiq "p2p_remittance|Transfert entre personnes" overrides/gld_transfer_registry.py overrides/gld_transfer_registry_ui.py overrides/gld_transfer_public.py; then
+            echo "P2P functionality must not exist in GLD Transfer." >&2
+            exit 1
+          fi
           grep -F "gldTransferRegistryAccessProbe" overrides/gld_transfer_registry_ui.py
           grep -F "popstate" overrides/gld_transfer_registry_ui.py
           echo "GLD contribution access guard and dashboard navigation safeguards verified."
