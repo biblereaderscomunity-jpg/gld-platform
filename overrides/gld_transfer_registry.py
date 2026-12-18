@@ -348,7 +348,7 @@ class TransferRegistryController extends Controller
             ]);
             $this->audit($request, 'provider', $id, 'provider.suspended', $record->status, 'suspended', ['reason' => $data['reason']]);
         });
-        return response()->json(['message' => 'Prestataire suspendu ; ses corridors ouverts sont suspendus.', 'provider' => $this->provider($id)]);
+        return response()->json(['message' => 'Prestataire suspendu ; ses parcours de contribution ouverts sont suspendus.', 'provider' => $this->provider($id)]);
     }
 
     public function corridors(Request $request): JsonResponse
@@ -370,7 +370,7 @@ class TransferRegistryController extends Controller
             'receiving_country' => ['required', 'regex:/^[A-Z]{2}$/', 'different:sending_country'],
             'sending_currency' => ['required', 'regex:/^[A-Z]{3}$/'],
             'receiving_currency' => ['required', 'regex:/^[A-Z]{3}$/'],
-            'service_type' => ['required', Rule::in(['p2p_remittance'])],
+            'service_type' => ['required', Rule::in(['gld_contribution'])],
             'minimum_amount' => ['nullable', 'numeric', 'min:0'],
             'maximum_amount' => ['nullable', 'numeric', 'gt:minimum_amount'],
             'limit_period' => ['nullable', 'string', 'max:80'],
