@@ -1,6 +1,4 @@
-
 name: GLD Laravel Tests
-
 on:
   push:
     branches:
@@ -9,7 +7,10 @@ on:
       - 'GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip'
       - 'composer.lock'
       - 'database/seeders/**'
-      - 'tests/Feature/GLDAuthTokenLifecycleTest.php'
+      - 'overrides/restore_archives.py'
+      - 'overrides/gld_lifecycle_management.py'
+      - 'overrides/secure_gallery_publication.py'
+      - 'tests/Feature/**'
       - '.github/workflows/gld-laravel-tests.yml'
   workflow_dispatch:
 
@@ -49,8 +50,9 @@ jobs:
           tools: composer:v2
           extensions: mbstring, bcmath, pdo_pgsql, zip, pcntl
 
-      - name: Extract GLD Laravel source
+      - name: Extract GLD Laravel source and apply production overlays
         run: |
+          set -euo pipefail
           mkdir -p "$RUNNER_TEMP/gld-project"
           unzip -q GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip \
             -d "$RUNNER_TEMP/gld-project"
@@ -59,18 +61,18 @@ jobs:
           test -f "$RUNNER_TEMP/gld-project/artisan"
 
           cp composer.lock "$RUNNER_TEMP/gld-project/composer.lock"
-
           mkdir -p "$RUNNER_TEMP/gld-project/database/seeders"
-
           cp database/seeders/DatabaseSeeder.php \
             "$RUNNER_TEMP/gld-project/database/seeders/DatabaseSeeder.php"
-
           cp database/seeders/GldInternationalAdminSeeder.php \
             "$RUNNER_TEMP/gld-project/database/seeders/GldInternationalAdminSeeder.php"
-
           mkdir -p "$RUNNER_TEMP/gld-project/tests/Feature"
           cp tests/Feature/GLDAuthTokenLifecycleTest.php \
             "$RUNNER_TEMP/gld-project/tests/Feature/GLDAuthTokenLifecycleTest.php"
+
+          python3 overrides/secure_gallery_publication.py "$RUNNER_TEMP/gld-project"
+          python3 overrides/restore_archives.py "$RUNNER_TEMP/gld-project"
+          python3 overrides/gld_lifecycle_management.py "$RUNNER_TEMP/gld-project"
 
       - name: Install PHP dependencies including test tools
         working-directory: ${{ runner.temp }}/gld-project
@@ -80,12 +82,41 @@ jobs:
             --prefer-dist \
             --no-progress
 
-      - name: Confirm that a test suite exists
+      - name: Confirm lifecycle routes and source syntax
         working-directory: ${{ runner.temp }}/gld-project
         run: |
-          test -d tests
-          find tests -type f \( -name '*Test.php' -o -name '*Tests.php' \) \
-            | grep -q .
+          set -euo pipefail
+          find app/Http/Controllers -type f -name '*.php' -print0 \
+            | xargs -0 -n1 php -l
+          php -l routes/api.php
+          php artisan route:list --json > "$RUNNER_TEMP/gld-routes.json"
+          python3 - "$RUNNER_TEMP/gld-routes.json" <<'PY'
+          import json, sys
+          routes = json.load(open(sys.argv[1], encoding="utf-8"))
+          expected = {
+              ("POST", "api/v1/admin/news/{article}/unpublish"),
+              ("POST", "api/v1/admin/news/{article}/restore"),
+              ("POST", "api/v1/admin/news/{article}/revise"),
+              ("POST", "api/v1/admin/events/{event}/unpublish"),
+              ("POST", "api/v1/admin/gallery/{item}/restore"),
+              ("POST", "api/v1/admin/resources/{resource}/unpublish"),
+              ("POST", "api/v1/admin/resources/{resource}/restore"),
+              ("GET", "api/v1/admin/missions/archived"),
+              ("POST", "api/v1/admin/missions/{id}/restore"),
+              ("GET", "api/v1/admin/projects/archived"),
+              ("POST", "api/v1/admin/projects/{id}/restore"),
+          }
+          actual = set()
+          for route in routes:
+              uri = str(route.get("uri", "")).lstrip("/")
+              methods = str(route.get("method", "")).split("|")
+              for method in methods:
+                  actual.add((method, uri))
+          missing = sorted(expected - actual)
+          if missing:
+              raise SystemExit("Missing GLD lifecycle routes: " + repr(missing))
+          print(f"Validated {len(expected)} lifecycle routes.")
+          PY
 
       - name: Run migrations and PHPUnit tests
         working-directory: ${{ runner.temp }}/gld-project
@@ -107,7 +138,3 @@ jobs:
           php artisan migrate:fresh --force
           mkdir -p tests/Unit
           ./vendor/bin/phpunit --testdox
-
-# Re-run PostgreSQL migration and PHPUnit validation after dependency refresh.
-
-# Revalidate the refreshed Composer lockfile on this workflow revision.
