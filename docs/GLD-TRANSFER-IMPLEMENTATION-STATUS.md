@@ -33,6 +33,6 @@ Production cible : `gld-consolidation`
 ## Limites connues
 
 - Le code source Laravel complet provient du ZIP historique ; le dépôt contient le ZIP et les scripts de superposition. L'ensemble des routes et liens internes de chaque module du tableau de bord ne peut donc pas être certifié par une simple lecture des seuls scripts d'overlay.
-- Aucun résultat de workflow CI n'est encore associé à cette branche. Le lint du Dockerfile et la recette authentifiée restent obligatoires.
+- Le dépôt contient des workflows Docker et Laravel, mais aucun run n'est associé au commit de préparation. Le workflow Docker se déclenche sur les push de `gld-consolidation` et les PR vers `main` (pas sur cette PR, dont la base est `gld-consolidation`) ; le workflow Laravel ne surveille pas encore les nouveaux overlays Transfer. Il existe un déclencheur manuel dans GitHub Actions, mais aucun lancement n'a été effectué. Le lint du Dockerfile et la recette authentifiée restent obligatoires.
 - La préparation ne doit pas être déployée sur Railway avant revue du diff et tests sur un environnement non productif.
 - Ne pas réinitialiser PostgreSQL, ne pas modifier le ZIP original et ne pas activer de transferts réels.
