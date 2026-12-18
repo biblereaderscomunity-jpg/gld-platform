@@ -1,0 +1,38 @@
+# GLD Transfer — état de préparation technique
+
+Date : 18 décembre 2026  
+Branche : `gld-transfer-international-preparation`  
+Production cible : `gld-consolidation`
+
+## Changements préparés
+
+- La navigation publique commune inclut un lien direct vers `/transfer`.
+- Le tableau de bord expose le registre Transfer après authentification et vérification du droit de consultation.
+- Le registre est accessible depuis le tableau de bord par le paramètre `?module=transfer-registry` ; le bouton du tableau de bord met également à jour l'URL pour permettre le partage et le rechargement de cette page.
+- Les endpoints du registre utilisent des permissions dédiées :
+  - `transfer.providers.view`
+  - `transfer.providers.manage`
+  - `transfer.providers.verify`
+  - `transfer.corridors.view`
+  - `transfer.corridors.manage`
+  - `transfer.corridors.approve`
+  - `transfer.audit.view`
+- Une migration additive crée ces permissions et les rattache uniquement aux rôles d'administration internationale déjà connus (`global-administrator` et `international-administrator`). Elle ne crée aucun utilisateur, ne modifie aucun périmètre d'affectation et ne touche pas aux tables comptables.
+- Les endpoints conservent l'authentification Sanctum et vérifient le périmètre global actif ainsi que la permission précise pour chaque action. Les permissions financières génériques ne servent plus de substitut aux droits Transfer.
+
+## Vérifications à effectuer lors du build et de la recette
+
+1. Le build doit exécuter le lint PHP et `php artisan route:list` déjà présents dans le Dockerfile.
+2. Vérifier que la migration de permissions passe après la migration du registre et qu'elle utilise les relations Eloquent `Role::permissions()` et `Permission`.
+3. Tester avec un administrateur international : lecture, création, vérification, approbation sandbox et audit.
+4. Tester avec un utilisateur finance sans permission Transfer : accès refusé (HTTP 403).
+5. Tester sans affectation globale active : accès refusé (HTTP 403).
+6. Ouvrir le tableau de bord avec `?module=transfer-registry`, actualiser la page, puis utiliser le bouton Retour et le bouton du navigateur.
+7. Vérifier les liens publics `/transfer` et les liens de navigation sur mobile.
+
+## Limites connues
+
+- Le code source Laravel complet provient du ZIP historique ; le dépôt contient le ZIP et les scripts de superposition. L'ensemble des routes et liens internes de chaque module du tableau de bord ne peut donc pas être certifié par une simple lecture des seuls scripts d'overlay.
+- Aucun résultat de workflow CI n'est encore associé à cette branche. Le lint du Dockerfile et la recette authentifiée restent obligatoires.
+- La préparation ne doit pas être déployée sur Railway avant revue du diff et tests sur un environnement non productif.
+- Ne pas réinitialiser PostgreSQL, ne pas modifier le ZIP original et ne pas activer de transferts réels.
