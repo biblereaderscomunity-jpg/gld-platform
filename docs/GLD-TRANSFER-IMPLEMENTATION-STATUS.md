@@ -7,7 +7,7 @@ Production cible : `gld-consolidation`
 ## Changements préparés
 
 - La navigation publique commune inclut un lien direct vers `/transfer`.
-- Le tableau de bord expose le registre Transfer après authentification et vérification du droit de consultation.
+- Le tableau de bord expose le registre Transfer après authentification et vérification du droit de consultation. L'ouverture directe par URL, le rechargement, ainsi que les événements navigateur précédent/suivant sont pris en charge par le script de navigation.
 - Le registre est accessible depuis le tableau de bord par le paramètre `?module=transfer-registry` ; le bouton du tableau de bord met également à jour l'URL pour permettre le partage et le rechargement de cette page.
 - Les endpoints du registre utilisent des permissions dédiées :
   - `transfer.providers.view`
@@ -17,13 +17,13 @@ Production cible : `gld-consolidation`
   - `transfer.corridors.manage`
   - `transfer.corridors.approve`
   - `transfer.audit.view`
-- Une migration additive crée ces permissions et les rattache uniquement aux rôles d'administration internationale déjà connus (`global-administrator` et `international-administrator`). Elle ne crée aucun utilisateur, ne modifie aucun périmètre d'affectation et ne touche pas aux tables comptables.
+- Une migration additive crée ces permissions et les rattache uniquement aux rôles d'administration internationale déjà connus (`global-administrator` et `international-administrator`). Elle ne crée aucun utilisateur, ne modifie aucun périmètre d'affectation et ne touche pas aux tables comptables. La relation Eloquent `Role::permissions()` et les modèles `Role` / `Permission` sont confirmés par le seeder d'administration internationale présent dans le dépôt.
 - Les endpoints conservent l'authentification Sanctum et vérifient le périmètre global actif ainsi que la permission précise pour chaque action. Les permissions financières génériques ne servent plus de substitut aux droits Transfer.
 
 ## Vérifications à effectuer lors du build et de la recette
 
 1. Le build doit exécuter le lint PHP et `php artisan route:list` déjà présents dans le Dockerfile.
-2. Vérifier que la migration de permissions passe après la migration du registre et qu'elle utilise les relations Eloquent `Role::permissions()` et `Permission`.
+2. Confirmer au build que les deux migrations s'exécutent dans l'ordre attendu sur une base de test vide et sur une base de test préexistante.
 3. Tester avec un administrateur international : lecture, création, vérification, approbation sandbox et audit.
 4. Tester avec un utilisateur finance sans permission Transfer : accès refusé (HTTP 403).
 5. Tester sans affectation globale active : accès refusé (HTTP 403).
