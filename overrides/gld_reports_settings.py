@@ -5,7 +5,7 @@ root=Path(sys.argv[1])
 view=root/"resources/views/dashboard.blade.php"
 s=view.read_text(encoding="utf-8")
 anchor="async function openModule(index){"
-if s.count(anchor)!=1 or "async function openApplicationsManagement()" not in s:
+if s.count(anchor)!=1:
     raise SystemExit("GLD modules prerequisite missing or ambiguous.")
 if "async function openInternationalReportsManagement()" in s:
     raise SystemExit("GLD reports/settings overlay already installed.")
