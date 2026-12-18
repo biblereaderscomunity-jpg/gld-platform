@@ -53,4 +53,4 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-# CI refresh: run validation after dependency lockfile generation.
+# Validate the production Docker image after dependency lockfile refresh; never deploy from CI.
