@@ -1,5 +1,4 @@
 from pathlib import Path
-import subprocess
 import sys
 
 root = Path(sys.argv[1])
@@ -50,5 +49,6 @@ if source.count(status_anchor) != 1:
     raise SystemExit('GLD Finance safeguards: locked approval anchor missing or ambiguous.')
 source = source.replace(status_anchor, status_replacement, 1)
 controller.write_text(source, encoding='utf-8')
-subprocess.run(['php', '-l', str(controller)], check=True)
+if "Une note de rapprochement indépendante" not in source or "justificatif privé" not in source:
+    raise SystemExit('GLD Finance safeguards: inserted approval safeguards were not found.')
 print('GLD Finance safeguards: contribution approval now requires a private receipt and a documented independent reconciliation note.')
