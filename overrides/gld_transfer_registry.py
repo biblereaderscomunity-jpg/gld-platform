@@ -245,7 +245,7 @@ class TransferRegistryController extends Controller
             'official_evidence_url' => ['nullable', 'url', 'max:2048'],
             'provider_role' => ['required', 'string', 'max:80'],
             'service_types' => ['nullable', 'array', 'max:20'],
-            'service_types.*' => ['string', 'max:60'],
+            'service_types.*' => [Rule::in(['gld_contribution'])],
             'diligence_notes' => ['nullable', 'string', 'max:5000'],
         ])->validate();
 
@@ -282,7 +282,7 @@ class TransferRegistryController extends Controller
             'official_evidence_url' => ['nullable', 'url', 'max:2048'],
             'provider_role' => ['sometimes', 'required', 'string', 'max:80'],
             'service_types' => ['nullable', 'array', 'max:20'],
-            'service_types.*' => ['string', 'max:60'],
+            'service_types.*' => [Rule::in(['gld_contribution'])],
             'diligence_notes' => ['nullable', 'string', 'max:5000'],
         ])->validate();
         if (isset($data['service_types'])) $data['service_types'] = json_encode($data['service_types']);
