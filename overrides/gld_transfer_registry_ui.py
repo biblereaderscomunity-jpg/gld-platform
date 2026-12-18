@@ -11,7 +11,7 @@ if "async function openTransferRegistry()" not in source:
     fn = r"""async function openTransferRegistry(){
  const root=$('moduleView');root.classList.remove('hidden');
  root.innerHTML='<div class="card"><div class="toolbar"><div><h2 style="margin:0">Registre GLD Transfer</h2><p class="status">Prestataires, licences, corridors et contrôles — aucun transfert réel.</p></div><button id="gldTRBack" type="button" style="width:auto">Retour</button></div><div class="toolbar"><button id="gldTRProviders" type="button" style="width:auto">Prestataires</button><button id="gldTRCorridors" type="button" style="width:auto">Corridors</button><button id="gldTRAudits" type="button" style="width:auto">Journal d’audit</button></div><div id="gldTRPanel" class="status">Chargement…</div></div>';
- $('gldTRBack').onclick=closeModule;root.scrollIntoView({behavior:'smooth',block:'start'});
+ $('gldTRBack').onclick=function(){const url=new URL(window.location.href);url.searchParams.delete('module');history.replaceState({},'',url);closeModule();};root.scrollIntoView({behavior:'smooth',block:'start'});
  const panel=$('gldTRPanel');let providers=[],corridors=[];
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function req(url,opts){const r=await api(url,opts||{}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||Object.values(d.errors||{}).flat().join(' ')||('Erreur '+r.status));return d;}
@@ -84,6 +84,7 @@ window.addEventListener('load', async function gldTransferRegistryAccessProbe(){
   button.style.cssText='position:fixed;right:18px;bottom:18px;z-index:9998;width:auto;padding:12px 16px;border:0;border-radius:10px;background:#102b55;color:#fff;font-weight:800;box-shadow:0 4px 18px #102b5540;cursor:pointer';
   button.addEventListener('click',function(){const url=new URL(window.location.href);url.searchParams.set('module','transfer-registry');history.pushState({gldTransferRegistry:true},'',url);openTransferRegistry().catch(e=>alert(e.message));});
   document.body.appendChild(button);
+  if(new URL(window.location.href).searchParams.get('module')==='transfer-registry')openTransferRegistry().catch(e=>console.error('GLD Transfer:',e));
  }catch(e){}
 });
 """
