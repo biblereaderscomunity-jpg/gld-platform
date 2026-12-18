@@ -46,6 +46,7 @@ COPY overrides/gld_missions_public.py /tmp/gld_missions_public.py
 COPY overrides/gld_projects_public.py /tmp/gld_projects_public.py
 COPY overrides/gld_resources_public.py /tmp/gld_resources_public.py
 COPY overrides/gld_media_assets.py.gz /tmp/gld_media_assets.py.gz
+COPY overrides/gld_contacts_management.py /tmp/gld_contacts_management.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -201,6 +202,9 @@ subprocess.run(["node", "--check", str(script_path)], check=True)
 view.write_text(source, encoding="utf-8")
 print("GLD dashboard JavaScript syntax repaired and verified.")
 PY
+
+# GLD Contacts: searchable, paginated administration with preserved conversation history.
+RUN python3 /tmp/gld_contacts_management.py /src/app
 
 FROM node:22-bookworm-slim AS assets
 
