@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   transfer-acceptance:
-    name: Transfer migrations and route acceptance (temporary PostgreSQL)
+    name: GLD contribution registry acceptance (temporary PostgreSQL)
     runs-on: ubuntu-latest
     timeout-minutes: 50
     services:
@@ -120,12 +120,12 @@ jobs:
                 }
                 $expected = ["transfer.providers.view","transfer.providers.manage","transfer.providers.verify","transfer.corridors.view","transfer.corridors.manage","transfer.corridors.approve","transfer.audit.view"];
                 $count = Illuminate\Support\Facades\DB::table("permissions")->whereIn("code", $expected)->count();
-                if ($count !== 7) { fwrite(STDERR, "Expected 7 Transfer permissions, found $count\n"); exit(1); }
+                if ($count !== 7) { fwrite(STDERR, "Expected 7 GLD contribution permissions, found $count\n"); exit(1); }
                 echo "Schema and seven permissions verified.\n";
               '
           done
 
-      - name: Verify protected Transfer routes and access guard
+      - name: Verify protected GLD contribution registry routes and access guard
         run: |
           set -euo pipefail
           docker run --rm --network host --entrypoint php \
@@ -158,7 +158,7 @@ jobs:
           missing=sorted(expected-actual)
           if missing:
             raise SystemExit("Missing Transfer routes: "+repr(missing))
-          print(f"Validated all {len(expected)} protected Transfer routes.")
+          print(f"Validated all {len(expected)} protected GLD contribution routes.")
           PY
 
           grep -F "where('user_assignments.is_active', true)" overrides/gld_transfer_registry.py
@@ -168,4 +168,4 @@ jobs:
           grep -F 'abort_unless($allowed, 403' overrides/gld_transfer_registry.py
           grep -F "gldTransferRegistryAccessProbe" overrides/gld_transfer_registry_ui.py
           grep -F "popstate" overrides/gld_transfer_registry_ui.py
-          echo "Transfer access guard and dashboard navigation safeguards verified."
+          echo "GLD contribution access guard and dashboard navigation safeguards verified."
