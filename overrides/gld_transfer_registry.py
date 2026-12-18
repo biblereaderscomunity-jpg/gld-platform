@@ -10,10 +10,10 @@ permission_migration = migrations / "2026_12_18_120000_add_gld_transfer_permissi
 if not permission_migration.exists():
     permission_migration.write_text(r'''<?php
 
-use App\\Models\\Permission;
-use App\\Models\\Role;
-use Illuminate\\Database\\Migrations\\Migration;
-use Illuminate\\Support\\Facades\\DB;
+use App\Models\Permission;
+use App\Models\Role;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration {
     public function up(): void
@@ -470,7 +470,7 @@ Route::middleware(['auth:sanctum'])
         Route::post('/providers', [TransferRegistryController::class, 'storeProvider']);
         Route::patch('/providers/{id}', [TransferRegistryController::class, 'updateProvider']);
         Route::post('/providers/{id}/verify', [TransferRegistryController::class, 'verifyProvider']);
-        Route::post('/providers/{id}/suspend', [TransferRegistryController::class, 'suspendProvider'])->middleware('can:approve-finance');
+        Route::post('/providers/{id}/suspend', [TransferRegistryController::class, 'suspendProvider']);
         Route::get('/corridors', [TransferRegistryController::class, 'corridors']);
         Route::post('/corridors', [TransferRegistryController::class, 'storeCorridor']);
         Route::post('/corridors/{id}/approve-sandbox', [TransferRegistryController::class, 'approveSandbox'])->middleware('can:approve-finance');
