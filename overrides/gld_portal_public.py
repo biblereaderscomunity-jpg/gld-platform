@@ -8,7 +8,7 @@ if "name('gld.portal')" not in source:
 
 public_api_route = r"""
 Route::get('/api/v1/public/digital-applications', function () {
-    $applications = \\App\\Models\\DigitalApplication::query()
+    $applications = \App\Models\DigitalApplication::query()
         ->where('status', 'published')
         ->where('access_type', 'public')
         ->whereIn('launch_mode', ['internal', 'external'])
@@ -18,7 +18,7 @@ Route::get('/api/v1/public/digital-applications', function () {
 });
 """
 if "Route::get('/api/v1/public/digital-applications'" not in source:
-    source = source.rstrip() + "\\n\\n" + public_api_route + "\\n"
+    source = source.rstrip() + "\n\n" + public_api_route + "\n"
     web.write_text(source, encoding='utf-8')
 
 view = root / 'resources/views/gld-portal.blade.php'
