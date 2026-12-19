@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import sys
 
 root = Path(sys.argv[1])
@@ -76,13 +77,12 @@ view = root / "resources/views/dashboard.blade.php"
 if not view.is_file():
     raise SystemExit("GLD applications: dashboard view is missing.")
 source = view.read_text(encoding="utf-8")
-old_input = r'name=\"launch_url\" type=\"url\" maxlength=\"2048\"'
-new_input = r'name=\"launch_url\" type=\"text\" inputmode=\"url\" placeholder=\"/info ou https://exemple.org\" maxlength=\"2048\"'
-if source.count(old_input) != 1:
-    if source.count(new_input) != 1:
-        raise SystemExit("GLD applications: expected exactly one catalogue launch URL field.")
-else:
-    source = source.replace(old_input, new_input, 1)
+old_field = re.compile(r'name=\\?"launch_url\\?"\\s+type=\\?"url\\?"\\s+maxlength=\\?"2048\\?"')
+new_field = re.compile(r'name=\\?"launch_url\\?"\\s+type=\\?"text\\?"\\s+inputmode=\\?"url\\?"')
+source, changed = old_field.subn('name="launch_url" type="text" inputmode="url" placeholder="/info ou https://exemple.org" maxlength="2048"', source, count=1)
+if changed:
     view.write_text(source, encoding="utf-8")
+elif not new_field.search(source):
+    raise SystemExit("GLD applications: expected exactly one catalogue launch URL field.")
 
 print("GLD application catalogue: internal routes and public/staff visibility corrected.")
