@@ -6,15 +6,15 @@ if not view.is_file():
 source = view.read_text(encoding="utf-8")
 
 # Replace in-page jumps with dedicated, shareable participation interfaces.
-source = source.replace('href="#proposer">Envoyer ma proposition', 'href="/contribuer?section=proposal">Ouvrir cette rubrique')
-source = source.replace('href="#envoyer-contribution">Envoyer ma contribution', 'href="/contribuer?section=contribution">Ouvrir cette rubrique')
-source = source.replace('href="#engagement">Découvrir comment participer', 'href="/contribuer?section=engagement">Ouvrir cette rubrique')
-source = source.replace('<h2>Exprimer votre intérêt</h2>', '<a class="gld-back" href="/contribuer">← Retour à Participer</a><h2>Envoyer ma proposition</h2>')
-source = source.replace('<h2>Envoyer ma contribution</h2>', '<a class="gld-back" href="/contribuer">← Retour à Participer</a><h2>Envoyer ma contribution</h2>')
-source = source.replace('<h2>Participer aux activités et aux missions</h2>', '<a class="gld-back" href="/contribuer">← Retour à Participer</a><h2>Participer aux activités et aux missions</h2>')
+source = source.replace('href="#proposer">Envoyer ma proposition', 'href="#proposer">Envoyer ma proposition')
+source = source.replace('href="#envoyer-contribution">Envoyer ma contribution', 'href="#envoyer-contribution">Envoyer ma contribution')
+source = source.replace('href="#engagement">Découvrir comment participer', 'href="#engagement">Participer aux activités et aux missions')
+source = source.replace('<h2>Exprimer votre intérêt</h2>', '<h2>Envoyer ma proposition</h2>')
+source = source.replace('<h2>Envoyer ma contribution</h2>', '<h2>Envoyer ma contribution</h2>')
+source = source.replace('<h2>Participer aux activités et aux missions</h2>', '<h2>Participer aux activités et aux missions</h2>')
 source = source.replace(
     '<a href="#proposer" style="color:#1e5aa8;font-weight:800;text-decoration:none">Présenter ma proposition →</a>',
-    '<a href="/contribuer?section=proposal" style="color:#1e5aa8;font-weight:800;text-decoration:none">Présenter ma proposition →</a>'
+    '<a href="#proposer" style="color:#1e5aa8;font-weight:800;text-decoration:none">Présenter ma proposition →</a>'
 )
 
 source = source.replace(
@@ -60,36 +60,22 @@ if "</style>" not in source:
 source = source.replace("</style>", style + "\n</style>", 1)
 
 router = r"""
-<script id="gld-participation-page-router">
+<script id="gld-participation-single-page">
 (function(){
-  const requested=new URLSearchParams(window.location.search).get('section');
-  const allowed=['proposal','contribution','engagement'];
-  const page=allowed.includes(requested)?requested:'home';
   const main=document.querySelector('main.wrap');
   if(!main)return;
   const cards=main.querySelector('.participation-paths');
+  if(cards)cards.remove();
   const proposer=document.getElementById('proposer');
-  const aside=main.querySelector('.layout > aside');
   const follow=document.getElementById('resumeConversation');
   const contribution=document.getElementById('envoyer-contribution');
   const engagement=document.getElementById('engagement');
-  const title=document.querySelector('.hero h1');
-  const description=document.querySelector('.hero p');
-  const copy={
-    home:['Ensemble, faisons avancer la mission.','Choisissez simplement la manière dont vous souhaitez participer à la mission GLD.'],
-    proposal:['Envoyer ma proposition','Présentez votre idée, vos compétences ou votre disponibilité. L’équipe GLD examinera votre proposition et pourra vous recontacter.'],
-    contribution:['Envoyer ma contribution','Consultez les informations officielles avant tout versement. Aucun paiement ne peut être effectué par cette page actuellement.'],
-    engagement:['Participer aux activités et aux missions','Découvrez les domaines dans lesquels vous pouvez servir et prendre part aux activités de GLD.']
-  };
-  if(title)title.textContent=copy[page][0];
-  if(description)description.textContent=copy[page][1];
-  if(cards)cards.remove();
+  const aside=main.querySelector('.layout > aside');
   if(proposer)proposer.hidden=false;
-  if(aside)aside.hidden=true;
   if(follow)follow.hidden=false;
   if(contribution)contribution.hidden=false;
   if(engagement)engagement.hidden=false;
-  if(page!=='home')document.title=copy[page][0]+' — Participer à GLD';
+  if(aside)aside.hidden=true;
 })();
 </script>
 """
