@@ -68,12 +68,7 @@ for label, key in nav.items():
     source = source.replace(old, new, 1)
 
 cta_old = '<a href="#participer" class="nav-cta">Participer</a>'
-cta_new = """<details class="gld-participate-menu"><summary>Participer</summary><div class="gld-participate-submenu">
-<a href="/contribuer#proposer">Proposer une idée / s’engager</a>
-<a href="/contribuer#contribution-financiere">Participer financièrement</a>
-<a href="/transfer">Applications de contribution</a>
-<a href="/transfer#prestataires">Moyens de contribution</a>
-</div></details>"""
+cta_new = '<a href="/contribuer" class="nav-cta">Participer</a>'
 if source.count(cta_old) != 1:
     raise SystemExit("GLD central navigation: participation menu action not found exactly once.")
 source = source.replace(cta_old, cta_new, 1)
@@ -85,7 +80,7 @@ if source.count(brand_old) != 1:
 source = source.replace(brand_old, brand_new, 1)
 
 primary_old = '<a class="primary-link" href="#participer">'
-primary_new = '<a class="primary-link" href="#participer" @click.prevent="selectSection(\'participer\')">'
+primary_new = '<a class="primary-link" href="/contribuer">'
 if source.count(primary_old) != 2:
     raise SystemExit("GLD central navigation: expected two participation calls to action.")
 source = source.replace(primary_old, primary_new)
@@ -137,14 +132,6 @@ style += """
   color:#fff;
   border-bottom:0;
 }
-.topbar nav .gld-participate-menu{position:relative;display:inline-block}
-.topbar nav .gld-participate-menu summary{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border-radius:7px;background:#10243A;color:#fff;font-weight:700;cursor:pointer;list-style:none}
-.topbar nav .gld-participate-menu summary::-webkit-details-marker{display:none}
-.topbar nav .gld-participate-menu summary:after{content:"▾";margin-left:8px}
-.topbar nav .gld-participate-submenu{position:absolute;z-index:1000;right:0;top:calc(100% + 6px);min-width:250px;padding:7px;background:#fff;border:1px solid #e4e9f1;border-radius:10px;box-shadow:0 12px 28px rgba(15,38,59,.16);display:grid;gap:3px}
-.topbar nav .gld-participate-submenu a{display:block!important;padding:10px 12px;color:#24364b!important;background:#fff!important;border:0!important;border-radius:7px;text-decoration:none}
-.topbar nav .gld-participate-submenu a:hover{background:#f5f7fa!important}
-
 @media(max-width:700px){
   .topbar nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:100%}
   .topbar nav a{display:inline-flex!important;align-items:center;min-height:42px;padding:8px 7px;white-space:normal}
