@@ -17,18 +17,16 @@ source = source.replace(
     '<a href="#proposer" style="color:#1e5aa8;font-weight:800;text-decoration:none">Présenter ma proposition →</a>'
 )
 
-application_catalog = """Les contributions présentées sur cette page sont destinées exclusivement à GOD'S LIFE DEMONSTRATION (GLD), comme bénéficiaire unique. Aucun transfert vers un particulier, un portefeuille personnel ou un bénéficiaire tiers n'est accepté comme contribution GLD.
+application_catalog = """Les contributions sont destinées exclusivement à GOD'S LIFE DEMONSTRATION (GLD). Choisissez un prestataire pour consulter son service officiel. Les méthodes proposées dépendent de ses conditions et du pays d'envoi.
 
-<h3>Canaux de contribution institutionnelle</h3>
-<p>À ce jour, aucun des services de transfert recensés dans l'ancien catalogue n'a été confirmé comme autorisant les dons à une organisation GLD. Ils ne sont donc pas proposés comme canaux de paiement.</p>
-<div class="gld-app-status"><strong>Statut GLD : aucun prestataire de transfert validé ou activé.</strong><span>Ne choisissez pas un transfert « famille et amis », un retrait espèces ou un portefeuille personnel pour envoyer une contribution à GLD. N'effectuez aucun paiement sur la base d'un numéro ou d'un compte personnel. Les coordonnées institutionnelles et les justificatifs de GLD devront être vérifiés directement avec le prestataire avant toute activation.</span></div>
-<h3>Vérification des services précédemment recensés</h3>
-<div class="gld-app-country"><strong>Remitly</strong><span>Non retenu pour les dons : ses conditions britanniques interdisent explicitement les transferts destinés à une organisation caritative. Les paiements aux entreprises sont limités à l'achat de biens ou services pour usage personnel, et non aux dons.</span></div>
-<div class="gld-app-country"><strong>WorldRemit</strong><span>Non validé : les pages officielles consultées décrivent des transferts à un destinataire et des méthodes de réception personnelles ; aucune autorisation de dons à une organisation GLD n'a été établie.</span></div>
-<div class="gld-app-country"><strong>Mukuru</strong><span>Non validé : le parcours public consulté décrit l'ajout d'un destinataire et un transfert personnel ; aucune offre institutionnelle de collecte de dons GLD n'a été confirmée.</span></div>
-<div class="gld-app-country"><strong>Taptap Send</strong><span>Non validé : les méthodes de réception vers le Malawi sont des comptes bancaires ou portefeuilles de destinataires ; l'acceptation d'une organisation bénéficiaire pour des dons GLD n'est pas établie.</span></div>
-<div class="gld-app-country"><strong>Ria, MoneyGram, Paysend, Belmoney, iCash, Save Money Transfer et Love Money Transfer</strong><span>Non validés pour GLD : aucun accord ou document officiel vérifié dans le dossier ne confirme l'acceptation de contributions caritatives vers une organisation GLD. Ils ne doivent pas être présentés comme disponibles.</span></div>
-<p class="gld-app-catalog-note">Cette vérification ne signifie pas que ces entreprises ne proposent jamais de services professionnels : elle signifie qu'aucun canal conforme et confirmé pour recevoir des contributions au nom de GLD n'est établi ici.</p>"""
+<div class="gld-provider-grid">
+  <article class="gld-provider-card"><div class="gld-provider-brand maisha">M</div><div class="gld-provider-copy"><h4>MaishaPay</h4><p>Passerelle de paiement : Mobile Money et cartes selon les services disponibles.</p><span class="gld-provider-state">Accès au prestataire</span></div><a class="gld-provider-open" href="https://maishapay.net/cd/?lang=fr" target="_blank" rel="noopener noreferrer">Ouvrir MaishaPay ↗</a></article>
+  <article class="gld-provider-card"><div class="gld-provider-brand cinet">C</div><div class="gld-provider-copy"><h4>CinetPay</h4><p>Collecte de paiements par moyens locaux et cartes, selon les marchés desservis.</p><span class="gld-provider-state">Accès au prestataire</span></div><a class="gld-provider-open" href="https://cinetpay.com/products/payments" target="_blank" rel="noopener noreferrer">Ouvrir CinetPay ↗</a></article>
+  <article class="gld-provider-card"><div class="gld-provider-brand dpo">DPO</div><div class="gld-provider-copy"><h4>DPO Pay</h4><p>Solutions de paiement par cartes, Mobile Money et autres moyens selon le pays.</p><span class="gld-provider-state">Accès au prestataire</span></div><a class="gld-provider-open" href="https://dpogroup.com/" target="_blank" rel="noopener noreferrer">Ouvrir DPO Pay ↗</a></article>
+  <article class="gld-provider-card"><div class="gld-provider-brand flutter">F</div><div class="gld-provider-copy"><h4>Flutterwave</h4><p>Encaissement en ligne par cartes et moyens de paiement locaux selon le marché.</p><span class="gld-provider-state">Accès au prestataire</span></div><a class="gld-provider-open" href="https://flutterwave.com/" target="_blank" rel="noopener noreferrer">Ouvrir Flutterwave ↗</a></article>
+</div>
+<div class="gld-app-status"><strong>Parcours GLD : préparation en cours.</strong><span>Ces boutons ouvrent les services officiels des prestataires. Ils ne déclenchent pas encore un paiement à GLD : aucun checkout GLD n'est connecté à ce stade. Ne versez pas d'argent sur un compte personnel ni sur un compte tiers. Une contribution ne sera confirmée par GLD qu'après réception vérifiée sur un canal destiné à GLD.</span></div>
+<p class="gld-app-catalog-note">Le choix d'un prestataire ne garantit pas qu'il accepte un paiement pour GLD. Les options ne seront activées dans le parcours que lorsqu'elles peuvent effectivement verser les fonds à GLD.</p>"""
 source = source.replace(
     'Les applications et prestataires autorisés seront présentés ici selon le pays concerné.',
     application_catalog
@@ -67,6 +65,18 @@ main.wrap{padding-top:34px;padding-bottom:72px}
 #resumeConversation{margin-top:22px!important}
 footer{margin-top:30px}
 @media(max-width:760px){.participation-paths{grid-template-columns:1fr}.participation-choice p{min-height:0}.hero{padding:42px 0}.panel{padding:21px}}
+"""
+style += r"""
+.gld-provider-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:20px 0}
+.gld-provider-card{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:start;padding:17px;border:1px solid #dce5f0;border-radius:13px;background:#fff;box-shadow:0 5px 18px rgba(16,43,85,.045)}
+.gld-provider-brand{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;color:#fff;font-weight:900;font-size:1.25rem}
+.gld-provider-brand.maisha{background:#1b6cba}.gld-provider-brand.cinet{background:#f08a24}.gld-provider-brand.dpo{background:#174a8c;font-size:1rem}.gld-provider-brand.flutter{background:#f5a623;color:#17324f}
+.gld-provider-copy h4{margin:0 0 5px;color:#173d70;font-size:1.05rem}
+.gld-provider-copy p{margin:0 0 8px;color:#53657b;font-size:.92rem;line-height:1.5}
+.gld-provider-state{font-size:.78rem;color:#53657b}
+.gld-provider-open{grid-column:1/-1;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 12px;border-radius:9px;background:#174a8c;color:#fff!important;text-decoration:none!important;font-weight:750}
+.gld-provider-open:hover{background:#123b72}
+@media(max-width:650px){.gld-provider-grid{grid-template-columns:1fr}}
 """
 style += r"""
 .gld-app-catalog{margin:22px 0;padding:22px;border:1px solid #dce5f0;border-radius:14px;background:#f8fbff}
