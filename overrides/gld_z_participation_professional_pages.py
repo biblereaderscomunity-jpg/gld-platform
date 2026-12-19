@@ -27,7 +27,7 @@ source = source.replace(
 )
 
 style = r"""
-/* GLD_PARTICIPATION_PROFESSIONAL_PAGES_V1 */
+/* GLD_PARTICIPATION_SINGLE_PAGE_V2 — direct sections, no duplicate cards */
 body{background:#f3f6fb;line-height:1.65}
 .hero{padding:58px 0 54px;background:radial-gradient(ellipse at 85% 20%,rgba(255,255,255,.13),transparent 38%),linear-gradient(118deg,#0b2041,#1d559d)}
 .hero h1{max-width:820px;letter-spacing:-.035em}
@@ -83,12 +83,12 @@ router = r"""
   };
   if(title)title.textContent=copy[page][0];
   if(description)description.textContent=copy[page][1];
-  if(cards)cards.hidden=page!=='home';
-  if(proposer)proposer.hidden=page!=='proposal';
+  if(cards)cards.remove();
+  if(proposer)proposer.hidden=false;
   if(aside)aside.hidden=true;
-  if(follow)follow.hidden=page!=='proposal';
-  if(contribution)contribution.hidden=page!=='contribution';
-  if(engagement)engagement.hidden=page!=='engagement';
+  if(follow)follow.hidden=false;
+  if(contribution)contribution.hidden=false;
+  if(engagement)engagement.hidden=false;
   if(page!=='home')document.title=copy[page][0]+' — Participer à GLD';
 })();
 </script>
