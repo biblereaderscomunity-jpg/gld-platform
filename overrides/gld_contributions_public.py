@@ -100,6 +100,15 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
 <script>
 (function(){
  const form=document.getElementById('gldContributionForm'),button=document.getElementById('submitButton'),result=document.getElementById('formResult');
+ const params=new URLSearchParams(window.location.search);
+ function prepareAirtelContact(){
+  const type=document.getElementById('request_type'),subject=document.getElementById('subject'),msg=document.getElementById('message');
+  if(type)type.value='other';
+  if(subject)subject.value='Demande privée de coordonnées pour transfert Airtel Money RDC';
+  if(msg)msg.value='Bonjour Direction GLD, je souhaite contribuer par un transfert international vers Airtel Money en RDC. Merci de me communiquer en privé le nom exact du bénéficiaire, le numéro Airtel Money et les instructions à suivre. Je vérifierai ensuite la disponibilité du service dans mon application avant tout envoi.';
+ }
+ document.getElementById('airtelDirectionLink')?.addEventListener('click',prepareAirtelContact);
+ if(params.get('intent')==='airtel')prepareAirtelContact();
  document.getElementById('year').textContent=new Date().getFullYear();
  function message(text,isError){result.style.display='block';result.className='result'+(isError?' error':'');result.textContent=text;}
  form.addEventListener('submit',async function(event){
@@ -175,12 +184,14 @@ participation_view = view.read_text(encoding='utf-8')
 financial_section = """
 <section class="panel" id="envoyer-contribution" style="margin:22px 0">
 <h2>Envoyer ma contribution</h2>
-<p class="intro">Votre contribution financière soutient les missions et projets officiels de God's Life Demonstration. Les moyens de transfert seront affichés ici, au même endroit, dès que leur disponibilité et leurs autorisations auront été vérifiées.</p>
+<p class="intro">Vous souhaitez soutenir la mission GLD par un transfert international ? Consultez les applications ci-dessous et écrivez à la Direction pour recevoir en privé les coordonnées exactes du portefeuille Airtel Money en RDC.</p>
 <div class="areas">
-<div class="area"><b>Applications de transfert</b><span class="small">Les applications et prestataires autorisés seront présentés ici selon le pays concerné.</span></div>
-<div class="area"><b>Moyens de contribution</b><span class="small">Les devises, frais, taux, délais et instructions seront clairement indiqués avant toute contribution.</span></div>
+<div class="area"><b>WorldRemit</b><span class="small">Vérifiez si le paiement vers Airtel Money RDC est disponible depuis votre pays.</span><p><a href="https://www.worldremit.com/fr/congo-drc/mobile-money" target="_blank" rel="noopener noreferrer">Ouvrir WorldRemit →</a></p></div>
+<div class="area"><b>Taptap Send</b><span class="small">Vérifiez dans l'application si Airtel Money RDC est proposé pour votre pays d'envoi.</span><p><a href="https://www.taptapsend.com/" target="_blank" rel="noopener noreferrer">Ouvrir Taptap Send →</a></p></div>
+<div class="area"><b>MoneyGram</b><span class="small">Vérifiez la disponibilité de la livraison vers un portefeuille mobile Airtel Money en RDC.</span><p><a href="https://www.moneygram.com/" target="_blank" rel="noopener noreferrer">Ouvrir MoneyGram →</a></p></div>
 </div>
-<div class="side-note"><strong>Phase préparatoire — aucun paiement n'est actuellement ouvert.</strong><p class="small">N'envoyez pas d'argent et ne communiquez aucun code PIN, mot de passe ou donnée bancaire à une personne prétendant recevoir une contribution pour GLD. Les liens officiels seront publiés après vérification des prestataires et des conditions légales dans chaque pays.</p></div>
+<div class="side-note"><strong>Avant tout transfert : contactez la Direction GLD.</strong><p class="small">Le nom du bénéficiaire et le numéro Airtel Money ne sont jamais publiés sur le site. La Direction vous les communiquera dans votre échange privé. Sans le numéro exact, l'application ne peut pas adresser le transfert au portefeuille.</p><a class="submit" id="airtelDirectionLink" href="/contribuer?intent=airtel#proposer" style="display:block;text-align:center;text-decoration:none;margin-top:12px">Écrire à la Direction GLD en un clic →</a></div>
+<div class="side-note"><strong>À savoir</strong><p class="small">La disponibilité dépend du pays d'envoi, du partenaire et de ses conditions. Vérifiez les frais, le taux et le bénéficiaire avant de confirmer. Ce parcours concerne un transfert vers un portefeuille Airtel Money personnel communiqué en privé ; il ne constitue pas un reçu institutionnel ou fiscal GLD. Les contributions institutionnelles restent séparées.</p></div>
 </section>
 <section class="panel" id="engagement" style="margin:22px 0">
 <h2>Participer aux activités et aux missions</h2>
