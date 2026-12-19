@@ -28,7 +28,7 @@ main{padding:32px 0 64px}.layout{display:grid;grid-template-columns:minmax(0,1.3
 .intro{color:var(--muted)}.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}.area{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:12px}.area b{display:block;color:var(--navy)}
 .field{margin:15px 0}.field label{display:block;font-weight:750;margin-bottom:6px;color:#344054}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #cfd7e3;border-radius:9px;font:inherit;background:#fff;color:var(--ink)}.field textarea{min-height:110px;resize:vertical}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:.92rem}.check input{width:auto;margin-top:6px}.submit{width:100%;border:0;border-radius:9px;padding:14px;background:var(--blue);color:#fff;font:inherit;font-weight:850;cursor:pointer}.submit:disabled{opacity:.65;cursor:wait}
-.small{font-size:.86rem;color:var(--muted)}.result{display:none;margin-top:18px;padding:16px;border-radius:10px;background:#edf8f1;border:1px solid #b7e0c5;color:#14532d;overflow-wrap:anywhere}.result.error{background:#fff1f0;border-color:#f3b8b3;color:#9b1c1c}
+.small{font-size:.86rem;color:var(--muted)}.result{display:none;margin-top:18px;padding:16px;border-radius:10px;background:#edf8f1;border:1px solid #b7e0c5;color:#14532d;overflow-wrap:anywhere}.result.error{background:#fff1f0;border-color:#f3b8b3;color:#9b1c1c}.waiting-panel{display:none;margin:14px 0;padding:16px;border:1px solid #c9d9ee;border-left:5px solid var(--blue);border-radius:10px;background:#f2f7fd;color:var(--navy)}.waiting-panel p{margin:6px 0;color:#475467}.waiting-panel.received{border-color:#b7e0c5;border-left-color:#23834b;background:#edf8f1;color:#14532d}
 aside li{margin:10px 0}.side-note{background:#f7f9fc;border-radius:10px;padding:14px;margin-top:16px}.side-note strong{color:var(--navy)}
 footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{color:#fff}
 .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
@@ -87,6 +87,7 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
 <div id="conversationArea" style="display:none;margin-top:18px">
 <h3 id="conversationHeading">Conversation</h3>
 <div id="conversationMessages" aria-live="polite"></div>
+<div id="directionWaiting" class="waiting-panel" role="status" aria-live="polite"><strong>Votre message a été transmis à la Direction GLD.</strong><p>Nous attendons sa réponse. Gardez cette page ouverte : les nouveaux messages seront recherchés automatiquement.</p><span id="waitingLastCheck" class="small">Vérification automatique toutes les 15 secondes.</span></div>
 <form id="visitorReplyForm">
 <div class="field"><label for="visitorReply">Votre message à GLD</label><textarea id="visitorReply" name="message" required maxlength="5000" placeholder="Écrivez votre message…"></textarea></div>
 <button class="submit" id="visitorReplyButton" type="submit">Envoyer le message</button>
@@ -136,7 +137,7 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
   }catch(error){message(error.message,true);button.disabled=false;button.textContent='Réessayer l’envoi';}
  });
  const resumeForm=document.getElementById('resumeForm'),conversationArea=document.getElementById('conversationArea'),conversationMessages=document.getElementById('conversationMessages'),conversationError=document.getElementById('conversationError'),visitorReplyForm=document.getElementById('visitorReplyForm');
- let activeConversation=null;
+ let activeConversation=null,pollTimer=null,pollInProgress=false;
  function showConversationError(text){conversationError.style.display='block';conversationError.textContent=text;}
  function renderConversation(data){
   conversationArea.style.display='block';conversationError.style.display='none';
@@ -150,8 +151,20 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
    article.append(author,date,body);conversationMessages.append(article);
   });
   const closed=['closed','rejected'].includes(data.status);
+  const hasDirectionReply=(data.messages||[]).some(item=>item.author_type==='staff');
+  const waiting=document.getElementById('directionWaiting');
+  if(waiting){waiting.style.display='block';waiting.classList.toggle('received',hasDirectionReply||closed);waiting.querySelector('strong').textContent=closed?'Cette conversation est clôturée.':(hasDirectionReply?'La Direction GLD a répondu.':'Votre message a été transmis à la Direction GLD.');waiting.querySelector('p').textContent=closed?'Vous pouvez consulter les messages précédents.':(hasDirectionReply?'La réponse de la Direction apparaît dans cette conversation. Vous pouvez poursuivre l’échange ci-dessous.':'Nous attendons sa réponse. Les nouveaux messages sont recherchés automatiquement toutes les 15 secondes.');}
   visitorReplyForm.style.display=closed?'none':'block';
   if(closed){const note=document.createElement('p');note.className='small';note.textContent='Cette conversation est clôturée. Contactez GLD si vous souhaitez demander sa réouverture.';conversationMessages.append(note);}
+ }
+ function startConversationPolling(){
+  if(pollTimer)clearInterval(pollTimer);
+  pollTimer=setInterval(async()=>{
+   if(!activeConversation||pollInProgress||document.hidden)return;
+   pollInProgress=true;
+   try{await fetchConversation();}catch(error){const lastCheck=document.getElementById('waitingLastCheck');if(lastCheck)lastCheck.textContent='Connexion momentanément indisponible. Nouvelle tentative automatique dans 15 secondes.';}
+   finally{pollInProgress=false;}
+  },15000);
  }
  async function fetchConversation(){
   const reference=resumeForm.elements.reference.value.trim().toUpperCase();
@@ -164,6 +177,8 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
   if(!response.ok)throw new Error(data.message||'Impossible de retrouver cette conversation.');
   activeConversation={id:Number(match[1]),token};
   renderConversation(data);
+  const lastCheck=document.getElementById('waitingLastCheck');if(lastCheck)lastCheck.textContent='Dernière vérification : '+new Date().toLocaleTimeString('fr-FR');
+  if(!pollTimer)startConversationPolling();
  }
  resumeForm.addEventListener('submit',async event=>{
   event.preventDefault();const button=document.getElementById('resumeButton');button.disabled=true;button.textContent='Vérification…';
