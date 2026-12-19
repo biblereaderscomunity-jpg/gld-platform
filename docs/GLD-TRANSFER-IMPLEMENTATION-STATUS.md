@@ -15,17 +15,17 @@ GLD Transfer est exclusivement destiné aux contributions financières à God's 
 
 ## Vérifications automatisées
 
-Commit contrôlé : `8f9047907c5a620f22ce11b104401be1e60f5f03`.
+Dernier commit de code contrôlé : `2424dced0a1b54ad3644e96e1bfdd0a2ce53d16f`.
 
-- Construction de l'image Docker pour validation, sans publication ni déploiement : réussie (run GitHub Actions #169).
+- Construction de l'image Docker pour validation, sans publication ni déploiement : réussie (runs #171 push et #172 pull request).
 - Installation neuve et migrations sur PostgreSQL temporaire : réussies.
 - Mise à niveau additive sur une base temporaire : réussie.
 - Présence des trois tables du registre et des sept permissions dédiées : vérifiée.
 - Présence des routes protégées du registre : vérifiée.
-- Contrôles d'accès HTTP réels : non authentifié = 401 ; utilisateur authentifié sans affectation GLD = 403 ; réussis (run #43).
-- Nettoyage des conteneurs de test : terminé.
+- Contrôles d'accès HTTP réels : non authentifié = 401 ; utilisateur authentifié sans affectation GLD = 403.
+- Les quatre jobs GitHub Actions du commit contrôlé sont terminés avec succès : build Docker et tests d'acceptation, chacun sur push et pull request.
 
-Ces essais utilisent uniquement des bases et identités temporaires. Ils ne touchent pas à PostgreSQL de production.
+Les contrôles de sécurité ajoutés dans le dernier commit revérifient l'état actif et les dates d'expiration de la licence et du contrat avant l'approbation et le test sandbox. Ces essais utilisent uniquement des bases et identités temporaires. Ils ne touchent pas à PostgreSQL de production.
 
 ## Limites avant toute mise en production
 
