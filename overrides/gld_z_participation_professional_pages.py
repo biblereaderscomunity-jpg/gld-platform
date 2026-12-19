@@ -19,7 +19,21 @@ source = source.replace(
 
 source = source.replace(
     'Les applications et prestataires autorisés seront présentés ici selon le pays concerné.',
-    'Aucune application de transfert n’est actuellement validée et activée par GLD. Seules les applications dont la licence, le pays de service, le contrat et le parcours de paiement auront été vérifiés seront publiées ici.'
+    'Aucune application de transfert n’est actuellement validée ni activée pour recevoir des contributions GLD. Le catalogue ci-dessous est informatif : la disponibilité dépend du pays réel d’envoi, du pays de réception et des conditions du prestataire. Aucun paiement ne peut être initié depuis cette page.
+<div class="gld-app-catalog" aria-label="Applications et partenaires de transfert recensés">
+  <h3>Applications recensées selon le pays</h3>
+  <p class="gld-app-catalog-note">Partenaires annoncés pour la réception en RDC sur Orange Money — disponibilité et éligibilité à confirmer directement auprès du prestataire :</p>
+  <div class="gld-app-country"><strong>Belgique</strong><span>Belmoney · Remitly · Ria · WorldRemit</span></div>
+  <div class="gld-app-country"><strong>Royaume-Uni</strong><span>Mukuru · Taptap Send · Paysend · Remitly · Ria · WorldRemit</span></div>
+  <div class="gld-app-country"><strong>France, Allemagne, Autriche, Espagne, Finlande, Irlande, Italie et Pays-Bas</strong><span>Remitly · WorldRemit · Ria (selon le pays)</span></div>
+  <div class="gld-app-country"><strong>Canada</strong><span>iCash · Save Money Transfer · Remitly · WorldRemit · Ria</span></div>
+  <div class="gld-app-country"><strong>États-Unis</strong><span>MoneyGram · Remitly · WorldRemit · Ria</span></div>
+  <div class="gld-app-country"><strong>Afrique du Sud</strong><span>Ria · MoneyGram · Love Money Transfer · Mukuru et partenaires locaux annoncés</span></div>
+  <div class="gld-app-country"><strong>Autres pays recensés</strong><span>Suisse, pays nordiques, Australie, Corée du Sud, Israël et plusieurs pays d’Afrique — partenaires à confirmer individuellement.</span></div>
+  <h3>Réseaux de réception annoncés depuis la RDC</h3>
+  <p class="gld-app-catalog-note">Orange Money RDC publie également des destinations partenaires, notamment Malawi, Zambie, Tanzanie, Ouganda, Rwanda, Cameroun, Kenya, Ghana, Nigeria et plusieurs autres pays. Cela ne garantit pas qu’un service soit disponible pour chaque utilisateur ou chaque opérateur.</p>
+  <div class="gld-app-status"><strong>Statut GLD : vérification requise — aucun prestataire activé.</strong><span>Les noms ci-dessus ne constituent ni une recommandation, ni une approbation, ni une instruction d’envoyer de l’argent. Les frais, taux, limites, licences, contrats et conditions doivent être vérifiés avant toute publication d’un lien de paiement.</span></div>
+</div>'
 )
 source = source.replace(
     'Les devises, frais, taux, délais et instructions seront clairement indiqués avant toute contribution.',
@@ -54,6 +68,18 @@ main.wrap{padding-top:34px;padding-bottom:72px}
 #resumeConversation{margin-top:22px!important}
 footer{margin-top:30px}
 @media(max-width:760px){.participation-paths{grid-template-columns:1fr}.participation-choice p{min-height:0}.hero{padding:42px 0}.panel{padding:21px}}
+"""
+style += r"""
+.gld-app-catalog{margin:22px 0;padding:22px;border:1px solid #dce5f0;border-radius:14px;background:#f8fbff}
+.gld-app-catalog h3{margin:18px 0 9px;color:#173d70;font-size:1.15rem}
+.gld-app-catalog h3:first-child{margin-top:0}
+.gld-app-catalog-note{color:#53657b;font-size:.94rem}
+.gld-app-country{display:grid;grid-template-columns:minmax(170px, .8fr) 1.5fr;gap:12px;padding:12px 0;border-bottom:1px solid #e4ebf3}
+.gld-app-country strong{color:#203d61}
+.gld-app-country span{color:#42546b}
+.gld-app-status{display:grid;gap:6px;margin-top:18px;padding:15px;border-left:4px solid #c59b3c;background:#fff8e9;border-radius:8px;color:#66532e}
+.gld-app-status strong{color:#624710}
+@media(max-width:650px){.gld-app-country{grid-template-columns:1fr;gap:4px}}
 """
 if "</style>" not in source:
     raise SystemExit("GLD participation stylesheet anchor not found.")
