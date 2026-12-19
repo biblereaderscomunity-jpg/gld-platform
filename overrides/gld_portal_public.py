@@ -10,7 +10,7 @@ api = root / 'routes/api.php'
 api_source = api.read_text(encoding='utf-8')
 route = r"""
 Route::get('/v1/public/digital-applications', function () {
-    $applications = \\App\\Models\\DigitalApplication::query()
+    $applications = \App\Models\DigitalApplication::query()
         ->where('status', 'published')
         ->where('access_type', 'public')
         ->whereIn('launch_mode', ['internal', 'external'])
@@ -22,7 +22,7 @@ Route::get('/v1/public/digital-applications', function () {
 if "get('/v1/public/digital-applications'" not in api_source:
     auth_anchor = "Route::middleware('auth:sanctum')"
     if auth_anchor in api_source:
-        api_source = api_source.replace(auth_anchor, route + "\\n" + auth_anchor, 1)
+        api_source = api_source.replace(auth_anchor, route + "\n" + auth_anchor, 1)
     else:
         api_source = api_source.rstrip() + "\\n" + route
     api.write_text(api_source, encoding='utf-8')
