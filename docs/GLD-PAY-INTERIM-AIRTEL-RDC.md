@@ -97,4 +97,18 @@ La migration ne doit ni supprimer l'historique, ni modifier rétroactivement le 
 
 La préparation technique peut avancer sans argent réel. Le pilote ne peut commencer que lorsque les six points de la section 3 sont confirmés par écrit, que la procédure de séparation et de rapprochement est approuvée et que le responsable a validé le lancement limité.
 
+
+## 9. Vérification documentaire des canaux RDC
+
+Consultation des pages officielles le 19 décembre 2026 :
+
+- La FAQ Airtel Money RDC distingue l'« Abonné Grand Public » des partenaires de distribution et cite séparément les marchands, PME et communautés comme utilisateurs d'outils de paiement et de collecte de fonds. Elle précise que les demandes de partenariat de distribution (dealer/agent) nécessitent notamment des informations d'entreprise telles que RCCM et patente. Cette page ne confirme pas qu'un compte personnel à plafonds élevés peut encaisser des contributions institutionnelles : https://www.airtelmoney.cd/faq
+- Les conditions générales Airtel Money RDC décrivent la réception et l'envoi de monnaie électronique entre utilisateurs, ainsi que les paiements auprès d'organisations caritatives et de commerçants participants. Elles ne suffisent pas à établir qu'un portefeuille personnel peut être utilisé comme compte de collecte GLD : https://cdn-webportal.airtelstream.net/website/airtel-money/drc/assets/pdf/AM_Customer_Subscriber_Conditions_Generales_utilisation_DRC_9_mai_2025.pdf
+- La documentation API MaishaPay indique que l'API REST de collecte est destinée aux marchands corporates et requiert des clés API du compte marchand en mode Sandbox ou Live : https://www.maishapay.net/api_docs/ApiRest.html
+- La documentation MaishaPay Checkout décrit une page de paiement hébergée pour les sites marchands : https://www.maishapay.net/api_docs/Checkout.html
+
+**Conséquence technique :** le portefeuille personnel du responsable ne peut pas être directement branché à une API C2B MaishaPay en l'absence d'un compte marchand et des clés délivrées par le prestataire. Le fait que l'API prenne en charge Airtel Money en RDC ne signifie pas que le portefeuille du responsable est le compte de règlement autorisé.
+
+Ces sources confirment l'existence de parcours grand public et marchands distincts. Elles ne constituent ni une autorisation individuelle Airtel, ni un avis juridique sur la collecte au bénéfice de GLD.
+
 **Décision résumée :** préparer maintenant GLD PAY pour une destination Airtel Money RDC provisoire et remplaçable ; ne pas ouvrir la collecte sur le portefeuille personnel tant que son utilisation pour les contributions GLD n'est pas expressément autorisée.
