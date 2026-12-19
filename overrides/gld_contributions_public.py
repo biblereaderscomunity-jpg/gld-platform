@@ -110,6 +110,12 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
  }
  document.getElementById('airtelDirectionLink')?.addEventListener('click',prepareAirtelContact);
  if(params.get('intent')==='airtel')prepareAirtelContact();
+ function revealParticipationSection(id){
+  const section=document.getElementById(id);
+  if(section){section.hidden=false;section.style.display='block';section.style.visibility='visible';section.style.opacity='1';}
+ }
+ revealParticipationSection('proposer');
+ revealParticipationSection('resumeConversation');
  if(params.get('intent')==='airtel'){
   const privateSection=document.getElementById('proposer');
   if(privateSection){privateSection.hidden=false;privateSection.style.display='block';privateSection.style.visibility='visible';privateSection.style.opacity='1';privateSection.scrollIntoView({behavior:'auto',block:'start'});}
