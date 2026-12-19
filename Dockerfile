@@ -52,6 +52,7 @@ COPY overrides/gld_financial_management.py.gz /tmp/gld_financial_management.py.g
 COPY overrides/gld_financial_safeguards.py /tmp/gld_financial_safeguards.py
 COPY overrides/gld_reports_settings.py /tmp/gld_reports_settings.py
 COPY overrides/gld_dashboard_application_stats.py /tmp/gld_dashboard_application_stats.py
+COPY overrides/gld_application_catalog_fixes.py /tmp/gld_application_catalog_fixes.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -179,6 +180,8 @@ controller.write_text(controller_source.replace(old_label, new_label, 1), encodi
 print("GLD applications module label made explicit.")
 print("GLD applications UI installed; JavaScript syntax OK.")
 PY
+
+RUN python3 /tmp/gld_application_catalog_fixes.py /src/app
 
 # GLD media: secure uploads, review controls and public cover images
 RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_media_assets.py').write_bytes(gzip.decompress(Path('/tmp/gld_media_assets.py.gz').read_bytes()))" && python3 /tmp/gld_media_assets.py /src/app
