@@ -17,21 +17,18 @@ source = source.replace(
     '<a href="#proposer" style="color:#1e5aa8;font-weight:800;text-decoration:none">Présenter ma proposition →</a>'
 )
 
-application_catalog = """Aucune application de transfert n’est actuellement validée ni activée pour recevoir des contributions GLD. Le catalogue ci-dessous est informatif : la disponibilité dépend du pays réel d’envoi, du pays de réception et des conditions du prestataire. Aucun paiement ne peut être initié depuis cette page.
-<div class="gld-app-catalog" aria-label="Applications et partenaires de transfert recensés">
-  <h3>Applications recensées selon le pays</h3>
-  <p class="gld-app-catalog-note">Partenaires annoncés pour la réception en RDC sur Orange Money — disponibilité et éligibilité à confirmer directement auprès du prestataire :</p>
-  <div class="gld-app-country"><strong>Belgique</strong><span>Belmoney · Remitly · Ria · WorldRemit</span></div>
-  <div class="gld-app-country"><strong>Royaume-Uni</strong><span>Mukuru · Taptap Send · Paysend · Remitly · Ria · WorldRemit</span></div>
-  <div class="gld-app-country"><strong>France, Allemagne, Autriche, Espagne, Finlande, Irlande, Italie et Pays-Bas</strong><span>Remitly · WorldRemit · Ria (selon le pays)</span></div>
-  <div class="gld-app-country"><strong>Canada</strong><span>iCash · Save Money Transfer · Remitly · WorldRemit · Ria</span></div>
-  <div class="gld-app-country"><strong>États-Unis</strong><span>MoneyGram · Remitly · WorldRemit · Ria</span></div>
-  <div class="gld-app-country"><strong>Afrique du Sud</strong><span>Ria · MoneyGram · Love Money Transfer · Mukuru et partenaires locaux annoncés</span></div>
-  <div class="gld-app-country"><strong>Autres pays recensés</strong><span>Suisse, pays nordiques, Australie, Corée du Sud, Israël et plusieurs pays d’Afrique — partenaires à confirmer individuellement.</span></div>
-  <h3>Réseaux de réception annoncés depuis la RDC</h3>
-  <p class="gld-app-catalog-note">Orange Money RDC publie également des destinations partenaires, notamment Malawi, Zambie, Tanzanie, Ouganda, Rwanda, Cameroun, Kenya, Ghana, Nigeria et plusieurs autres pays. Cela ne garantit pas qu’un service soit disponible pour chaque utilisateur ou chaque opérateur.</p>
-  <div class="gld-app-status"><strong>Statut GLD : vérification requise — aucun prestataire activé.</strong><span>Les noms ci-dessus ne constituent ni une recommandation, ni une approbation, ni une instruction d’envoyer de l’argent. Les frais, taux, limites, licences, contrats et conditions doivent être vérifiés avant toute publication d’un lien de paiement.</span></div>
-</div>"""
+application_catalog = """Les contributions présentées sur cette page sont destinées exclusivement à GOD'S LIFE DEMONSTRATION (GLD), comme bénéficiaire unique. Aucun transfert vers un particulier, un portefeuille personnel ou un bénéficiaire tiers n'est accepté comme contribution GLD.
+
+<h3>Canaux de contribution institutionnelle</h3>
+<p>À ce jour, aucun des services de transfert recensés dans l'ancien catalogue n'a été confirmé comme autorisant les dons à une organisation GLD. Ils ne sont donc pas proposés comme canaux de paiement.</p>
+<div class="gld-app-status"><strong>Statut GLD : aucun prestataire de transfert validé ou activé.</strong><span>Ne choisissez pas un transfert « famille et amis », un retrait espèces ou un portefeuille personnel pour envoyer une contribution à GLD. N'effectuez aucun paiement sur la base d'un numéro ou d'un compte personnel. Les coordonnées institutionnelles et les justificatifs de GLD devront être vérifiés directement avec le prestataire avant toute activation.</span></div>
+<h3>Vérification des services précédemment recensés</h3>
+<div class="gld-app-country"><strong>Remitly</strong><span>Non retenu pour les dons : ses conditions britanniques interdisent explicitement les transferts destinés à une organisation caritative. Les paiements aux entreprises sont limités à l'achat de biens ou services pour usage personnel, et non aux dons.</span></div>
+<div class="gld-app-country"><strong>WorldRemit</strong><span>Non validé : les pages officielles consultées décrivent des transferts à un destinataire et des méthodes de réception personnelles ; aucune autorisation de dons à une organisation GLD n'a été établie.</span></div>
+<div class="gld-app-country"><strong>Mukuru</strong><span>Non validé : le parcours public consulté décrit l'ajout d'un destinataire et un transfert personnel ; aucune offre institutionnelle de collecte de dons GLD n'a été confirmée.</span></div>
+<div class="gld-app-country"><strong>Taptap Send</strong><span>Non validé : les méthodes de réception vers le Malawi sont des comptes bancaires ou portefeuilles de destinataires ; l'acceptation d'une organisation bénéficiaire pour des dons GLD n'est pas établie.</span></div>
+<div class="gld-app-country"><strong>Ria, MoneyGram, Paysend, Belmoney, iCash, Save Money Transfer et Love Money Transfer</strong><span>Non validés pour GLD : aucun accord ou document officiel vérifié dans le dossier ne confirme l'acceptation de contributions caritatives vers une organisation GLD. Ils ne doivent pas être présentés comme disponibles.</span></div>
+<p class="gld-app-catalog-note">Cette vérification ne signifie pas que ces entreprises ne proposent jamais de services professionnels : elle signifie qu'aucun canal conforme et confirmé pour recevoir des contributions au nom de GLD n'est établi ici.</p>"""
 source = source.replace(
     'Les applications et prestataires autorisés seront présentés ici selon le pays concerné.',
     application_catalog
