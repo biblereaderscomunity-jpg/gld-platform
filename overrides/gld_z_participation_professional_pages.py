@@ -17,9 +17,7 @@ source = source.replace(
     '<a href="#proposer" style="color:#1e5aa8;font-weight:800;text-decoration:none">Présenter ma proposition →</a>'
 )
 
-source = source.replace(
-    'Les applications et prestataires autorisés seront présentés ici selon le pays concerné.',
-    'Aucune application de transfert n’est actuellement validée ni activée pour recevoir des contributions GLD. Le catalogue ci-dessous est informatif : la disponibilité dépend du pays réel d’envoi, du pays de réception et des conditions du prestataire. Aucun paiement ne peut être initié depuis cette page.
+application_catalog = """Aucune application de transfert n’est actuellement validée ni activée pour recevoir des contributions GLD. Le catalogue ci-dessous est informatif : la disponibilité dépend du pays réel d’envoi, du pays de réception et des conditions du prestataire. Aucun paiement ne peut être initié depuis cette page.
 <div class="gld-app-catalog" aria-label="Applications et partenaires de transfert recensés">
   <h3>Applications recensées selon le pays</h3>
   <p class="gld-app-catalog-note">Partenaires annoncés pour la réception en RDC sur Orange Money — disponibilité et éligibilité à confirmer directement auprès du prestataire :</p>
@@ -33,8 +31,12 @@ source = source.replace(
   <h3>Réseaux de réception annoncés depuis la RDC</h3>
   <p class="gld-app-catalog-note">Orange Money RDC publie également des destinations partenaires, notamment Malawi, Zambie, Tanzanie, Ouganda, Rwanda, Cameroun, Kenya, Ghana, Nigeria et plusieurs autres pays. Cela ne garantit pas qu’un service soit disponible pour chaque utilisateur ou chaque opérateur.</p>
   <div class="gld-app-status"><strong>Statut GLD : vérification requise — aucun prestataire activé.</strong><span>Les noms ci-dessus ne constituent ni une recommandation, ni une approbation, ni une instruction d’envoyer de l’argent. Les frais, taux, limites, licences, contrats et conditions doivent être vérifiés avant toute publication d’un lien de paiement.</span></div>
-</div>'
+</div>"""
+source = source.replace(
+    'Les applications et prestataires autorisés seront présentés ici selon le pays concerné.',
+    application_catalog
 )
+
 source = source.replace(
     'Les devises, frais, taux, délais et instructions seront clairement indiqués avant toute contribution.',
     'Aucun moyen de paiement n’est ouvert à ce jour. Les devises, frais, taux, délais et instructions ne seront publiés qu’après vérification officielle.'
