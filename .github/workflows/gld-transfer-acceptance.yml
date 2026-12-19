@@ -209,8 +209,8 @@ jobs:
           token=$(docker exec gld-transfer-http-probe php -r '
             require "vendor/autoload.php";
             $app = require "bootstrap/app.php";
-            $app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();
-            $schema = Illuminate\\Support\\Facades\\Schema::getColumns("users");
+            $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+            $schema = Illuminate\Support\Facades\Schema::getColumns("users");
             $values = [];
             foreach ($schema as $column) {
                 $name = $column["name"];
@@ -224,13 +224,14 @@ jobs:
                 elseif (str_contains($type, "bool")) $value = false;
                 elseif (str_contains($type, "int") || str_contains($type, "numeric")) $value = 1;
                 elseif (str_contains($type, "json")) $value = "{}";
+                elseif ($type === "uuid") $value = "00000000-0000-4000-8000-000000000001";
                 elseif (str_contains($type, "char") || str_contains($type, "text")) $value = "probe";
                 else throw new RuntimeException("Unmapped required users column: ".$name." (".$type.")");
                 $values[$name] = $value;
             }
-            $id = Illuminate\\Support\\Facades\\DB::table("users")->insertGetId($values);
+            $id = Illuminate\Support\Facades\DB::table("users")->insertGetId($values);
             $plain = "gld-http-probe-secret";
-            $tokenId = Illuminate\\Support\\Facades\\DB::table("personal_access_tokens")->insertGetId([
+            $tokenId = Illuminate\Support\Facades\DB::table("personal_access_tokens")->insertGetId([
                 "tokenable_type" => "App".chr(92)."Models".chr(92)."User",
                 "tokenable_id" => $id,
                 "name" => "GLD isolated HTTP authorization probe",
