@@ -3,8 +3,8 @@ from pathlib import Path
 root = Path('/src/app')
 web = root / 'routes/web.php'
 source = web.read_text(encoding='utf-8')
-if "name('gld.portal')" not in source:
-    web.write_text(source.rstrip() + "\n\nRoute::view('/portail', 'gld-portal')->name('gld.portal');\n", encoding='utf-8')
+if "Route::view('/portail'" not in source and "Route::get('/portail'" not in source:
+    web.write_text(source.rstrip() + "\n\nRoute::view('/portail', 'gld-portal')->name('gld.portal.public');\n", encoding='utf-8')
 
 public_api_route = r"""
 Route::get('/api/v1/public/digital-applications', function () {
