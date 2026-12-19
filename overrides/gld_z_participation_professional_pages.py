@@ -65,17 +65,41 @@ router = r"""
   const main=document.querySelector('main.wrap');
   if(!main)return;
   const cards=main.querySelector('.participation-paths');
-  if(cards)cards.remove();
-  const proposer=document.getElementById('proposer');
-  const follow=document.getElementById('resumeConversation');
-  const contribution=document.getElementById('envoyer-contribution');
-  const engagement=document.getElementById('engagement');
+  const sections={
+    '#proposer':['proposer','resumeConversation'],
+    '#envoyer-contribution':['envoyer-contribution'],
+    '#engagement':['engagement']
+  };
+  const ids=['proposer','resumeConversation','envoyer-contribution','engagement'];
+  function closeAll(){
+    ids.forEach(id=>{
+      const section=document.getElementById(id);
+      if(section)section.hidden=true;
+    });
+  }
+  function openSection(hash){
+    const selected=sections[hash];
+    if(!selected)return;
+    closeAll();
+    selected.forEach(id=>{
+      const section=document.getElementById(id);
+      if(section)section.hidden=false;
+    });
+    const first=document.getElementById(selected[0]);
+    if(first)first.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  // On first arrival, show only the three prominent choice buttons.
+  closeAll();
   const aside=main.querySelector('.layout > aside');
-  if(proposer)proposer.hidden=false;
-  if(follow)follow.hidden=false;
-  if(contribution)contribution.hidden=false;
-  if(engagement)engagement.hidden=false;
   if(aside)aside.hidden=true;
+  main.addEventListener('click',function(event){
+    const link=event.target.closest('a[href^="#"]');
+    if(!link||!main.contains(link))return;
+    const hash=link.getAttribute('href');
+    if(!sections[hash])return;
+    event.preventDefault();
+    openSection(hash);
+  });
 })();
 </script>
 """
