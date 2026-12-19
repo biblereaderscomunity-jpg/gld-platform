@@ -109,6 +109,12 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
  }
  document.getElementById('airtelDirectionLink')?.addEventListener('click',prepareAirtelContact);
  if(params.get('intent')==='airtel')prepareAirtelContact();
+ if(params.get('intent')==='airtel'){
+  const privateSection=document.getElementById('proposer');
+  if(privateSection){privateSection.hidden=false;privateSection.style.display='block';privateSection.style.visibility='visible';privateSection.style.opacity='1';privateSection.scrollIntoView({behavior:'auto',block:'start'});}
+  const privateHeading=privateSection?.querySelector('h2');
+  if(privateHeading){privateHeading.setAttribute('tabindex','-1');privateHeading.focus({preventScroll:true});}
+ }
  document.getElementById('year').textContent=new Date().getFullYear();
  function message(text,isError){result.style.display='block';result.className='result'+(isError?' error':'');result.textContent=text;}
  form.addEventListener('submit',async function(event){
