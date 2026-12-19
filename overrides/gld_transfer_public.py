@@ -41,7 +41,7 @@ main{padding:30px 0 60px}.panel{background:#fff;border:1px solid var(--line);bor
 <section class="panel private">
 <h2>Écrire directement à la Direction GLD</h2>
 <p>Utilisez l’espace privé de contact pour demander les coordonnées et les instructions de transfert. Votre message sera transmis à l’équipe GLD dans la rubrique « Contacts / demandes » du tableau de bord.</p>
-<a class="cta" href="/contribuer#proposer">Écrire à la Direction GLD →</a>
+<a class="cta" href="/contribuer?intent=airtel#proposer">Écrire à la Direction GLD →</a>
 <a class="cta secondary" href="/contribuer#resumeConversation">Ouvrir mon échange privé</a>
 <p class="muted" style="margin-top:14px">Après votre premier message, conservez la référence GLD et le code privé qui vous seront remis. Ils vous permettront de retrouver la conversation et de répondre à la Direction dans l’espace sécurisé.</p>
 </section>
