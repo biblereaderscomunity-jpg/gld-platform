@@ -12,6 +12,10 @@ source = source.replace('href="#engagement">Découvrir comment participer', 'hre
 source = source.replace('<h2>Exprimer votre intérêt</h2>', '<a class="gld-back" href="/contribuer">← Retour à Participer</a><h2>Envoyer ma proposition</h2>')
 source = source.replace('<h2>Envoyer ma contribution</h2>', '<a class="gld-back" href="/contribuer">← Retour à Participer</a><h2>Envoyer ma contribution</h2>')
 source = source.replace('<h2>Participer aux activités et aux missions</h2>', '<a class="gld-back" href="/contribuer">← Retour à Participer</a><h2>Participer aux activités et aux missions</h2>')
+source = source.replace(
+    '<a href="#proposer" style="color:#1e5aa8;font-weight:800;text-decoration:none">Présenter ma proposition →</a>',
+    '<a href="/contribuer?section=proposal" style="color:#1e5aa8;font-weight:800;text-decoration:none">Présenter ma proposition →</a>'
+)
 
 source = source.replace(
     'Les applications et prestataires autorisés seront présentés ici selon le pays concerné.',
