@@ -6,6 +6,51 @@ migrations = root / "database/migrations"
 migrations.mkdir(parents=True, exist_ok=True)
 
 # Additive-only schema: never touches GLD's existing financial ledger.
+permission_migration = migrations / "2026_12_18_120000_add_gld_transfer_permissions.php"
+if not permission_migration.exists():
+    permission_migration.write_text(r'''<?php
+
+use App\Models\Permission;
+use App\Models\Role;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration {
+    public function up(): void
+    {
+        DB::transaction(function (): void {
+            $definitions = [
+                'transfer.providers.view' => 'Consulter les prestataires GLD Transfer',
+                'transfer.providers.manage' => 'Gérer les prestataires GLD Transfer',
+                'transfer.providers.verify' => 'Vérifier ou suspendre les prestataires GLD Transfer',
+                'transfer.corridors.view' => 'Consulter les corridors GLD Transfer',
+                'transfer.corridors.manage' => 'Créer les corridors GLD Transfer',
+                'transfer.corridors.approve' => 'Approuver les tests sandbox et suspendre les corridors GLD Transfer',
+                'transfer.audit.view' => 'Consulter le journal GLD Transfer',
+            ];
+
+            $ids = [];
+            foreach ($definitions as $code => $name) {
+                $permission = Permission::query()->firstOrCreate(['code' => $code], ['name' => $name]);
+                $ids[] = $permission->id;
+            }
+
+            // Grant only to the established international administrator roles.
+            // Never broaden user assignments or grant these permissions to finance roles.
+            $roles = Role::query()->whereIn('slug', ['global-administrator', 'international-administrator'])->get();
+            foreach ($roles as $role) {
+                $role->permissions()->syncWithoutDetaching($ids);
+            }
+        });
+    }
+
+    public function down(): void
+    {
+        // Intentionally non-destructive: retain permission records and grants for auditability.
+    }
+};
+''', encoding='utf-8')
+
 migration = migrations / "2026_12_15_120000_create_gld_transfer_registry_tables.php"
 if not migration.exists():
     migration.write_text(r'''<?php
@@ -125,15 +170,27 @@ use Illuminate\Validation\Rule;
 
 class TransferRegistryController extends Controller
 {
-    private function globalAdmin(Request $request): void
+    private function authorizeTransfer(Request $request, string $permissionCode): void
     {
         $allowed = DB::table('user_assignments')
-            ->where('user_id', $request->user()->id)
-            ->where('is_active', true)
-            ->where('is_global_scope', true)
+            ->join('roles', 'roles.id', '=', 'user_assignments.role_id')
+            ->join('permission_role', 'permission_role.role_id', '=', 'roles.id')
+            ->join('permissions', 'permissions.id', '=', 'permission_role.permission_id')
+            ->where('user_assignments.user_id', $request->user()->id)
+            ->where('user_assignments.is_active', true)
+            ->where('user_assignments.is_global_scope', true)
+            ->where(function ($query): void {
+                $query->whereNull('user_assignments.starts_at')
+                    ->orWhere('user_assignments.starts_at', '<=', now());
+            })
+            ->where(function ($query): void {
+                $query->whereNull('user_assignments.ends_at')
+                    ->orWhere('user_assignments.ends_at', '>=', now());
+            })
+            ->where('permissions.code', $permissionCode)
             ->exists();
 
-        abort_unless($allowed, 403, 'Le registre GLD Transfer est réservé aux administrateurs internationaux autorisés.');
+        abort_unless($allowed, 403, 'Permission GLD Transfer insuffisante pour cette opération.');
     }
 
     private function audit(Request $request, string $type, int $id, string $event, ?string $before, ?string $after, array $meta = []): void
@@ -158,7 +215,7 @@ class TransferRegistryController extends Controller
 
     public function audits(Request $request): JsonResponse
     {
-        $this->globalAdmin($request);
+        $this->authorizeTransfer($request, 'transfer.audit.view');
         $rows = DB::table('transfer_registry_audits')
             ->orderByDesc('created_at')->limit(100)->get();
         return response()->json(['data' => $rows]);
@@ -166,14 +223,14 @@ class TransferRegistryController extends Controller
 
     public function providers(Request $request): JsonResponse
     {
-        $this->globalAdmin($request);
+        $this->authorizeTransfer($request, 'transfer.providers.view');
         $rows = DB::table('transfer_providers')->orderByDesc('updated_at')->paginate(25);
         return response()->json($rows);
     }
 
     public function storeProvider(Request $request): JsonResponse
     {
-        $this->globalAdmin($request);
+        $this->authorizeTransfer($request, 'transfer.providers.manage');
         $data = Validator::make($request->all(), [
             'legal_name' => ['required', 'string', 'max:180'],
             'brand_name' => ['nullable', 'string', 'max:180'],
@@ -188,7 +245,7 @@ class TransferRegistryController extends Controller
             'official_evidence_url' => ['nullable', 'url', 'max:2048'],
             'provider_role' => ['required', 'string', 'max:80'],
             'service_types' => ['nullable', 'array', 'max:20'],
-            'service_types.*' => ['string', 'max:60'],
+            'service_types.*' => [Rule::in(['gld_contribution'])],
             'diligence_notes' => ['nullable', 'string', 'max:5000'],
         ])->validate();
 
@@ -208,7 +265,7 @@ class TransferRegistryController extends Controller
 
     public function updateProvider(Request $request, int $id): JsonResponse
     {
-        $this->globalAdmin($request);
+        $this->authorizeTransfer($request, 'transfer.providers.manage');
         $record = $this->provider($id);
         abort_unless(in_array($record->status, ['draft', 'pending_verification', 'rejected', 'suspended'], true), 409, 'Une fiche vérifiée doit être suspendue avant modification.');
         $data = Validator::make($request->all(), [
@@ -225,7 +282,7 @@ class TransferRegistryController extends Controller
             'official_evidence_url' => ['nullable', 'url', 'max:2048'],
             'provider_role' => ['sometimes', 'required', 'string', 'max:80'],
             'service_types' => ['nullable', 'array', 'max:20'],
-            'service_types.*' => ['string', 'max:60'],
+            'service_types.*' => [Rule::in(['gld_contribution'])],
             'diligence_notes' => ['nullable', 'string', 'max:5000'],
         ])->validate();
         if (isset($data['service_types'])) $data['service_types'] = json_encode($data['service_types']);
@@ -242,7 +299,7 @@ class TransferRegistryController extends Controller
 
     public function verifyProvider(Request $request, int $id): JsonResponse
     {
-        $this->globalAdmin($request);
+        $this->authorizeTransfer($request, 'transfer.providers.verify');
         $record = $this->provider($id);
         abort_unless((int) $record->created_by !== (int) $request->user()->id, 403, 'La vérification doit être effectuée par un administrateur différent du créateur.');
         abort_unless($record->status !== 'verified', 409, 'Ce prestataire est déjà vérifié.');
@@ -278,7 +335,7 @@ class TransferRegistryController extends Controller
 
     public function suspendProvider(Request $request, int $id): JsonResponse
     {
-        $this->globalAdmin($request);
+        $this->authorizeTransfer($request, 'transfer.providers.verify');
         $record = $this->provider($id);
         $data = $request->validate(['reason' => ['required', 'string', 'max:2000']]);
         DB::transaction(function () use ($request, $id, $record, $data) {
@@ -291,12 +348,12 @@ class TransferRegistryController extends Controller
             ]);
             $this->audit($request, 'provider', $id, 'provider.suspended', $record->status, 'suspended', ['reason' => $data['reason']]);
         });
-        return response()->json(['message' => 'Prestataire suspendu ; ses corridors ouverts sont suspendus.', 'provider' => $this->provider($id)]);
+        return response()->json(['message' => 'Prestataire suspendu ; ses parcours de contribution ouverts sont suspendus.', 'provider' => $this->provider($id)]);
     }
 
     public function corridors(Request $request): JsonResponse
     {
-        $this->globalAdmin($request);
+        $this->authorizeTransfer($request, 'transfer.corridors.view');
         $rows = DB::table('transfer_corridors')
             ->join('transfer_providers', 'transfer_providers.id', '=', 'transfer_corridors.provider_id')
             ->select('transfer_corridors.*', 'transfer_providers.legal_name as provider_legal_name', 'transfer_providers.status as provider_status')
@@ -306,14 +363,14 @@ class TransferRegistryController extends Controller
 
     public function storeCorridor(Request $request): JsonResponse
     {
-        $this->globalAdmin($request);
+        $this->authorizeTransfer($request, 'transfer.corridors.manage');
         $data = $request->validate([
             'provider_id' => ['required', 'integer', 'exists:transfer_providers,id'],
             'sending_country' => ['required', 'regex:/^[A-Z]{2}$/'],
-            'receiving_country' => ['required', 'regex:/^[A-Z]{2}$/', 'different:sending_country'],
+            'receiving_country' => ['required', 'regex:/^[A-Z]{2}$/'],
             'sending_currency' => ['required', 'regex:/^[A-Z]{3}$/'],
             'receiving_currency' => ['required', 'regex:/^[A-Z]{3}$/'],
-            'service_type' => ['required', Rule::in(['gld_contribution', 'p2p_remittance'])],
+            'service_type' => ['required', Rule::in(['gld_contribution'])],
             'minimum_amount' => ['nullable', 'numeric', 'min:0'],
             'maximum_amount' => ['nullable', 'numeric', 'gt:minimum_amount'],
             'limit_period' => ['nullable', 'string', 'max:80'],
@@ -325,7 +382,7 @@ class TransferRegistryController extends Controller
             'review_notes' => ['nullable', 'string', 'max:3000'],
         ]);
         $provider = $this->provider((int) $data['provider_id']);
-        abort_unless($provider->status === 'verified', 422, 'Le prestataire doit être vérifié avant de créer un corridor.');
+        abort_unless($provider->status === 'verified', 422, 'Le prestataire doit être vérifié avant de créer un parcours de contribution.');
         $id = DB::table('transfer_corridors')->insertGetId([
             ...$data,
             'fee_schedule' => isset($data['fee_schedule']) ? json_encode($data['fee_schedule']) : null,
@@ -333,17 +390,29 @@ class TransferRegistryController extends Controller
             'created_by' => $request->user()->id,
             'created_at' => now(), 'updated_at' => now(),
         ]);
-        $this->audit($request, 'corridor', $id, 'corridor.created', null, 'blocked');
+        $this->audit($request, 'contribution_route', $id, 'contribution_route.created', null, 'blocked');
         return response()->json(['corridor' => DB::table('transfer_corridors')->where('id', $id)->first()], 201);
     }
 
     public function approveSandbox(Request $request, int $id): JsonResponse
     {
-        $this->globalAdmin($request);
+        $this->authorizeTransfer($request, 'transfer.corridors.approve');
         $record = DB::table('transfer_corridors')->where('id', $id)->first() ?? abort(404);
+        abort_unless($record->status === 'blocked', 409, 'Seul un parcours bloqué peut être soumis à une nouvelle approbation sandbox.');
         abort_unless((int) $record->created_by !== (int) $request->user()->id, 403, 'L’approbation doit être effectuée par un administrateur différent du créateur.');
         $provider = $this->provider((int) $record->provider_id);
-        abort_unless($provider->status === 'verified' && $provider->contract_status === 'signed' && $provider->contract_expires_at >= now()->toDateString(), 422, 'Le prestataire ou son contrat n’est pas valide.');
+        abort_unless(
+            $provider->status === 'verified'
+            && $provider->license_status === 'active'
+            && $provider->license_expires_at
+            && $provider->license_expires_at >= now()->toDateString()
+            && $provider->official_evidence_url
+            && $provider->contract_status === 'signed'
+            && $provider->contract_expires_at
+            && $provider->contract_expires_at >= now()->toDateString(),
+            422,
+            'La licence, la preuve officielle ou le contrat du prestataire n’est pas valide.'
+        );
         $data = $request->validate([
             'both_sides_authorized' => ['accepted'],
             'fees_disclosed' => ['accepted'],
@@ -375,9 +444,21 @@ class TransferRegistryController extends Controller
 
     public function recordSandboxTest(Request $request, int $id): JsonResponse
     {
-        $this->globalAdmin($request);
+        $this->authorizeTransfer($request, 'transfer.corridors.approve');
         $record = DB::table('transfer_corridors')->where('id', $id)->first() ?? abort(404);
-        abort_unless($record->status === 'approved_for_sandbox', 409, 'Le corridor doit être approuvé pour les tests sandbox.');
+        abort_unless($record->status === 'approved_for_sandbox', 409, 'Le parcours de contribution doit être approuvé pour les tests sandbox.');
+        $provider = $this->provider((int) $record->provider_id);
+        abort_unless(
+            $provider->status === 'verified'
+            && $provider->license_status === 'active'
+            && $provider->license_expires_at
+            && $provider->license_expires_at >= now()->toDateString()
+            && $provider->contract_status === 'signed'
+            && $provider->contract_expires_at
+            && $provider->contract_expires_at >= now()->toDateString(),
+            422,
+            'Le prestataire, sa licence ou son contrat n’est plus valide pour un test sandbox.'
+        );
         $data = $request->validate(['test_reference' => ['required', 'string', 'max:180'], 'result' => ['required', Rule::in(['passed', 'failed'])], 'notes' => ['required', 'string', 'max:3000']]);
         $before = $record->status;
         $status = $data['result'] === 'passed' ? 'sandbox_testing' : 'blocked';
@@ -394,7 +475,7 @@ class TransferRegistryController extends Controller
 
     public function suspendCorridor(Request $request, int $id): JsonResponse
     {
-        $this->globalAdmin($request);
+        $this->authorizeTransfer($request, 'transfer.corridors.approve');
         $record = DB::table('transfer_corridors')->where('id', $id)->first() ?? abort(404);
         $data = $request->validate(['reason' => ['required', 'string', 'max:2000']]);
         DB::table('transfer_corridors')->where('id', $id)->update([
@@ -413,20 +494,20 @@ routes.write_text(r'''<?php
 use App\Http\Controllers\Api\V1\Admin\TransferRegistryController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth:sanctum', 'can:manage-finance'])
+Route::middleware(['auth:sanctum'])
     ->prefix('v1/admin/transfer-registry')
     ->group(function () {
         Route::get('/audits', [TransferRegistryController::class, 'audits']);
         Route::get('/providers', [TransferRegistryController::class, 'providers']);
         Route::post('/providers', [TransferRegistryController::class, 'storeProvider']);
         Route::patch('/providers/{id}', [TransferRegistryController::class, 'updateProvider']);
-        Route::post('/providers/{id}/verify', [TransferRegistryController::class, 'verifyProvider'])->middleware('can:approve-finance');
-        Route::post('/providers/{id}/suspend', [TransferRegistryController::class, 'suspendProvider'])->middleware('can:approve-finance');
+        Route::post('/providers/{id}/verify', [TransferRegistryController::class, 'verifyProvider']);
+        Route::post('/providers/{id}/suspend', [TransferRegistryController::class, 'suspendProvider']);
         Route::get('/corridors', [TransferRegistryController::class, 'corridors']);
         Route::post('/corridors', [TransferRegistryController::class, 'storeCorridor']);
-        Route::post('/corridors/{id}/approve-sandbox', [TransferRegistryController::class, 'approveSandbox'])->middleware('can:approve-finance');
-        Route::post('/corridors/{id}/sandbox-test', [TransferRegistryController::class, 'recordSandboxTest'])->middleware('can:approve-finance');
-        Route::post('/corridors/{id}/suspend', [TransferRegistryController::class, 'suspendCorridor'])->middleware('can:approve-finance');
+        Route::post('/corridors/{id}/approve-sandbox', [TransferRegistryController::class, 'approveSandbox']);
+        Route::post('/corridors/{id}/sandbox-test', [TransferRegistryController::class, 'recordSandboxTest']);
+        Route::post('/corridors/{id}/suspend', [TransferRegistryController::class, 'suspendCorridor']);
     });
 ''', encoding='utf-8')
 

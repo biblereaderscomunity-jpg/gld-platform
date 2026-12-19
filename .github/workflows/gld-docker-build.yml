@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - gld-consolidation
+      - gld-transfer-international-preparation
     paths:
       - 'Dockerfile'
       - 'overrides/**'
@@ -15,9 +16,10 @@ on:
       - '.github/workflows/gld-docker-build.yml'
   pull_request:
     branches:
-      - main
+      - gld-consolidation
     paths:
       - 'Dockerfile'
+      - 'overrides/**'
       - 'GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip'
       - 'composer.lock'
       - 'package-lock.json'

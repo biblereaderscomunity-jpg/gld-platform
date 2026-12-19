@@ -37,7 +37,7 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:28px 0;font-size:.9rem}footer a{
 </style>
 </head>
 <body>
-<header><div class="wrap top"><a class="brand" href="/info" style="text-decoration:none">GLD INFO<small>GOD'S LIFE DEMONSTRATION</small></a><nav aria-label="Navigation principale"><a href="#actualites">Actualités</a><a href="#missions">Missions</a><a href="#temoignages">Témoignages</a><a href="#evenements">Événements</a><a href="#apropos">À propos</a></nav></div></header>
+<header><div class="wrap top"><a class="brand" href="/info" style="text-decoration:none">GLD INFO<small>GOD'S LIFE DEMONSTRATION</small></a><nav aria-label="Navigation principale"><a href="#actualites">Actualités</a><a href="#missions">Missions</a><a href="#temoignages">Témoignages</a><a href="#evenements">Événements</a><a href="/a-propos">À propos</a></nav></div></header>
 <section class="hero"><div class="wrap"><div class="kicker">ANNONCE • TRANSFORMATION • MISSION</div><h1>GLD INFO — RESTER INFORMÉ</h1><p>Suivez les nouvelles, les initiatives, les témoignages et les activités de God's Life Demonstration à travers les pays.</p><div class="hero-actions"><a class="btn" href="#actualites">Découvrir les actualités</a><a class="btn alt" href="/welcome">Découvrir GLD</a></div></div></section>
 <main class="wrap">
 <section id="actualites"><div class="section-head"><div><h2>Actualités GLD</h2><p>Les informations officielles de la mission.</p></div></div><div id="gld-info-news" class="grid"><div class="notice">Chargement des actualités publiées…</div></div></section>

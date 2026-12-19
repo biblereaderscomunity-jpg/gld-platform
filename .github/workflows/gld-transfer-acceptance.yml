@@ -1,0 +1,253 @@
+name: GLD Transfer Acceptance Tests
+
+on:
+  push:
+    branches:
+      - gld-transfer-international-preparation
+    paths:
+      - 'Dockerfile'
+      - 'overrides/gld_transfer_registry.py'
+      - 'overrides/gld_transfer_registry_ui.py'
+      - 'overrides/gld_unified_navigation.py'
+      - '.github/workflows/gld-transfer-acceptance.yml'
+  pull_request:
+    branches:
+      - gld-consolidation
+    paths:
+      - 'Dockerfile'
+      - 'overrides/gld_transfer_registry.py'
+      - 'overrides/gld_transfer_registry_ui.py'
+      - 'overrides/gld_unified_navigation.py'
+      - '.github/workflows/gld-transfer-acceptance.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gld-transfer-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  transfer-acceptance:
+    name: GLD contribution registry acceptance (temporary PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: gld_transfer_clean
+          POSTGRES_USER: gld_test
+          POSTGRES_PASSWORD: gld_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gld_test -d gld_transfer_clean"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout preparation branch
+        uses: actions/checkout@v4
+        with:
+          ref: gld-transfer-international-preparation
+
+      - name: Build runtime image for tests only
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          push: false
+          load: true
+          tags: gld-platform:transfer-acceptance
+
+      - name: Create isolated upgrade-test database
+        env:
+          PGPASSWORD: gld_test_password
+        run: |
+          set -euo pipefail
+          psql -h 127.0.0.1 -U gld_test -d gld_transfer_clean -c "CREATE DATABASE gld_transfer_upgrade;"
+
+      - name: Test clean install and additive upgrade migrations
+        env:
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+        run: |
+          set -euo pipefail
+          IMAGE=gld-platform:transfer-acceptance
+          COMMON_ENV="--network host -e APP_ENV=testing -e APP_DEBUG=false -e APP_KEY=$APP_KEY -e DB_CONNECTION=pgsql -e DB_HOST=127.0.0.1 -e DB_PORT=5432 -e DB_USERNAME=gld_test -e DB_PASSWORD=gld_test_password -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync"
+
+          # Clean-install path: all GLD and Transfer migrations against an empty temporary DB.
+          docker run --rm --network host --entrypoint php \
+            -e APP_ENV=testing -e APP_KEY="$APP_KEY" \
+            -e DB_CONNECTION=pgsql -e DB_HOST=127.0.0.1 -e DB_PORT=5432 \
+            -e DB_DATABASE=gld_transfer_clean -e DB_USERNAME=gld_test -e DB_PASSWORD=gld_test_password \
+            -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync \
+            "$IMAGE" artisan migrate:fresh --force
+
+          # Upgrade path: build the existing GLD schema without Transfer migrations, then apply them incrementally.
+          docker run --rm --network host --entrypoint sh \
+            -e APP_ENV=testing -e APP_KEY="$APP_KEY" \
+            -e DB_CONNECTION=pgsql -e DB_HOST=127.0.0.1 -e DB_PORT=5432 \
+            -e DB_DATABASE=gld_transfer_upgrade -e DB_USERNAME=gld_test -e DB_PASSWORD=gld_test_password \
+            -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync \
+            "$IMAGE" -lc '
+              set -eu
+              mkdir -p /tmp/gld-transfer-migrations
+              mv database/migrations/2026_12_15_120000_create_gld_transfer_registry_tables.php /tmp/gld-transfer-migrations/
+              mv database/migrations/2026_12_18_120000_add_gld_transfer_permissions.php /tmp/gld-transfer-migrations/
+              php artisan migrate:fresh --force
+              mv /tmp/gld-transfer-migrations/2026_12_15_120000_create_gld_transfer_registry_tables.php database/migrations/
+              mv /tmp/gld-transfer-migrations/2026_12_18_120000_add_gld_transfer_permissions.php database/migrations/
+              php artisan migrate --force
+            '
+
+          # Assert the new schema and all seven dedicated permission codes exist in both databases.
+          for DB in gld_transfer_clean gld_transfer_upgrade; do
+            docker run --rm --network host --entrypoint php \
+              -e APP_ENV=testing -e APP_KEY="$APP_KEY" \
+              -e DB_CONNECTION=pgsql -e DB_HOST=127.0.0.1 -e DB_PORT=5432 \
+              -e DB_DATABASE="$DB" -e DB_USERNAME=gld_test -e DB_PASSWORD=gld_test_password \
+              -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync \
+              "$IMAGE" -r '
+                require "vendor/autoload.php";
+                $app = require "bootstrap/app.php";
+                $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+                foreach (["transfer_providers", "transfer_corridors", "transfer_registry_audits"] as $table) {
+                    if (!Illuminate\Support\Facades\Schema::hasTable($table)) {
+                        fwrite(STDERR, "Missing table: $table\n"); exit(1);
+                    }
+                }
+                $expected = ["transfer.providers.view","transfer.providers.manage","transfer.providers.verify","transfer.corridors.view","transfer.corridors.manage","transfer.corridors.approve","transfer.audit.view"];
+                $count = Illuminate\Support\Facades\DB::table("permissions")->whereIn("code", $expected)->count();
+                if ($count !== 7) { fwrite(STDERR, "Expected 7 GLD contribution permissions, found $count\n"); exit(1); }
+                echo "Schema and seven permissions verified.\n";
+              '
+          done
+
+      - name: Verify protected GLD contribution registry routes and access guard
+        run: |
+          set -euo pipefail
+          docker run --rm --network host --entrypoint php \
+            -e APP_ENV=testing -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
+            -e DB_CONNECTION=pgsql -e DB_HOST=127.0.0.1 -e DB_PORT=5432 \
+            -e DB_DATABASE=gld_transfer_clean -e DB_USERNAME=gld_test -e DB_PASSWORD=gld_test_password \
+            -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync \
+            gld-platform:transfer-acceptance artisan route:list --json > "$RUNNER_TEMP/gld-transfer-routes.json"
+
+          python3 - "$RUNNER_TEMP/gld-transfer-routes.json" <<'PY'
+          import json, sys
+          routes=json.load(open(sys.argv[1],encoding="utf-8"))
+          expected={
+            ("GET","api/v1/admin/transfer-registry/providers"),
+            ("POST","api/v1/admin/transfer-registry/providers"),
+            ("PATCH","api/v1/admin/transfer-registry/providers/{id}"),
+            ("POST","api/v1/admin/transfer-registry/providers/{id}/verify"),
+            ("POST","api/v1/admin/transfer-registry/providers/{id}/suspend"),
+            ("GET","api/v1/admin/transfer-registry/corridors"),
+            ("POST","api/v1/admin/transfer-registry/corridors"),
+            ("POST","api/v1/admin/transfer-registry/corridors/{id}/approve-sandbox"),
+            ("POST","api/v1/admin/transfer-registry/corridors/{id}/sandbox-test"),
+            ("POST","api/v1/admin/transfer-registry/corridors/{id}/suspend"),
+            ("GET","api/v1/admin/transfer-registry/audits"),
+          }
+          actual=set()
+          for route in routes:
+            for method in str(route.get("method","")).split("|"):
+              actual.add((method,str(route.get("uri","")).lstrip("/")))
+          missing=sorted(expected-actual)
+          if missing:
+            raise SystemExit("Missing Transfer routes: "+repr(missing))
+          print(f"Validated all {len(expected)} protected GLD contribution routes.")
+          PY
+
+          grep -F "where('user_assignments.is_active', true)" overrides/gld_transfer_registry.py
+          grep -F "where('user_assignments.is_global_scope', true)" overrides/gld_transfer_registry.py
+          grep -F "user_assignments.starts_at" overrides/gld_transfer_registry.py
+          grep -F "user_assignments.ends_at" overrides/gld_transfer_registry.py
+          grep -F 'abort_unless($allowed, 403' overrides/gld_transfer_registry.py
+          grep -F "Rule::in(['gld_contribution'])" overrides/gld_transfer_registry.py
+          if grep -Eiq "p2p_remittance|Transfert entre personnes" overrides/gld_transfer_registry.py overrides/gld_transfer_registry_ui.py overrides/gld_transfer_public.py; then
+            echo "P2P functionality must not exist in GLD Transfer." >&2
+            exit 1
+          fi
+          grep -F "gldTransferRegistryAccessProbe" overrides/gld_transfer_registry_ui.py
+          grep -F "popstate" overrides/gld_transfer_registry_ui.py
+          echo "GLD contribution access guard and dashboard navigation safeguards verified."
+
+      - name: Exercise real HTTP 401 and 403 authorization responses
+        env:
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+        run: |
+          set -euo pipefail
+          IMAGE=gld-platform:transfer-acceptance
+          docker run -d --name gld-transfer-http-probe --network host --entrypoint sh \
+            -e APP_ENV=testing -e APP_DEBUG=false -e APP_KEY="$APP_KEY" \
+            -e DB_CONNECTION=pgsql -e DB_HOST=127.0.0.1 -e DB_PORT=5432 \
+            -e DB_DATABASE=gld_transfer_clean -e DB_USERNAME=gld_test -e DB_PASSWORD=gld_test_password \
+            -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync \
+            "$IMAGE" -lc 'php artisan serve --host=0.0.0.0 --port=8080'
+          cleanup() { docker rm -f gld-transfer-http-probe >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+
+          URL=http://127.0.0.1:8080/api/v1/admin/transfer-registry/providers
+          for attempt in $(seq 1 30); do
+            if curl --silent --output /dev/null "$URL"; then break; fi
+            sleep 2
+          done
+
+          unauth_status=$(curl --silent --output /tmp/gld-unauth.json --write-out '%{http_code}' \
+            -H 'Accept: application/json' "$URL")
+          test "$unauth_status" = "401" || {
+            echo "Expected unauthenticated HTTP 401, got $unauth_status" >&2
+            cat /tmp/gld-unauth.json >&2
+            exit 1
+          }
+
+          # Create an isolated user with no user_assignments and a short-lived Sanctum token.
+          # The user is inserted from the actual test schema, so no production identity is used.
+          token=$(docker exec gld-transfer-http-probe php -r '
+            require "vendor/autoload.php";
+            $app = require "bootstrap/app.php";
+            $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+            $schema = Illuminate\Support\Facades\Schema::getColumns("users");
+            $values = [];
+            foreach ($schema as $column) {
+                $name = $column["name"];
+                if ($name === "id" || $column["auto_increment"] || $column["default"] !== null || $column["nullable"]) continue;
+                $type = strtolower($column["type"]);
+                if ($name === "email") $value = "gld-http-probe@example.invalid";
+                elseif (str_contains($name, "password")) $value = password_hash("probe-only-password", PASSWORD_BCRYPT);
+                elseif (str_contains($name, "name")) $value = "GLD HTTP Probe";
+                elseif (str_contains($name, "active") || str_contains($name, "enabled")) $value = true;
+                elseif (str_contains($name, "_at") || str_contains($type, "timestamp") || $type === "date") $value = now();
+                elseif (str_contains($type, "bool")) $value = false;
+                elseif (str_contains($type, "int") || str_contains($type, "numeric")) $value = 1;
+                elseif (str_contains($type, "json")) $value = "{}";
+                elseif ($type === "uuid") $value = "00000000-0000-4000-8000-000000000001";
+                elseif (str_contains($type, "char") || str_contains($type, "text")) $value = "probe";
+                else throw new RuntimeException("Unmapped required users column: ".$name." (".$type.")");
+                $values[$name] = $value;
+            }
+            $id = Illuminate\Support\Facades\DB::table("users")->insertGetId($values);
+            $plain = "gld-http-probe-secret";
+            $tokenId = Illuminate\Support\Facades\DB::table("personal_access_tokens")->insertGetId([
+                "tokenable_type" => "App".chr(92)."Models".chr(92)."User",
+                "tokenable_id" => $id,
+                "name" => "GLD isolated HTTP authorization probe",
+                "token" => hash("sha256", $plain),
+                "abilities" => json_encode(["*"]),
+                "created_at" => now(),
+                "updated_at" => now()
+            ]);
+            echo $tokenId."|".$plain;
+          ')
+
+          auth_status=$(curl --silent --output /tmp/gld-auth-forbidden.json --write-out '%{http_code}' \
+            -H 'Accept: application/json' -H "Authorization: Bearer $token" "$URL")
+          test "$auth_status" = "403" || {
+            echo "Expected authenticated-but-unassigned HTTP 403, got $auth_status" >&2
+            cat /tmp/gld-auth-forbidden.json >&2
+            exit 1
+          }
+          echo "Real HTTP authorization verified: unauthenticated=401; authenticated without GLD assignment=403."
