@@ -77,8 +77,8 @@ view = root / "resources/views/dashboard.blade.php"
 if not view.is_file():
     raise SystemExit("GLD applications: dashboard view is missing.")
 source = view.read_text(encoding="utf-8")
-old_field = re.compile(r'name=\\?"launch_url\\?"\\s+type=\\?"url\\?"\\s+maxlength=\\?"2048\\?"')
-new_field = re.compile(r'name=\\?"launch_url\\?"\\s+type=\\?"text\\?"\\s+inputmode=\\?"url\\?"')
+old_field = re.compile(r'name=\\?"launch_url\\?"\s+type=\\?"url\\?"\s+maxlength=\\?"2048\\?"')
+new_field = re.compile(r'name=\\?"launch_url\\?"\s+type=\\?"text\\?"\s+inputmode=\\?"url\\?"')
 source, changed = old_field.subn('name="launch_url" type="text" inputmode="url" placeholder="/info ou https://exemple.org" maxlength="2048"', source, count=1)
 if changed:
     view.write_text(source, encoding="utf-8")
