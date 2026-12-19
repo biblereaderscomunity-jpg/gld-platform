@@ -22,15 +22,7 @@ navigation = """<nav class="gld-global-nav" aria-label="Navigation générale GL
 <a href="/missions" data-gld-nav="missions">Missions</a>
 <a href="/projets" data-gld-nav="projects">Projets</a>
 <a href="/ressources" data-gld-nav="resources">Ressources</a>
-<details class="gld-nav-menu">
-<summary>Participer</summary>
-<div class="gld-nav-submenu">
-<a href="/contribuer#proposer">Proposer une idée / s’engager</a>
-<a href="/contribuer#contribution-financiere">Participer financièrement</a>
-<a href="/transfer">Applications de contribution</a>
-<a href="/transfer#applications">Moyens de contribution</a>
-</div>
-</details>
+<a href="/contribuer" data-gld-nav="participate">Participer</a>
 </nav>"""
 patch = r"""
 <style id="gld-global-navigation-style">
