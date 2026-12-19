@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             CorePermissionSeeder::class,
             Step18To23PermissionSeeder::class,
             GldInternationalAdminSeeder::class,
+            GldDigitalApplicationCatalogSeeder::class,
         ]);
     }
 }
