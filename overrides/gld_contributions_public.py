@@ -40,9 +40,9 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
 <section class="hero"><div class="wrap"><div class="eyebrow">ANNONCE • TRANSFORMATION • MISSION</div><h1>Ensemble, faisons avancer la mission.</h1><p>La contribution à GLD commence par une volonté de servir, une idée, une compétence ou un engagement concret. Présentez-nous votre proposition : l’équipe GLD l’examinera et vous répondra.</p></div></section>
 <main class="wrap">
 <section class="participation-paths" aria-label="Façons de participer à GLD">
-<div class="participation-choice"><h2>Proposer une idée ou s’engager</h2><p>Partagez une initiative, vos compétences, votre temps ou votre volonté de servir dans une mission ou un projet.</p><a href="#proposer">Présenter ma proposition</a></div>
-<div class="participation-choice" id="contribution-financiere"><h2>Participer financièrement</h2><p>Soutenez les missions et projets GLD par une contribution destinée à l’organisation. Les modalités officielles seront communiquées dès leur validation.</p><a href="/transfer#contributions">Voir les informations sur les contributions</a></div>
-<div class="participation-choice"><h2>Applications de contribution</h2><p>Accédez aux informations sur les parcours de transfert et les prestataires qui seront vérifiés pour chaque pays.</p><a href="/transfer#applications">Découvrir les moyens de contribution</a></div>
+<div class="participation-choice"><h2>1. Envoyer ma proposition</h2><p>Partagez une idée, un projet, vos compétences ou votre volonté de servir dans une mission GLD.</p><a href="#proposer">Envoyer ma proposition →</a></div>
+<div class="participation-choice"><h2>2. Envoyer ma contribution</h2><p>Soutenez financièrement les missions et projets GLD. Les applications de transfert et les moyens disponibles sont regroupés dans cette rubrique.</p><a href="#envoyer-contribution">Envoyer ma contribution →</a></div>
+<div class="participation-choice"><h2>3. Participer aux activités et aux missions</h2><p>Découvrez comment vous engager, mettre vos compétences au service de GLD et rejoindre ses activités.</p><a href="#engagement">Découvrir comment participer →</a></div>
 </section>
 <div class="layout">
 <section class="panel" id="proposer"><h2>Exprimer votre intérêt</h2><p class="intro">Ce formulaire vous permet de présenter une proposition de participation à la mission GLD.</p>
@@ -170,6 +170,35 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
 </script>
 </body></html>
 """, encoding='utf-8')
+# Keep every participation path on the same page. Transfer applications are part of financial contribution.
+participation_view = view.read_text(encoding='utf-8')
+financial_section = """
+<section class="panel" id="envoyer-contribution" style="margin:22px 0">
+<h2>Envoyer ma contribution</h2>
+<p class="intro">Votre contribution financière soutient les missions et projets officiels de God's Life Demonstration. Les moyens de transfert seront affichés ici, au même endroit, dès que leur disponibilité et leurs autorisations auront été vérifiées.</p>
+<div class="areas">
+<div class="area"><b>Applications de transfert</b><span class="small">Les applications et prestataires autorisés seront présentés ici selon le pays concerné.</span></div>
+<div class="area"><b>Moyens de contribution</b><span class="small">Les devises, frais, taux, délais et instructions seront clairement indiqués avant toute contribution.</span></div>
+</div>
+<div class="side-note"><strong>Phase préparatoire — aucun paiement n'est actuellement ouvert.</strong><p class="small">N'envoyez pas d'argent et ne communiquez aucun code PIN, mot de passe ou donnée bancaire à une personne prétendant recevoir une contribution pour GLD. Les liens officiels seront publiés après vérification des prestataires et des conditions légales dans chaque pays.</p></div>
+</section>
+<section class="panel" id="engagement" style="margin:22px 0">
+<h2>Participer aux activités et aux missions</h2>
+<p class="intro">Vous pouvez proposer votre temps, vos compétences ou votre expérience pour contribuer aux activités de GLD.</p>
+<div class="areas">
+<div class="area"><b>Missions</b><span class="small">Évangélisation, enseignement biblique et accompagnement.</span></div>
+<div class="area"><b>Projets et activités</b><span class="small">Initiatives locales, collaboration et réalisation de projets.</span></div>
+<div class="area"><b>Formation et mentorat</b><span class="small">Transmettre des connaissances et accompagner d'autres personnes.</span></div>
+<div class="area"><b>Compétences et services</b><span class="small">Communication, numérique, administration et expertise.</span></div>
+</div>
+<a href="#proposer" style="color:#1e5aa8;font-weight:800;text-decoration:none">Présenter ma proposition →</a>
+</section>
+"""
+if "</main>" not in participation_view:
+    raise SystemExit("GLD participation page closing main element not found.")
+participation_view = participation_view.replace("</main>", financial_section + "</main>", 1)
+view.write_text(participation_view, encoding='utf-8')
+
 # Add the participation route to the existing public portal navigation and application grid.
 portal = root / 'resources/views/gld-portal.blade.php'
 if portal.exists():
