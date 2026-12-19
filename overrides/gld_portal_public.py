@@ -6,6 +6,27 @@ source = web.read_text(encoding='utf-8')
 if "name('gld.portal')" not in source:
     web.write_text(source.rstrip() + "\n\nRoute::view('/portail', 'gld-portal')->name('gld.portal');\n", encoding='utf-8')
 
+api = root / 'routes/api.php'
+api_source = api.read_text(encoding='utf-8')
+route = r"""
+Route::get('/v1/public/digital-applications', function () {
+    $applications = \\App\\Models\\DigitalApplication::query()
+        ->where('status', 'published')
+        ->where('access_type', 'public')
+        ->whereIn('launch_mode', ['internal', 'external'])
+        ->orderBy('sort_order')
+        ->get(['slug', 'name', 'description', 'category', 'access_type', 'launch_mode', 'launch_url', 'is_featured']);
+    return response()->json(['data' => $applications]);
+});
+"""
+if "get('/v1/public/digital-applications'" not in api_source:
+    auth_anchor = "Route::middleware('auth:sanctum')"
+    if auth_anchor in api_source:
+        api_source = api_source.replace(auth_anchor, route + "\\n" + auth_anchor, 1)
+    else:
+        api_source = api_source.rstrip() + "\\n" + route
+    api.write_text(api_source, encoding='utf-8')
+
 view = root / 'resources/views/gld-portal.blade.php'
 view.parent.mkdir(parents=True, exist_ok=True)
 view.write_text(r"""<!doctype html>
