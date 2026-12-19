@@ -45,7 +45,7 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
 <div class="participation-choice"><h2>3. Participer aux activités et aux missions</h2><p>Découvrez comment vous engager, mettre vos compétences au service de GLD et rejoindre ses activités.</p><a href="#engagement">Découvrir comment participer →</a></div>
 </section>
 <div class="layout">
-<section class="panel" id="proposer"><h2>Exprimer votre intérêt</h2><p class="intro">Ce formulaire vous permet de présenter une proposition de participation à la mission GLD.</p>
+<section class="panel" id="proposer"><h2>Écrire un message privé à la Direction GLD</h2><p class="intro">Cet espace ouvre un échange privé avec l’équipe GLD. Écrivez votre premier message : dès son envoi, votre conversation s’ouvrira ici automatiquement. Pour une demande Airtel Money, les coordonnées de réception vous seront communiquées dans cet échange, jamais sur la page publique.</p>
 <div class="areas">
 <div class="area"><b>Missions</b><span class="small">Évangélisation, enseignement biblique et accompagnement.</span></div>
 <div class="area"><b>Projets</b><span class="small">Initiatives locales, développement et réalisation de projets.</span></div>
@@ -67,7 +67,7 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
 <div class="hp" aria-hidden="true"><label for="website">Ne pas remplir</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 <input type="hidden" name="preferred_language" value="fr">
 <div class="field"><label class="check"><input type="checkbox" name="privacy_consent" value="1" required><span>J’accepte que les informations fournies soient utilisées par l’équipe GLD uniquement pour examiner cette proposition et me recontacter à ce sujet. *</span></label></div>
-<button class="submit" id="submitButton" type="submit">Envoyer ma proposition</button>
+<button class="submit" id="submitButton" type="submit">Envoyer à la Direction et ouvrir mon échange privé</button>
 <p class="small">Les champs marqués d’un astérisque sont obligatoires. N’envoyez pas d’informations sensibles.</p>
 <div class="result" id="formResult" role="status" aria-live="polite"></div>
 </form>
@@ -125,7 +125,7 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}footer a{
    const ref=document.createElement('p');ref.textContent='Référence : '+(data.reference||'GLD');
    const code=document.createElement('p');code.textContent='Code privé de suivi : '+(data.conversation_token||'');
    const note=document.createElement('p');note.textContent='Conservez cette référence et ce code en lieu sûr. Le code privé permet de poursuivre les échanges avec GLD. Il ne sera plus affiché après fermeture de cette page.';
-   result.append(title,ref,code,note);form.reset();button.textContent='Proposition envoyée';
+   result.append(title,ref,code,note);form.reset();button.textContent='Message envoyé';\n   if(data.reference && data.conversation_token){resumeForm.elements.reference.value=data.reference;resumeForm.elements.token.value=data.conversation_token;try{await fetchConversation();conversationArea.scrollIntoView({behavior:'smooth',block:'start'});}catch(chatError){showConversationError('Votre message est bien transmis à GLD. Pour ouvrir le fil privé, utilisez la référence et le code affichés ci-dessus. '+chatError.message);}}
   }catch(error){message(error.message,true);button.disabled=false;button.textContent='Réessayer l’envoi';}
  });
  const resumeForm=document.getElementById('resumeForm'),conversationArea=document.getElementById('conversationArea'),conversationMessages=document.getElementById('conversationMessages'),conversationError=document.getElementById('conversationError'),visitorReplyForm=document.getElementById('visitorReplyForm');
