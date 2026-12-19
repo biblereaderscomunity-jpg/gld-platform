@@ -398,9 +398,21 @@ class TransferRegistryController extends Controller
     {
         $this->authorizeTransfer($request, 'transfer.corridors.approve');
         $record = DB::table('transfer_corridors')->where('id', $id)->first() ?? abort(404);
+        abort_unless($record->status === 'blocked', 409, 'Seul un parcours bloqué peut être soumis à une nouvelle approbation sandbox.');
         abort_unless((int) $record->created_by !== (int) $request->user()->id, 403, 'L’approbation doit être effectuée par un administrateur différent du créateur.');
         $provider = $this->provider((int) $record->provider_id);
-        abort_unless($provider->status === 'verified' && $provider->contract_status === 'signed' && $provider->contract_expires_at >= now()->toDateString(), 422, 'Le prestataire ou son contrat n’est pas valide.');
+        abort_unless(
+            $provider->status === 'verified'
+            && $provider->license_status === 'active'
+            && $provider->license_expires_at
+            && $provider->license_expires_at >= now()->toDateString()
+            && $provider->official_evidence_url
+            && $provider->contract_status === 'signed'
+            && $provider->contract_expires_at
+            && $provider->contract_expires_at >= now()->toDateString(),
+            422,
+            'La licence, la preuve officielle ou le contrat du prestataire n’est pas valide.'
+        );
         $data = $request->validate([
             'both_sides_authorized' => ['accepted'],
             'fees_disclosed' => ['accepted'],
@@ -435,6 +447,18 @@ class TransferRegistryController extends Controller
         $this->authorizeTransfer($request, 'transfer.corridors.approve');
         $record = DB::table('transfer_corridors')->where('id', $id)->first() ?? abort(404);
         abort_unless($record->status === 'approved_for_sandbox', 409, 'Le parcours de contribution doit être approuvé pour les tests sandbox.');
+        $provider = $this->provider((int) $record->provider_id);
+        abort_unless(
+            $provider->status === 'verified'
+            && $provider->license_status === 'active'
+            && $provider->license_expires_at
+            && $provider->license_expires_at >= now()->toDateString()
+            && $provider->contract_status === 'signed'
+            && $provider->contract_expires_at
+            && $provider->contract_expires_at >= now()->toDateString(),
+            422,
+            'Le prestataire, sa licence ou son contrat n’est plus valide pour un test sandbox.'
+        );
         $data = $request->validate(['test_reference' => ['required', 'string', 'max:180'], 'result' => ['required', Rule::in(['passed', 'failed'])], 'notes' => ['required', 'string', 'max:3000']]);
         $before = $record->status;
         $status = $data['result'] === 'passed' ? 'sandbox_testing' : 'blocked';
