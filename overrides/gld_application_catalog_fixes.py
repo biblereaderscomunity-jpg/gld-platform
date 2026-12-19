@@ -63,7 +63,7 @@ if staff_filter not in source:
 access_field = "'access_type' => $app->access_type,"
 if access_field not in source:
     anchor = "'launch_mode' => $app->launch_mode,"
-    if source.count(anchor) != 1:
+    if source.count(anchor) < 1:
         raise SystemExit("GLD applications: public catalogue response anchor not found.")
     source = source.replace(anchor, anchor + "\n                    " + access_field, 1)
 public_controller.write_text(source, encoding="utf-8")
