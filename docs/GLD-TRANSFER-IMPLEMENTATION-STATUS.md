@@ -7,48 +7,52 @@ GLD Transfer est exclusivement destiné aux contributions financières à God's 
 ## Architecture préparée
 
 - Modèle international multi-pays et multi-devises pour les contributions destinées à GLD.
-- Registre administratif des prestataires de paiement, licences, contrats, moyens de contribution et vérifications.
-- Parcours de contribution bloqués par défaut.
-- Permissions dédiées aux administrateurs internationaux.
-- Vérification et approbation par des administrateurs distincts.
+- Registre administratif des prestataires de paiement, licences, contrats et parcours de contribution.
+- Parcours bloqués par défaut ; aucune activation de paiement réel dans cette phase.
+- Permissions dédiées aux administrateurs internationaux et vérification distincte du créateur.
 - Journal d'audit des actions administratives.
-- Séparation stricte entre contributions GLD et autres opérations financières.
+- Séparation des contributions GLD et des autres opérations financières.
 
-## Sécurité et limites actuelles
+## Vérifications automatisées
 
-- Aucun paiement réel n'est activé.
-- Aucun prestataire ou moyen de paiement n'est présenté comme disponible avant vérification de licence, contrat et essais requis.
-- Aucun argent de contributeur n'est conservé ou transféré par GLD dans cette phase.
-- Aucune migration n'a été exécutée sur PostgreSQL de production.
-- Ne pas réinitialiser PostgreSQL, ne pas modifier le ZIP original et ne pas déployer cette branche sans validation explicite.
-- Les essais automatisés utilisent uniquement des bases PostgreSQL temporaires.
+Commit contrôlé : `8f9047907c5a620f22ce11b104401be1e60f5f03`.
+
+- Construction de l'image Docker pour validation, sans publication ni déploiement : réussie (run GitHub Actions #169).
+- Installation neuve et migrations sur PostgreSQL temporaire : réussies.
+- Mise à niveau additive sur une base temporaire : réussie.
+- Présence des trois tables du registre et des sept permissions dédiées : vérifiée.
+- Présence des routes protégées du registre : vérifiée.
+- Contrôles d'accès HTTP réels : non authentifié = 401 ; utilisateur authentifié sans affectation GLD = 403 ; réussis (run #43).
+- Nettoyage des conteneurs de test : terminé.
+
+Ces essais utilisent uniquement des bases et identités temporaires. Ils ne touchent pas à PostgreSQL de production.
+
+## Limites avant toute mise en production
+
+- Les pages publiques et le tableau de bord doivent encore être vérifiés dans un navigateur réel.
+- Les règles juridiques, licences, contrats, frais et conditions doivent être confirmés pays par pays avant toute activation.
+- Aucun prestataire, pays, tarif ou moyen de paiement n'est déclaré actif.
+- Aucun paiement réel, encaissement ou transfert de fonds n'est disponible.
+- Ne pas exécuter de migration sur PostgreSQL de production, ne pas modifier le ZIP original et ne pas déployer cette branche sans validation explicite.
 
 ## Navigation publique préparée
 
-- « À propos » présente brièvement GLD, sa vision, sa mission et ses objectifs.
-- « Participer » permet de proposer une idée ou un engagement, de participer financièrement, et d'accéder aux informations sur GLD Transfer.
-- GLD Transfer est présenté comme un moyen de contribuer financièrement à GLD depuis différents pays.
-- Les liens vers des applications ou prestataires de paiement restent informatifs et inactifs jusqu'à validation.
+- « À propos » présente la vision, la mission et les objectifs de GLD.
+- « Participer » distingue proposition d'engagement, contribution financière et informations sur les moyens de contribution.
+- GLD Transfer présente uniquement les contributions destinées à GLD ; aucun lien de paiement n'est actif.
 
 ## Permissions dédiées
 
 - `transfer.providers.view`
 - `transfer.providers.manage`
 - `transfer.providers.verify`
-- `transfer.corridors.view` (nom technique historique du registre des parcours)
+- `transfer.corridors.view`
 - `transfer.corridors.manage`
 - `transfer.corridors.approve`
 - `transfer.audit.view`
 
-Les permissions historiques contenant le mot « corridors » sont conservées pour compatibilité interne dans cette branche ; elles désignent uniquement les parcours de contribution GLD, jamais des transferts entre particuliers.
-
-## Vérifications encore nécessaires
-
-- Compilation Docker et tests d'acceptation sur PostgreSQL temporaire : réussis sur le commit `b670cda` (18 décembre 2026).
-- Les tests HTTP réels d'autorisation (notamment les réponses 401/403) restent à ajouter et à exécuter sur une base temporaire ; les contrôles actuels de permission sont statiques.
-- Vérifier les vues publiques et le tableau de bord en navigateur avant toute intégration.
-- Obtenir les validations juridiques, licences et contrats avant toute activation.
+Les noms techniques historiques contenant « corridors » désignent les parcours de contribution GLD, jamais des transferts entre particuliers.
 
 ## Production
 
-La branche de préparation et sa PR restent séparées de la branche de production `gld-consolidation`. Aucune modification Railway ou PostgreSQL de production n'est demandée par cette étape.
+La demande de fusion reste une demande de préparation distincte de `gld-consolidation`. Aucun changement Railway ni PostgreSQL de production n'a été effectué. La fusion et le déploiement restent suspendus jusqu'à la vérification visuelle et fonctionnelle des pages, afin de préserver le tableau de bord GLD actuellement fonctionnel.
