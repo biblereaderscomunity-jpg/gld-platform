@@ -1,0 +1,38 @@
+name: GLD CMS source inspection (isolated)
+on:
+  push:
+    branches:
+      - gld-cms-source-inspection
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gld-consolidation
+      - name: Extract original archive without modifying it
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gld audit-source
+          unzip -q GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip -d /tmp/gld
+          ROOT="$(dirname "$(find /tmp/gld -type f -name artisan -print -quit)")"
+          test -f "$ROOT/routes/web.php"
+          cp -a "$ROOT/app" audit-source/
+          cp -a "$ROOT/routes" audit-source/
+          cp -a "$ROOT/resources" audit-source/
+          cp -a "$ROOT/database/migrations" audit-source/database-migrations
+          cp -a "$ROOT/database/seeders" audit-source/database-seeders 2>/dev/null || true
+          cp -a overrides audit-source/
+          cp "$ROOT/composer.json" audit-source/ 2>/dev/null || true
+          find audit-source -type f | sort > audit-source/FILE_INDEX.txt
+          echo "Laravel source root: $ROOT" > audit-source/README.txt
+          echo "Files: $(find audit-source -type f | wc -l)" >> audit-source/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gld-cms-source-inspection
+          path: audit-source/
+          if-no-files-found: error
+          retention-days: 7
