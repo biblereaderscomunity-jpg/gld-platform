@@ -69,7 +69,7 @@ if php.count(old) != 1:
     raise SystemExit("Endpoint catalogue inattendu; refus d'une modification approximative.")
 php = php.replace(old, new, 1)
 old_filter = "->when($r->filled('page'),fn($q)=>$q->where('page',$r->string('page')))->orderBy('page')->orderBy('source_text')->paginate(100);"
-new_filter = "->when($r->filled('page'),fn($q)=>$q->where(function($q)use($r){$page=$r->string('page');$q->where('page',$page)->orWhereIn('source_text',\\\\App\\\\Support\\\\SiteContentCatalog::sourcesForPage($page));}))->orderBy('page')->orderBy('source_text')->paginate(500);"
+new_filter = "->when($r->filled('page'),fn($q)=>$q->where(function($q)use($r){$page=$r->string('page');$q->where('page',$page)->orWhereIn('source_text',\\App\\Support\\SiteContentCatalog::sourcesForPage($page));}))->orderBy('page')->orderBy('source_text')->paginate(500);"
 if php.count(old_filter) != 1:
     raise SystemExit("Filtre de rubrique API introuvable ou ambigu.")
 php = php.replace(old_filter, new_filter, 1)
@@ -96,4 +96,4 @@ tmp = Path("/tmp/gld-cms-all-sections.js")
 tmp.write_text(scripts[0], encoding="utf-8")
 subprocess.run(["node", "--check", str(tmp)], check=True)
 view.write_text(ui, encoding="utf-8")
-print(f"CMS multi-rubriques corrigé: {len(pages)} textes classés dans {len(set(pages.values()))} rubriques.")
+print(f"CMS multi-rubriques corrigé: {len(pages)} textes classés dans {len({page for assigned in pages.values() for page in assigned})} rubriques.")
