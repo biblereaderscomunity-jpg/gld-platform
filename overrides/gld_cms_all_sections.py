@@ -34,11 +34,13 @@ for match in re.finditer(r"<section\b([^>]*)>(.*?)(?=<section\b|</main>)", templ
     section_id = ident.group(1).lower() if ident else ""
     page = page_by_section.get(section_id, "home")
     for text in extract_texts(body):
-        pages.setdefault(text, page)
+        pages.setdefault(text, [])
+        if page not in pages[text]:
+            pages[text].append(page)
 
 # Include non-section static shell text as home content, without overwriting a section's classification.
 for text in extract_texts(template.group(1)):
-    pages.setdefault(text, "home")
+    pages.setdefault(text, ["home"])
 if len(pages) < 30:
     raise SystemExit(f"Catalogue incomplet ({len(pages)} textes); aucune correction appliquée.")
 
@@ -48,12 +50,13 @@ def phpq(value):
 catalog = root / "app/Support/SiteContentCatalog.php"
 catalog.parent.mkdir(parents=True, exist_ok=True)
 all_values = ", ".join(phpq(x) for x in pages)
-page_values = ", ".join(phpq(k) + " => " + phpq(v) for k, v in pages.items())
+page_values = ", ".join(phpq(k) + " => [" + ", ".join(phpq(v) for v in values) + "]" for k, values in pages.items())
 catalog.write_text(
     "<?php\nnamespace App\\Support;\nfinal class SiteContentCatalog {\n"
     " public static function all(): array { return [" + all_values + "]; }\n"
     " public static function pages(): array { return [" + page_values + "]; }\n"
-    " public static function pageFor(string $source): ?string { return self::pages()[$source] ?? null; }\n"
+    " public static function pageFor(string $source): ?string { return self::pages()[$source][0] ?? null; }\n"
+    " public static function sourcesForPage(string $page): array { $out=[]; foreach (self::pages() as $source=>$pages) { if (in_array($page,$pages,true)) $out[]=$source; } return $out; }\n"
     "}\n",
     encoding="utf-8"
 )
@@ -65,6 +68,11 @@ new = "public function catalog() { return response()->json(['data'=>\\App\\Suppo
 if php.count(old) != 1:
     raise SystemExit("Endpoint catalogue inattendu; refus d'une modification approximative.")
 php = php.replace(old, new, 1)
+old_filter = "->when($r->filled('page'),fn($q)=>$q->where('page',$r->string('page')))->orderBy('page')->orderBy('source_text')->paginate(100);"
+new_filter = "->when($r->filled('page'),fn($q)=>$q->where(function($q)use($r){$page=$r->string('page');$q->where('page',$page)->orWhereIn('source_text',\\\\App\\\\Support\\\\SiteContentCatalog::sourcesForPage($page));}))->orderBy('page')->orderBy('source_text')->paginate(500);"
+if php.count(old_filter) != 1:
+    raise SystemExit("Filtre de rubrique API introuvable ou ambigu.")
+php = php.replace(old_filter, new_filter, 1)
 needle = "$d=$r->validate(['page'=>['required','string','max:80','regex:/^[a-z0-9_-]+$/'],'source_text'=>['required','string','max:600'],'locale'=>['required','string','regex:/^[a-z]{2}(-[A-Z]{2})?$/','max:10'],'content_value'=>['required','string','max:5000']]); return DB::transaction"
 replacement = "$d=$r->validate(['page'=>['required','string','max:80','regex:/^[a-z0-9_-]+$/'],'source_text'=>['required','string','max:600'],'locale'=>['required','string','regex:/^[a-z]{2}(-[A-Z]{2})?$/','max:10'],'content_value'=>['required','string','max:5000']]); $d['page']=\\App\\Support\\SiteContentCatalog::pageFor($d['source_text']) ?? $d['page']; return DB::transaction"
 if php.count(needle) != 1:
@@ -77,8 +85,8 @@ replacements = [
     ('<option value="contact">Contact</option></select>', '<option value="contact">Contact</option><option value="participation">Participation</option></select>'),
     ('let rows=[],catalog=[],saveTimer=null,saveBusy=false,selected=null;', 'let rows=[],catalog=[],catalogPages={},saveTimer=null,saveBusy=false,selected=null;'),
     ("async function loadCatalog(){try{const c=await call('/api/v1/admin/site-contents/catalog');catalog=c.data||[];$('gldCmsSourcePicker').innerHTML='<option value=\"\">Choisir un texte du catalogue…</option>'+catalog.map(t=>'<option value=\"'+escapeHtml(t)+'\">'+escapeHtml(t.length>100?t.slice(0,100)+'…':t)+'</option>').join('');}catch(e){$('gldCmsImportStatus').textContent=e.message;}}",
-     "function renderSourcePicker(){const page=$('gldCmsPage').value;const items=catalog.filter(t=>!page||catalogPages[t]===page);$('gldCmsSourcePicker').innerHTML='<option value=\"\">Choisir un texte du catalogue…</option>'+items.map(t=>'<option value=\"'+escapeHtml(t)+'\">'+escapeHtml(t.length>100?t.slice(0,100)+'…':t)+'</option>').join('');}\n async function loadCatalog(){try{const c=await call('/api/v1/admin/site-contents/catalog');catalog=c.data||[];catalogPages=c.pages||{};renderSourcePicker();}catch(e){$('gldCmsImportStatus').textContent=e.message;}}"),
-    ("{page:'home',locale:'fr',source_text,content_value:source_text}", "{page:catalogPages[source_text]||'home',locale:'fr',source_text,content_value:source_text}"),
+     "function renderSourcePicker(){const page=$('gldCmsPage').value;const items=catalog.filter(t=>!page||(catalogPages[t]||[]).includes(page));$('gldCmsSourcePicker').innerHTML='<option value=\"\">Choisir un texte du catalogue…</option>'+items.map(t=>'<option value=\"'+escapeHtml(t)+'\">'+escapeHtml(t.length>100?t.slice(0,100)+'…':t)+'</option>').join('');}\n async function loadCatalog(){try{const c=await call('/api/v1/admin/site-contents/catalog');catalog=c.data||[];catalogPages=c.pages||{};renderSourcePicker();}catch(e){$('gldCmsImportStatus').textContent=e.message;}}"),
+    ("{page:'home',locale:'fr',source_text,content_value:source_text}", "{page:(catalogPages[source_text]||['home'])[0],locale:'fr',source_text,content_value:source_text}"),
     ("$('gldCmsPage').onchange=async()=>{clearTimeout(saveTimer);await saveDraft(false);await load();};", "$('gldCmsPage').onchange=async()=>{clearTimeout(saveTimer);await saveDraft(false);renderSourcePicker();$('gldCmsSourcePicker').value='';await load();};"),
 ]
 scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", ui, re.S | re.I)
