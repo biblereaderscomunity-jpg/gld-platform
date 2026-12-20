@@ -1,0 +1,20 @@
+name: Inspect GLD CMS overlay
+on:
+  push:
+    branches: [gld-gallery-filter-fix]
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode CMS overlay for inspection
+        run: |
+          python3 - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+          p=Path("overrides/gld_public_content_cms.py.gz.b64")
+          s=gzip.decompress(base64.b64decode(p.read_bytes())).decode()
+          for i,line in enumerate(s.splitlines(),1):
+              if any(x in line.lower() for x in ("catalog", "source_text", "page", "locale", "site-contents")):
+                  print(f"{i}: {line}")
+          PY
