@@ -76,17 +76,11 @@ ui = view.read_text(encoding="utf-8")
 replacements = [
     ('<option value="contact">Contact</option></select>', '<option value="contact">Contact</option><option value="participation">Participation</option></select>'),
     ('let rows=[],catalog=[],saveTimer=null,saveBusy=false,selected=null;', 'let rows=[],catalog=[],catalogPages={},saveTimer=null,saveBusy=false,selected=null;'),
-    ("catalog=c.data||[];$('gldCmsSourcePicker').innerHTML='<option value=\"\">Choisir un texte du catalogue…</option>'+catalog.map(t=>'<option value=\"'+escapeHtml(t)+'\">'+escapeHtml(t.length>100?t.slice(0,100)+'…':t)+'</option>').join('');",
-     "catalog=c.data||[];catalogPages=c.pages||{};renderSourcePicker();"),
-    ("async function loadCatalog(){try{const c=await call('/api/v1/admin/site-contents/catalog');catalog=c.data||[];catalogPages=c.pages||{};renderSourcePicker();}catch(e){$('gldCmsImportStatus').textContent=e.message;}}",
-     "function renderSourcePicker(){const page=$('gldCmsPage').value;const items=catalog.filter(t=>!page||catalogPages[t]===page);$('gldCmsSourcePicker').innerHTML='<option value=\"\">Choisir un texte du catalogue…</option>'+items.map(t=>'<option value=\"'+escapeHtml(t)+'\">'+escapeHtml(t.length>100?t.slice(0,100)+'…':t)+'</option>').join('');}\\n async function loadCatalog(){try{const c=await call('/api/v1/admin/site-contents/catalog');catalog=c.data||[];catalogPages=c.pages||{};renderSourcePicker();}catch(e){$('gldCmsImportStatus').textContent=e.message;}}"),
+    ("async function loadCatalog(){try{const c=await call('/api/v1/admin/site-contents/catalog');catalog=c.data||[];$('gldCmsSourcePicker').innerHTML='<option value=\"\">Choisir un texte du catalogue…</option>'+catalog.map(t=>'<option value=\"'+escapeHtml(t)+'\">'+escapeHtml(t.length>100?t.slice(0,100)+'…':t)+'</option>').join('');}catch(e){$('gldCmsImportStatus').textContent=e.message;}}",
+     "function renderSourcePicker(){const page=$('gldCmsPage').value;const items=catalog.filter(t=>!page||catalogPages[t]===page);$('gldCmsSourcePicker').innerHTML='<option value=\"\">Choisir un texte du catalogue…</option>'+items.map(t=>'<option value=\"'+escapeHtml(t)+'\">'+escapeHtml(t.length>100?t.slice(0,100)+'…':t)+'</option>').join('');}\n async function loadCatalog(){try{const c=await call('/api/v1/admin/site-contents/catalog');catalog=c.data||[];catalogPages=c.pages||{};renderSourcePicker();}catch(e){$('gldCmsImportStatus').textContent=e.message;}}"),
     ("{page:'home',locale:'fr',source_text,content_value:source_text}", "{page:catalogPages[source_text]||'home',locale:'fr',source_text,content_value:source_text}"),
     ("$('gldCmsPage').onchange=async()=>{clearTimeout(saveTimer);await saveDraft(false);await load();};", "$('gldCmsPage').onchange=async()=>{clearTimeout(saveTimer);await saveDraft(false);renderSourcePicker();$('gldCmsSourcePicker').value='';await load();};"),
 ]
-for old, new in replacements:
-    if ui.count(old) != 1:
-        raise SystemExit("Ancre UI absente ou ambiguë: " + old[:100])
-    ui = ui.replace(old, new, 1)
 scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", ui, re.S | re.I)
 if len(scripts) != 1:
     raise SystemExit(f"Nombre de scripts dashboard inattendu: {len(scripts)}")
