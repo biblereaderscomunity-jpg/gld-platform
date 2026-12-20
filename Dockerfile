@@ -55,6 +55,7 @@ COPY overrides/gld_dashboard_application_stats.py /tmp/gld_dashboard_application
 COPY overrides/gld_public_content_cms.py.gz.b64 /tmp/gld_public_content_cms.py.gz.b64
 COPY overrides/gld_cms_all_sections.py /tmp/gld_cms_all_sections.py
 COPY overrides/gld_international_dashboard_controls.py.gz /tmp/gld_international_dashboard_controls.py.gz
+COPY overrides/gld_content_media_workflow.py.gz /tmp/gld_content_media_workflow.py.gz
 COPY overrides/gld_application_catalog_fixes.py /tmp/gld_application_catalog_fixes.py
 
 RUN set -eux; \
@@ -238,6 +239,10 @@ RUN python3 -c "import base64,gzip; from pathlib import Path; Path('/tmp/gld_pub
 RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_international_dashboard_controls.py').write_bytes(gzip.decompress(Path('/tmp/gld_international_dashboard_controls.py.gz').read_bytes()))" \
     && python3 /tmp/gld_international_dashboard_controls.py /src/app
 
+# GLD unified photo management, consent checks and publication review.
+RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_content_media_workflow.py').write_bytes(gzip.decompress(Path('/tmp/gld_content_media_workflow.py.gz').read_bytes()))" \
+    && python3 /tmp/gld_content_media_workflow.py /src/app
+
 FROM node:22-bookworm-slim AS assets
 
 WORKDIR /app
@@ -279,8 +284,9 @@ FROM php:8.4-fpm-bookworm AS runtime
 WORKDIR /app
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends nginx supervisor libpq-dev libonig-dev libzip-dev gettext-base curl \
-    && docker-php-ext-install mbstring pdo_pgsql bcmath opcache \
+    && apt-get install -y --no-install-recommends nginx supervisor libpq-dev libonig-dev libzip-dev libjpeg62-turbo-dev libpng-dev libwebp-dev gettext-base curl \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install mbstring pdo_pgsql bcmath opcache gd \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /run/nginx /var/log/supervisor
 
