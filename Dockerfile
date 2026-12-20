@@ -56,6 +56,7 @@ COPY overrides/gld_public_content_cms.py.gz.b64 /tmp/gld_public_content_cms.py.g
 COPY overrides/gld_cms_all_sections.py /tmp/gld_cms_all_sections.py
 COPY overrides/gld_international_dashboard_controls.py.gz /tmp/gld_international_dashboard_controls.py.gz
 COPY overrides/gld_content_media_workflow.py.gz /tmp/gld_content_media_workflow.py.gz
+COPY overrides/gld_testimony_media_normalize.py.gz /tmp/gld_testimony_media_normalize.py.gz
 COPY overrides/gld_application_catalog_fixes.py /tmp/gld_application_catalog_fixes.py
 
 RUN set -eux; \
@@ -240,6 +241,9 @@ RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_internatio
     && python3 /tmp/gld_international_dashboard_controls.py /src/app
 
 # GLD unified photo management, consent checks and publication review.
+RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_testimony_media_normalize.py').write_bytes(gzip.decompress(Path('/tmp/gld_testimony_media_normalize.py.gz').read_bytes()))" \
+    && python3 /tmp/gld_testimony_media_normalize.py /src/app
+
 RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_content_media_workflow.py').write_bytes(gzip.decompress(Path('/tmp/gld_content_media_workflow.py.gz').read_bytes()))" \
     && python3 /tmp/gld_content_media_workflow.py /src/app
 
