@@ -12,6 +12,12 @@ on:
       - 'overrides/secure_gallery_publication.py'
       - 'overrides/gld_financial_safeguards.py'
       - 'overrides/gld_contacts_management.py'
+      - 'overrides/gld_persistent_media.py'
+      - 'overrides/resource_library_ui.py'
+      - 'overrides/add_events_and_international_reports.py'
+      - 'overrides/add_international_report_export.py'
+      - 'overrides/secure_gallery_publication.py'
+      - 'Dockerfile'
       - 'overrides/gld_dashboard_application_stats.py'
       - 'tests/Feature/**'
       - '.github/workflows/gld-laravel-tests.yml'
@@ -44,7 +50,7 @@ jobs:
       - name: Checkout consolidation branch
         uses: actions/checkout@v4
         with:
-          ref: gld-consolidation
+          ref: ${{ github.sha }}
 
       - name: Set up PHP 8.3 and Composer
         uses: shivammathur/setup-php@v2
@@ -83,6 +89,10 @@ jobs:
             "$RUNNER_TEMP/gld-project/tests/Feature/GLDContactManagementTest.php"
 
           python3 overrides/secure_gallery_publication.py "$RUNNER_TEMP/gld-project"
+          python3 overrides/gld_persistent_media.py "$RUNNER_TEMP/gld-project"
+          python3 overrides/resource_library_ui.py "$RUNNER_TEMP/gld-project"
+          python3 overrides/add_events_and_international_reports.py "$RUNNER_TEMP/gld-project"
+          python3 overrides/add_international_report_export.py "$RUNNER_TEMP/gld-project"
           python3 overrides/restore_archives.py "$RUNNER_TEMP/gld-project"
           python3 overrides/gld_lifecycle_management.py "$RUNNER_TEMP/gld-project"
           python3 overrides/gld_contacts_management.py "$RUNNER_TEMP/gld-project"
