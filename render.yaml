@@ -36,6 +36,10 @@ services:
         value: https://br-gentle-dew-bngjd1ov.storage.c-10.us-east-2.aws.neon.tech
       - key: AWS_USE_PATH_STYLE_ENDPOINT
         value: "true"
+      - key: GLD_ADMIN_EMAIL
+        value: biblereaders.community@gmail.com
+      - key: GLD_ADMIN_PASSWORD
+        sync: false
       - key: APP_KEY
         sync: false
       - key: DB_URL
