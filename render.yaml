@@ -12,6 +12,8 @@ services:
     envVars:
       - key: APP_ENV
         value: production
+      - key: APP_URL
+        value: https://gld-platform-ntd2.onrender.com
       - key: APP_DEBUG
         value: "false"
       - key: LOG_CHANNEL
@@ -19,9 +21,9 @@ services:
       - key: DB_CONNECTION
         value: pgsql
       - key: SESSION_DRIVER
-        value: file
+        value: database
       - key: CACHE_STORE
-        value: file
+        value: database
       - key: QUEUE_CONNECTION
         value: sync
       - key: MAIL_MAILER
