@@ -1,14 +1,63 @@
 from pathlib import Path
+import re
+
 p=Path("/tmp/gld_applications_module_upgrade.py")
-s=p.read_text(encoding="utf-8")
-old="""if old not in s:
-    raise SystemExit('GLD applications: API route group anchor missing or already upgraded.')
-s = s.replace(old, new, 1)"""
-new="""if old in s:
-    s = s.replace(old, new, 1)
-elif new not in s:
-    raise SystemExit('GLD applications: API route group anchor missing or partially upgraded.')"""
-if old not in s:
-    raise SystemExit("Applications API route compatibility anchor missing.")
-p.write_text(s.replace(old,new,1),encoding="utf-8")
-print("GLD applications route overlay made idempotent.")
+source=p.read_text(encoding="utf-8")
+
+start=source.find('old = """        Route::middleware')
+end=source.find('public_anchor = ', start)
+if start < 0 or end < 0:
+    raise SystemExit("Cannot locate GLD applications API route patch block.")
+
+replacement=r'''
+routes = root / "routes/api.php"
+s = routes.read_text(encoding="utf-8")
+group = re.search(
+    r"(Route::middleware\('can:manage-digital-applications'\)->prefix\('admin'\)->group\(function \(\) \{\s*\n)(.*?)(\n\s*\}\);)",
+    s,
+    flags=re.S,
+)
+if not group:
+    raise SystemExit("GLD applications: permission-protected admin route group missing.")
+body = group.group(2)
+static_routes = [
+    "            Route::get('/digital-applications/summary', [AdminDigitalApplicationController::class, 'summary']);",
+    "            Route::get('/digital-applications/assignees', [AdminDigitalApplicationController::class, 'assignees']);",
+    "            Route::get('/digital-applications/usage', [AdminDigitalApplicationController::class, 'usage']);",
+]
+for route in static_routes:
+    if route not in body:
+        marker = "            Route::get('/digital-applications',"
+        if marker in body:
+            body = body.replace(marker, route + "\n" + marker, 1)
+        else:
+            body = route + "\n" + body
+
+release_routes = [
+    "            Route::get('/digital-applications/{digitalApplication}/releases', [AdminDigitalApplicationController::class, 'releases']);",
+    "            Route::post('/digital-applications/{digitalApplication}/releases', [AdminDigitalApplicationController::class, 'storeRelease']);",
+]
+for route in release_routes:
+    if route not in body:
+        marker = "            Route::patch('/digital-applications/{digitalApplication}',"
+        if marker in body:
+            body = body.replace(marker, route + "\n" + marker, 1)
+        else:
+            body += "\n" + route
+
+base_routes = [
+    "            Route::get('/digital-applications', [AdminDigitalApplicationController::class, 'index']);",
+    "            Route::post('/digital-applications', [AdminDigitalApplicationController::class, 'store']);",
+    "            Route::patch('/digital-applications/{digitalApplication}', [AdminDigitalApplicationController::class, 'update']);",
+    "            Route::put('/digital-applications/{digitalApplication}/translations', [AdminDigitalApplicationController::class, 'saveTranslation']);",
+]
+for route in base_routes:
+    if route not in body:
+        body += "\n" + route
+
+s = s[:group.start(2)] + body + s[group.end(2):]
+routes.write_text(s, encoding="utf-8")
+'''
+source=source[:start]+replacement+source[end:]
+p.write_text(source,encoding="utf-8")
+print("GLD applications admin routes now merge additively without replacing the existing group.")
