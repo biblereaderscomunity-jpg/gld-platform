@@ -14,6 +14,7 @@ on:
       - 'overrides/gld_financial_safeguards.py'
       - 'overrides/gld_persistent_media.py'
       - 'overrides/gld_neon_s3.py'
+      - 'Dockerfile'
       - 'overrides/gld_contacts_management.py'
       - 'overrides/gld_dashboard_application_stats.py'
       - 'tests/Feature/**'
