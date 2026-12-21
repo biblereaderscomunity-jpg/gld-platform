@@ -2,7 +2,7 @@ from pathlib import Path
 
 path = Path("/tmp/gld_content_media_workflow.py")
 source = path.read_text(encoding="utf-8")
-start = source.find(' render_anchor="target.innerHTML=')
+start = source.find('render_anchor="target.innerHTML=')
 end_marker = "\n\n# Testimonies are managed by the dedicated workflow"
 end = source.find(end_marker, start)
 if start < 0 or end < 0:
