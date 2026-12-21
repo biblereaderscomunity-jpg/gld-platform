@@ -20,6 +20,7 @@ class MediaUploadController extends Controller {
  use EnforcesTerritorialAccess;
  private const MIME_TYPES=['image/jpeg','image/png','image/webp','image/gif','application/pdf','audio/mpeg','audio/mp4','audio/ogg','video/mp4','video/webm'];
  public function uploadResource(Request $request,Resource $resource){
+  $this->assertRecord($request,$resource);
   abort_if($resource->status==='published',422,'Une ressource publiée ne peut pas recevoir de nouveau fichier.');
   $request->validate(['files'=>['required','array','min:1','max:10'],'files.*'=>['required','file','max:15360']]);$saved=[];
   foreach($request->file('files') as $file){abort_unless(in_array($file->getMimeType(),self::MIME_TYPES,true),422,'Format de fichier non autorisé.');$path=$file->store('gld/resources/'.$resource->id,'gld_media');
