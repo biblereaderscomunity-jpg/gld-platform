@@ -23,6 +23,7 @@ COPY overrides/lazy_module_tabs.py /tmp/lazy_module_tabs.py
 COPY overrides/diagnose_dashboard_auth.py /tmp/diagnose_dashboard_auth.py
 COPY overrides/focus_edit_form.py /tmp/focus_edit_form.py
 COPY overrides/gld_persistent_media.py /tmp/gld_persistent_media.py
+COPY overrides/gld_neon_s3.py /tmp/gld_neon_s3.py
 COPY overrides/resource_library_ui.py /tmp/resource_library_ui.py
 COPY overrides/fix_country_and_testimonies.py /tmp/fix_country_and_testimonies.py
 COPY overrides/add_events_and_international_reports.py /tmp/add_events_and_international_reports.py
@@ -87,6 +88,7 @@ RUN set -eux; \
     python3 /tmp/restore_archives.py /src/app; \
     python3 /tmp/gld_lifecycle_management.py /src/app; \
     python3 /tmp/gld_persistent_media.py /src/app; \
+    python3 /tmp/gld_neon_s3.py /src/app; \
     python3 /tmp/resource_library_ui.py /src/app; \
     python3 /tmp/lazy_module_tabs.py /src/app; \
     python3 /tmp/fix_country_and_testimonies.py /src/app; \
