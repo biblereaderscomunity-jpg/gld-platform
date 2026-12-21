@@ -60,4 +60,22 @@ routes.write_text(s, encoding="utf-8")
 '''
 source=source[:start]+replacement+source[end:]
 p.write_text(source,encoding="utf-8")
+view = root / "resources/views/dashboard.blade.php"
+dashboard = view.read_text(encoding="utf-8")
+if "async function openApplicationsManagement()" not in dashboard:
+    open_module = "async function openModule(index){"
+    if dashboard.count(open_module) != 1:
+        raise SystemExit("GLD applications: dashboard openModule anchor missing.")
+    placeholder = """async function openApplicationsManagement(){
+ return openModule(window.gldModules.findIndex(m=>(m.key||'').toLowerCase()==='applications'));
+}
+
+"""
+    dashboard = dashboard.replace(open_module, placeholder + open_module, 1)
+dispatch = " if((m.key||'').toLowerCase()==='contacts') return openContactsManagement();"
+if "toLowerCase()==='applications') return openApplicationsManagement();" not in dashboard:
+    if dashboard.count(dispatch) != 1:
+        raise SystemExit("GLD applications: dashboard module dispatch anchor missing.")
+    dashboard = dashboard.replace(dispatch, dispatch + "\n if((m.key||'').toLowerCase()==='applications') return openApplicationsManagement();", 1)
+view.write_text(dashboard, encoding="utf-8")
 print("GLD applications admin routes now merge additively without replacing the existing group.")
