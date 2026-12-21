@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: gld-platform
+    runtime: docker
+    plan: free
+    region: ohio
+    branch: gld-render-neon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeploy: false
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: SESSION_DRIVER
+        value: file
+      - key: CACHE_STORE
+        value: file
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: MAIL_MAILER
+        value: log
+      - key: FINANCIAL_RECEIPTS_DISK
+        value: financial_private
+      - key: AWS_REGION
+        value: us-east-2
+      - key: AWS_BUCKET
+        value: gld-media
+      - key: AWS_ENDPOINT_URL_S3
+        value: https://br-gentle-dew-bngjd1ov.storage.c-10.us-east-2.aws.neon.tech
+      - key: AWS_USE_PATH_STYLE_ENDPOINT
+        value: "true"
+      - key: APP_KEY
+        sync: false
+      - key: DB_URL
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
