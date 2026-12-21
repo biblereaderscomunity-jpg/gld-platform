@@ -116,7 +116,7 @@ boot = boot[:start] + replacement + boot[end:]
 boot = re.sub(r"(?m)^# GLD persistent media volume permissions\nmkdir -p /data/gld-media\nchown -R www-data:www-data /data/gld-media\n", "", boot)
 boot = boot.replace(
     "php artisan config:cache\nphp artisan route:cache",
-    "php artisan config:cache\nphp artisan migrate --force\nif [ -n \"${GLD_ADMIN_PASSWORD:-}\" ]; then\n    php artisan db:seed --class=GldInternationalAdminSeeder --force\nfi\nphp artisan route:cache",
+    "php artisan config:cache\nphp artisan migrate --force\nphp artisan db:seed --class=GldDigitalApplicationCatalogSeeder --force\nif [ -n \"${GLD_ADMIN_PASSWORD:-}\" ]; then\n    php artisan db:seed --class=GldInternationalAdminSeeder --force\nfi\nphp artisan route:cache",
     1,
 )
 entrypoint.write_text(boot, encoding="utf-8")
