@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - gld-consolidation
+      - gld-render-neon
     paths:
       - 'GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip'
       - 'composer.lock'
@@ -11,6 +12,8 @@ on:
       - 'overrides/gld_lifecycle_management.py'
       - 'overrides/secure_gallery_publication.py'
       - 'overrides/gld_financial_safeguards.py'
+      - 'overrides/gld_persistent_media.py'
+      - 'overrides/gld_neon_s3.py'
       - 'overrides/gld_contacts_management.py'
       - 'overrides/gld_dashboard_application_stats.py'
       - 'tests/Feature/**'
@@ -44,7 +47,7 @@ jobs:
       - name: Checkout consolidation branch
         uses: actions/checkout@v4
         with:
-          ref: gld-consolidation
+          ref: ${{ github.ref_name }}
 
       - name: Set up PHP 8.3 and Composer
         uses: shivammathur/setup-php@v2
@@ -87,11 +90,14 @@ jobs:
           python3 overrides/gld_lifecycle_management.py "$RUNNER_TEMP/gld-project"
           python3 overrides/gld_contacts_management.py "$RUNNER_TEMP/gld-project"
           python3 overrides/gld_financial_safeguards.py "$RUNNER_TEMP/gld-project"
+          python3 overrides/gld_persistent_media.py "$RUNNER_TEMP/gld-project"
+          python3 overrides/gld_neon_s3.py "$RUNNER_TEMP/gld-project"
           python3 overrides/gld_dashboard_application_stats.py "$RUNNER_TEMP/gld-project"
 
       - name: Install PHP dependencies including test tools
         working-directory: ${{ runner.temp }}/gld-project
         run: |
+          composer require 'league/flysystem-aws-s3-v3:^3.0' --no-interaction --no-progress --no-scripts
           composer install \
             --no-interaction \
             --prefer-dist \
@@ -104,6 +110,8 @@ jobs:
           find app/Http/Controllers -type f -name '*.php' -print0 \
             | xargs -0 -n1 php -l
           php -l routes/api.php
+          sh -n docker/entrypoint.sh
+          php -l config/filesystems.php
           php artisan route:list --json > "$RUNNER_TEMP/gld-routes.json"
           grep -F "where('status', 'published')->count()" app/Http/Controllers/Api/V1/Admin/DashboardController.php
           grep -F "Applications publiées" resources/views/dashboard.blade.php
@@ -122,6 +130,10 @@ jobs:
               ("POST", "api/v1/admin/missions/{id}/restore"),
               ("GET", "api/v1/admin/projects/archived"),
               ("POST", "api/v1/admin/projects/{id}/restore"),
+              ("POST", "api/v1/admin/resources/{resource}/files"),
+              ("POST", "api/v1/admin/gallery/{item}/media"),
+              ("GET", "api/v1/public/resource-files/{file}"),
+              ("GET", "api/v1/public/gallery-media/{itemId}/{index}"),
           }
           actual = set()
           for route in routes:
