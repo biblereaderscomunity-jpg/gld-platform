@@ -1,12 +1,7 @@
 from pathlib import Path
 import re, sys
 root=Path(sys.argv[1])
-p=root/'config/filesystems.php'; s=p.read_text()
-anchor="        'local' => ['driver' => 'local', 'root' => storage_path('app/private'), 'serve' => true, 'throw' => false, 'report' => false],\n"
-if "'gld_media' =>" not in s:
-    if anchor not in s: raise SystemExit('local disk anchor missing')
-    s=s.replace(anchor,anchor+"        'gld_media' => ['driver' => env('GLD_MEDIA_DRIVER', 'local'), 'root' => env('GLD_MEDIA_ROOT', env('APP_ENV') === 'production' ? '/data/gld-media' : storage_path('app/private/gld-media')), 'key' => env('AWS_ACCESS_KEY_ID'), 'secret' => env('AWS_SECRET_ACCESS_KEY'), 'region' => env('AWS_REGION', env('AWS_DEFAULT_REGION', 'us-east-1')), 'bucket' => env('AWS_BUCKET'), 'endpoint' => env('AWS_ENDPOINT_URL_S3'), 'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', true), 'visibility' => 'private', 'throw' => true, 'report' => true],\\n",1)
-p.write_text(s)
+# The later gld_neon_s3.py overlay owns filesystem configuration. Do not bind uploads to a local disk here.
 
 controller=root/'app/Http/Controllers/Api/V1/Admin/MediaUploadController.php'
 controller.parent.mkdir(parents=True,exist_ok=True)
