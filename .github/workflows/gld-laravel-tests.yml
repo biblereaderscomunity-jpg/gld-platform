@@ -178,6 +178,8 @@ jobs:
         run: |
           php artisan config:clear
           test -x vendor/bin/phpunit
-          php artisan migrate:fresh --force
+          PGPASSWORD=gld_test_password psql -h 127.0.0.1 -U gld_test -d gld_testing -v ON_ERROR_STOP=1 -c "CREATE ROLE gld_app LOGIN PASSWORD 'gld_app_test_password'; GRANT CONNECT ON DATABASE gld_testing TO gld_app; GRANT USAGE, CREATE ON SCHEMA public TO gld_app;"
+          DB_USERNAME=gld_app DB_PASSWORD=gld_app_test_password GLD_ADMIN_EMAIL=ci-admin@example.test GLD_ADMIN_PASSWORD=ci-only-strong-password-2026 php artisan migrate:fresh --force
+          DB_USERNAME=gld_app DB_PASSWORD=gld_app_test_password GLD_ADMIN_EMAIL=ci-admin@example.test GLD_ADMIN_PASSWORD=ci-only-strong-password-2026 php artisan db:seed --class=GldInternationalAdminSeeder --force
           mkdir -p tests/Unit
           ./vendor/bin/phpunit --testdox
