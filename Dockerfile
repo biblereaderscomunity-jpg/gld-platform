@@ -59,6 +59,7 @@ COPY overrides/gld_content_media_workflow.py.gz /tmp/gld_content_media_workflow.
 COPY overrides/gld_testimony_media_normalize.py.gz /tmp/gld_testimony_media_normalize.py.gz
 COPY overrides/gld_dashboard_media_selector.py.gz /tmp/gld_dashboard_media_selector.py.gz
 COPY overrides/gld_application_catalog_fixes.py /tmp/gld_application_catalog_fixes.py
+COPY overrides/gld_applications_module_upgrade.py.gz.b64 /tmp/gld_applications_module_upgrade.py.gz.b64
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -250,6 +251,9 @@ RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_dashboard_
 
 RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_content_media_workflow.py').write_bytes(gzip.decompress(Path('/tmp/gld_content_media_workflow.py.gz').read_bytes()))" \
     && python3 /tmp/gld_content_media_workflow.py /src/app
+
+RUN python3 -c "import base64,gzip; from pathlib import Path; Path('/tmp/gld_applications_module_upgrade.py').write_bytes(gzip.decompress(base64.b64decode(Path('/tmp/gld_applications_module_upgrade.py.gz.b64').read_bytes())))" \
+    && python3 /tmp/gld_applications_module_upgrade.py /src/app
 
 FROM node:22-bookworm-slim AS assets
 
