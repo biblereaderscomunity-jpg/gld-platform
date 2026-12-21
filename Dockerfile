@@ -269,7 +269,9 @@ WORKDIR /app
 
 COPY --from=source /src/app/ /app/
 
-RUN composer validate --strict --no-check-publish \
+# Add Laravel's S3 adapter at build time; keep the original project manifest in the source archive unchanged.
+RUN composer require 'league/flysystem-aws-s3-v3:^3.0' --no-interaction --no-progress --no-scripts \
+    && composer validate --strict --no-check-publish \
     && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress
 
 RUN set -eu; \
