@@ -6,6 +6,7 @@ on:
     branches:
       - gld-consolidation
       - gld-transfer-international-preparation
+      - gld-render-neon
     paths:
       - 'Dockerfile'
       - 'overrides/**'
