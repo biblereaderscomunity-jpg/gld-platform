@@ -70,8 +70,11 @@ replacement="""try{let d={};if(form.dataset.pendingRecordId){d={id:Number(form.d
    const selectedFiles=form.elements.namedItem('gld_media_files')?.files;
    if(selectedFiles?.length){const record=d.resource||d;const recordId=record.id||Number(form.dataset.pendingRecordId);if(!recordId)throw new Error('Identifiant du brouillon absent.');const fd=new FormData();for(const file of selectedFiles)fd.append('files[]',file);const uploadPath=path==='/api/v1/admin/resources'?path+'/'+recordId+'/files':'/api/v1/admin/gallery/'+recordId+'/media';const upload=await fetch(uploadPath,{method:'POST',headers:{'Accept':'application/json','Authorization':'Bearer '+localStorage.getItem(tokenKey)},body:fd});const uploaded=await upload.json().catch(()=>({}));if(!upload.ok)throw new Error((uploaded.message||Object.values(uploaded.errors||{}).flat().join(' ')||'Échec du transfert ('+upload.status+')')+' Brouillon #'+recordId+' conservé; resélectionne les fichiers pour terminer l’envoi.');}
    delete form.dataset.pendingRecordId;feedback.className='form-feedback success';feedback.textContent='Enregistré. Les fichiers sont associés au brouillon. Le contenu reste soumis au circuit de validation GLD.';form.reset();const listHost=form.closest('.card').querySelector('#moduleLists');if(listHost){listHost.querySelectorAll(':scope > .section').forEach(el=>el.remove());const moduleKey=window.currentModuleKey;const cfgs=moduleViews[moduleKey]||[];await Promise.all(cfgs.map(([label,p])=>loadModuleList(label,p,listHost,moduleKey)));}}"""
-s,n=re.subn(pattern,replacement,s,count=1,flags=re.S)
-if n!=1: raise SystemExit('Could not replace draft form submit handler.')
+if 'form.dataset.pendingRecordId' not in s or 'selectedFiles' not in s:
+ s,n=re.subn(pattern,replacement,s,count=1,flags=re.S)
+ if n!=1: raise SystemExit('Could not replace draft form submit handler.')
+else:
+ print('Existing draft file-upload handler detected; preserving it.')
 view.write_text(s)
 
 entry=root/'docker/entrypoint.sh'; s=entry.read_text()
