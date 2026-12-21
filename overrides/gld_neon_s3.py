@@ -5,17 +5,55 @@ root = Path(sys.argv[1])
 filesystems = root / "config/filesystems.php"
 source = filesystems.read_text(encoding="utf-8")
 
-# Remove the earlier malformed/local-only gld_media line, if present.
-lines = source.splitlines()
-lines = [line for line in lines if "'gld_media' =>" not in line]
-source = "\n".join(lines) + ("\n" if source.endswith("\n") else "")
+def remove_disk(text, name):
+    marker = "'" + name + "' =>"
+    start = text.find(marker)
+    if start < 0:
+        return text
+    line_start = text.rfind("\n", 0, start) + 1
+    array_start = text.find("[", start + len(marker))
+    if array_start < 0:
+        raise SystemExit(f"Malformed {name} disk configuration.")
+    depth = 0
+    quote = None
+    escaped = False
+    end = None
+    for i in range(array_start, len(text)):
+        ch = text[i]
+        if quote:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == quote:
+                quote = None
+            continue
+        if ch in ("'", '"'):
+            quote = ch
+        elif ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth -= 1
+            if depth == 0:
+                end = i + 1
+                break
+    if end is None:
+        raise SystemExit(f"Unclosed {name} disk configuration.")
+    if end < len(text) and text[end] == ",":
+        end += 1
+    if end < len(text) and text[end] == "\n":
+        end += 1
+    return text[:line_start] + text[end:]
 
-disk_anchor = re.search(r"(?m)^(\s*)'disks'\s*=>\s*\[\s*$", source)
-if not disk_anchor:
+# Replace any previous local-disk or malformed S3 definitions with known private S3 disks.
+source = remove_disk(source, "financial_private")
+source = remove_disk(source, "gld_media")
+
+anchor = re.search(r"(?m)^(\s*)'disks'\s*=>\s*\[\s*$", source)
+if not anchor:
     raise SystemExit("Cannot locate filesystems.disks array; refusing unsafe configuration edit.")
-indent = disk_anchor.group(1) + "    "
-if "'financial_private' =>" not in source:
-    disks = f""" 
+indent = anchor.group(1) + "    "
+entries = f"""
 {indent}'financial_private' => [
 {indent}    'driver' => 's3',
 {indent}    'key' => env('AWS_ACCESS_KEY_ID'),
@@ -43,12 +81,12 @@ if "'financial_private' =>" not in source:
 {indent}    'report' => true,
 {indent}],
 """
-    pos = disk_anchor.end()
-    source = source[:pos] + disks + source[pos:]
-elif "'gld_media' =>" not in source:
-    raise SystemExit("financial_private exists but gld_media is missing; refusing a partial repair.")
+source = source[:anchor.end()] + entries + source[anchor.end():]
 
-if "'financial_receipts_disk' =>" not in source:
+receipt_setting = re.search(r"(?m)^(\s*)'financial_receipts_disk'\s*=>.*$", source)
+if receipt_setting:
+    source = source[:receipt_setting.start()] + "    'financial_receipts_disk' => env('FINANCIAL_RECEIPTS_DISK', 'financial_private')," + source[receipt_setting.end():]
+else:
     links = re.search(r"(?m)^(\s*)'links'\s*=>\s*\[", source)
     if not links:
         raise SystemExit("Cannot locate filesystems.links; cannot safely set financial receipt disk.")
@@ -62,19 +100,20 @@ start = boot.find("# Production must never fall back to the container's ephemera
 end = boot.find("# Publish the public disk", start)
 if start < 0 or end < 0:
     raise SystemExit("Cannot locate the Railway /data guard block in docker/entrypoint.sh.")
+
 replacement = """# Production files and financial receipts must use the private Neon S3-compatible bucket.
-if [ "\${APP_ENV:-production}" = "production" ]; then
-    test "\${FINANCIAL_RECEIPTS_DISK:-financial_private}" = "financial_private" || { echo 'FATAL: FINANCIAL_RECEIPTS_DISK must be financial_private.' >&2; exit 1; }
-    test -n "\${AWS_ACCESS_KEY_ID:-}" || { echo 'FATAL: AWS_ACCESS_KEY_ID is not configured.' >&2; exit 1; }
-    test -n "\${AWS_SECRET_ACCESS_KEY:-}" || { echo 'FATAL: AWS_SECRET_ACCESS_KEY is not configured.' >&2; exit 1; }
-    test -n "\${AWS_BUCKET:-}" || { echo 'FATAL: AWS_BUCKET is not configured.' >&2; exit 1; }
-    test -n "\${AWS_ENDPOINT_URL_S3:-}" || { echo 'FATAL: AWS_ENDPOINT_URL_S3 is not configured.' >&2; exit 1; }
-    test -n "\${AWS_REGION:-}" || { echo 'FATAL: AWS_REGION is not configured.' >&2; exit 1; }
+if [ "__DOLLAR__{APP_ENV:-production}" = "production" ]; then
+    test "__DOLLAR__{FINANCIAL_RECEIPTS_DISK:-financial_private}" = "financial_private" || { echo 'FATAL: FINANCIAL_RECEIPTS_DISK must be financial_private.' >&2; exit 1; }
+    test -n "__DOLLAR__{AWS_ACCESS_KEY_ID:-}" || { echo 'FATAL: AWS_ACCESS_KEY_ID is not configured.' >&2; exit 1; }
+    test -n "__DOLLAR__{AWS_SECRET_ACCESS_KEY:-}" || { echo 'FATAL: AWS_SECRET_ACCESS_KEY is not configured.' >&2; exit 1; }
+    test -n "__DOLLAR__{AWS_BUCKET:-}" || { echo 'FATAL: AWS_BUCKET is not configured.' >&2; exit 1; }
+    test -n "__DOLLAR__{AWS_ENDPOINT_URL_S3:-}" || { echo 'FATAL: AWS_ENDPOINT_URL_S3 is not configured.' >&2; exit 1; }
+    test -n "__DOLLAR__{AWS_REGION:-}" || { echo 'FATAL: AWS_REGION is not configured.' >&2; exit 1; }
 fi
 
-"""
+""".replace("__DOLLAR__", chr(36))
 boot = boot[:start] + replacement + boot[end:]
-boot = boot.replace("# GLD persistent media volume permissions\nmkdir -p /data/gld-media\nchown -R www-data:www-data /data/gld-media\n", "")
+boot = re.sub(r"(?m)^# GLD persistent media volume permissions\nmkdir -p /data/gld-media\nchown -R www-data:www-data /data/gld-media\n", "", boot)
 entrypoint.write_text(boot, encoding="utf-8")
 
 print("Neon S3 disks configured; Railway /data mount requirement removed.")
