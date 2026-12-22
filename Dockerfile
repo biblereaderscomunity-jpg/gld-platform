@@ -112,6 +112,7 @@ RUN set -eux; \
     python3 /tmp/gld_info_public.py /src/app; \
     python3 /tmp/gld_training_public.py /src/app; \
     python3 /tmp/gld_portal_public.py /src/app; \
+    python3 /tmp/gld_portal_link_safety.py /src/app; \
     python3 /tmp/gld_contributions_public.py /src/app; \
     python3 /tmp/gld_z_participation_professional_pages.py; \
     python3 /tmp/gld_transfer_public.py /src/app; \
