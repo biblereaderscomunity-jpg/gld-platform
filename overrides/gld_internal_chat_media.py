@@ -176,7 +176,7 @@ if "function joinInternalChatCall(withVideo)" not in s:
  };
  const originalComposer=$('gldInternalChatComposer');
  originalComposer.addEventListener('submit',async e=>{
-  e.preventDefault();if(!active){status('Choisissez d’abord un espace.');return;}
+  e.preventDefault();e.stopImmediatePropagation();if(!active){status('Choisissez d’abord un espace.');return;}
   const field=$('gldInternalChatText'),fileField=$('gldInternalChatFiles'),caption=field.value.trim(),files=Array.from(fileField.files||[]);
   if(!caption&&!files.length){status('Écrivez un message ou choisissez un fichier.');return;}
   if(files.length>5){status('Maximum 5 fichiers par message.');return;}
