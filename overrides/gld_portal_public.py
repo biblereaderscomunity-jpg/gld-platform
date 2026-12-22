@@ -14,19 +14,19 @@ applications_alias = "Route::redirect('/applications', '/')->name('gld.applicati
 
 # Remove the previous portal, alias, and public catalogue API routes owned by
 # this overlay, including copies appended by older versions of the patch.
-source = re.sub(r"(?m)^\\s*Route::view\\('/portail',\\s*'gld-portal'\\)->name\\('gld\\.portal\\.public'\\);\\s*\\n?", "", source)
-source = re.sub(r"(?m)^\\s*Route::redirect\\('/applications',\\s*'/portail'\\)->name\\('gld\\.applications\\.portal'\\);\\s*\\n?", "", source)
-source = re.sub(r"(?m)^\\s*Route::redirect\\('/portail',\\s*'/'\\)->name\\('gld\\.portal\\.temporarily_hidden'\\);\\s*\\n?", "", source)
-source = re.sub(r"(?m)^\\s*Route::redirect\\('/applications',\\s*'/'\\)->name\\('gld\\.applications\\.temporarily_hidden'\\);\\s*\\n?", "", source)
-source = re.sub(r"(?s)Route::get\\('/api/v1/public/digital-applications', function \\(\\) \\{.*?\\n\\}\\);\\s*", "", source)
+source = re.sub(r"(?m)^\s*Route::view\('/portail',\s*'gld-portal'\)->name\('gld\.portal\.public'\);\s*\n?", "", source)
+source = re.sub(r"(?m)^\s*Route::redirect\('/applications',\s*'/portail'\)->name\('gld\.applications\.portal'\);\s*\n?", "", source)
+source = re.sub(r"(?m)^\s*Route::redirect\('/portail',\s*'/'\)->name\('gld\.portal\.temporarily_hidden'\);\s*\n?", "", source)
+source = re.sub(r"(?m)^\s*Route::redirect\('/applications',\s*'/'\)->name\('gld\.applications\.temporarily_hidden'\);\s*\n?", "", source)
+source = re.sub(r"(?s)Route::get\('/api/v1/public/digital-applications', function \(\) \{.*?\n\}\);\s*", "", source)
 
 # Register only temporary redirects before the first fallback/catch-all route.
-routes = "\\n" + portal_route + "\\n" + applications_alias + "\\n"
-anchor = re.search(r"(?m)^\\s*Route::fallback\\s*\\(", source)
+routes = "\n" + portal_route + "\n" + applications_alias + "\n"
+anchor = re.search(r"(?m)^\s*Route::fallback\s*\(", source)
 if anchor:
     source = source[:anchor.start()] + routes + source[anchor.start():]
 else:
-    opening = re.search(r"<\\?php\\s*", source)
+    opening = re.search(r"<\?php\s*", source)
     if not opening:
         raise SystemExit("GLD portal: routes/web.php has no PHP opening tag.")
     source = source[:opening.end()] + routes + source[opening.end():]
