@@ -37,10 +37,17 @@ view = root / 'resources/views/gld-portal.blade.php'
 html = view.read_text(encoding='utf-8')
 old_js = "function safe(x){let v=String(x.launch_url||'').trim();if(v.startsWith('/')&&!v.startsWith('//'))return v;try{let u=new URL(v);if(u.protocol==='https:'||u.protocol==='http:')return u.href}catch(e){}return '';}"
 new_js = "function safe(x){let v=String(x.launch_url||'').trim();if(v.startsWith('/')&&!v.startsWith('//')&&!v.includes('\\\\')&&!/[\\r\\n\\x00-\\x1F\\x7F]/.test(v))return v;return '';}"
-if html.count(old_js) != 1:
-    raise SystemExit("GLD portal security: browser launch-link validator anchor missing or duplicated.")
-html = html.replace(old_js, new_js, 1)
-if "target=\"_blank\" rel=\"noopener noreferrer\"" not in html:
+if html.count(old_js) == 1:
+    html = html.replace(old_js, new_js, 1)
+elif "digital-applications" not in html and "launch_url" not in html:
+    # The rebuilt portal has no dynamic application catalogue or launch URLs.
+    # Its destinations are authored as fixed same-origin paths.
+    pass
+else:
+    raise SystemExit("GLD portal security: unexpected dynamic launch-link code.")
+if 'href="http' in html.lower() or "fetch('http" in html.lower() or 'fetch("http' in html.lower():
+    raise SystemExit("GLD portal security: absolute external destination found in public portal.")
+if "target=\"_blank\" rel=\"noopener noreferrer\"" not in html and "digital-applications" in html:
     raise SystemExit("GLD portal security: external-link isolation marker missing.")
 view.write_text(html, encoding='utf-8')
 
@@ -51,6 +58,9 @@ if "Route::get('/api/v1/public/digital-applications'" in check:
     for required in ["$safeInternalPath", "! str_starts_with($url, '//')", "$application->launch_url = $safeInternalPath ? $url : null;"]:
         if required not in check:
             raise SystemExit("GLD portal security verification failed: " + required)
-if "function safe(x){let v=String(x.launch_url||'').trim();if(v.startsWith('/')&&!v.startsWith('//')" not in check_view:
-    raise SystemExit("GLD portal security verification failed: client-side URL filter missing.")
+elif "digital-applications" in check_view or "launch_url" in check_view:
+    raise SystemExit("GLD portal security verification failed: dormant dynamic catalogue code remains.")
+if "href=\"http" in check_view.lower():
+    raise SystemExit("GLD portal security verification failed: external portal link detected.")
+
 print("GLD portal: public API and browser now expose same-origin application links only.")
