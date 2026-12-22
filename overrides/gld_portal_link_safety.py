@@ -17,7 +17,7 @@ new = """->get(['slug', 'name', 'description', 'category', 'access_type', 'launc
         $safeInternalPath = $url !== ''
             && str_starts_with($url, '/')
             && ! str_starts_with($url, '//')
-            && ! str_contains($url, '\\\\')
+            && ! str_contains($url, chr(92))
             && ! preg_match('/[\\r\\n\\x00-\\x1F\\x7F]/', $url);
         $application->launch_url = $safeInternalPath ? $url : null;
     });
