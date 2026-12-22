@@ -9,7 +9,7 @@ anchor = " const m=window.gldModules?.[index]; if(!m) return;"
 if "openGldTeamChat(m)" not in source:
     if anchor not in source:
         raise SystemExit("Collaboration module hook not found; refusing patch.")
-    source = source.replace(anchor, anchor + "\n if((m.key||'').toLowerCase()==='collaboration'){await openGldTeamChat(m);return;}", 1)
+    source = source.replace(anchor, anchor + "\n if(/collab/i.test(String(m.key||'')+' '+String(m.label||''))){await openGldTeamChat(m);return;}", 1)
 
 js_anchor = "async function openModule(index){"
 js = r'''
