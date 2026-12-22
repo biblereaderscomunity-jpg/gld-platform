@@ -33,7 +33,7 @@ elif "Route::get('/api/v1/public/digital-applications'" not in source:
 else:
     raise SystemExit("GLD portal security: public API route anchor missing or duplicated.")
 
-view = root / 'resources/views/gld-portal.blade.php'
+view = root / 'resources/views/gld-spaces.blade.php'
 html = view.read_text(encoding='utf-8')
 old_js = "function safe(x){let v=String(x.launch_url||'').trim();if(v.startsWith('/')&&!v.startsWith('//'))return v;try{let u=new URL(v);if(u.protocol==='https:'||u.protocol==='http:')return u.href}catch(e){}return '';}"
 new_js = "function safe(x){let v=String(x.launch_url||'').trim();if(v.startsWith('/')&&!v.startsWith('//')&&!v.includes('\\\\')&&!/[\\r\\n\\x00-\\x1F\\x7F]/.test(v))return v;return '';}"
