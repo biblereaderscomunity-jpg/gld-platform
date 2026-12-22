@@ -7,13 +7,13 @@ source = web.read_text(encoding='utf-8')
 
 # Re-enable the rebuilt public portal, while keeping the dynamic catalogue API
 # disabled. All links on this page are fixed, same-origin application paths.
-source = re.sub(r"(?m)^\s*Route::view\('/espaces-gld',\s*'gld-portal'\)->name\('gld\.portal\.public'\);\s*\n?", "", source)
-source = re.sub(r"(?m)^\s*Route::redirect\('/espaces-gld',\s*'/'\)->name\('gld\.portal\.temporarily_hidden'\);\s*\n?", "", source)
+source = re.sub(r"(?m)^\s*Route::view\('/portail',\s*'gld-portal'\)->name\('gld\.portal\.public'\);\s*\n?", "", source)
+source = re.sub(r"(?m)^\s*Route::redirect\('/portail',\s*'/'\)->name\('gld\.portal\.temporarily_hidden'\);\s*\n?", "", source)
 source = re.sub(r"(?m)^\s*Route::redirect\('/applications',\s*'/'\)->name\('gld\.applications\.temporarily_hidden'\);\s*\n?", "", source)
-source = re.sub(r"(?m)^\s*Route::redirect\('/applications',\s*'/espaces-gld'\)->name\('gld\.applications\.portal'\);\s*\n?", "", source)
+source = re.sub(r"(?m)^\s*Route::redirect\('/applications',\s*'/portail'\)->name\('gld\.applications\.portal'\);\s*\n?", "", source)
 source = re.sub(r"(?s)Route::get\('/api/v1/public/digital-applications', function \(\) \{.*?\n\}\);\s*", "", source)
 
-routes = "\nRoute::view('/espaces-gld', 'gld-spaces')->name('gld.spaces.public');\nRoute::redirect('/espaces-gld', '/espaces-gld')->name('gld.portal.legacy_redirect');\nRoute::redirect('/applications', '/espaces-gld')->name('gld.applications.spaces');\n"
+routes = "\nRoute::view('/espaces-gld', 'gld-spaces')->name('gld.spaces.public');\nRoute::redirect('/portail', '/espaces-gld')->name('gld.portal.legacy_redirect');\nRoute::redirect('/applications', '/espaces-gld')->name('gld.applications.spaces');\n"
 anchor = re.search(r"(?m)^\s*Route::fallback\s*\(", source)
 if anchor:
     source = source[:anchor.start()] + routes + source[anchor.start():]
@@ -31,7 +31,7 @@ view.write_text(r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Portail officiel de God's Life Demonstration : informations, formations, missions, projets, ressources et participation.">
+<meta name="description" content="Espaces publics officiels de God's Life Demonstration : informations, formations, missions, projets, ressources et participation.">
 <meta name="theme-color" content="#102b55">
 <meta property="og:title" content="Espaces GLD — God's Life Demonstration">
 <meta property="og:description" content="Les outils et espaces publics au service de l'annonce, de la transformation et de la mission.">
