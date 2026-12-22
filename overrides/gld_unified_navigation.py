@@ -117,3 +117,115 @@ if "gld-global-nav" not in about_source:
     about_view.write_text(about_source, encoding="utf-8")
 
 print("Installed GLD about page and unified participation navigation.")
+
+# GLD DESIGN SYSTEM V1 — shared visual tokens and common components.
+# Applied additively to every public microsite, the public Vue application,
+# the central dashboard and the internal chat. Existing page content is preserved.
+design_css = r"""
+/* GLD_DESIGN_SYSTEM_V1 */
+:root {
+  --gld-navy:#102b55;
+  --gld-blue:#1e5aa8;
+  --gld-gold:#e9b949;
+  --gld-gold-soft:#fff7e5;
+  --gld-green:#16845b;
+  --gld-green-soft:#eaf7f0;
+  --gld-purple:#6941a5;
+  --gld-purple-soft:#f3edfb;
+  --gld-red:#c73535;
+  --gld-red-soft:#fff0f0;
+  --gld-ink:#182230;
+  --gld-muted:#667085;
+  --gld-paper:#f4f6fa;
+  --gld-surface:#ffffff;
+  --gld-line:#e3e9f2;
+  --gld-radius:12px;
+  --gld-radius-sm:8px;
+  --gld-shadow:0 4px 16px rgba(16,43,85,.07);
+  --navy:var(--gld-navy);
+  --blue:var(--gld-blue);
+  --gold:var(--gld-gold);
+  --ink:var(--gld-ink);
+  --muted:var(--gld-muted);
+  --paper:var(--gld-paper);
+  --line:var(--gld-line);
+}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--gld-ink)}
+h1,h2,h3,h4,h5{color:var(--gld-navy);line-height:1.25;letter-spacing:-.012em}
+p,li,label,td,th{line-height:1.55}
+button,.button,[type=button],[type=submit],[type=reset]{
+  border-radius:var(--gld-radius-sm);
+  font:inherit;font-weight:650;transition:background-color .16s,border-color .16s,box-shadow .16s,transform .16s;
+}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(233,185,73,.65);outline-offset:2px
+}
+input:not([type=checkbox]):not([type=radio]),select,textarea{
+  border:1px solid #cbd5e1;border-radius:var(--gld-radius-sm);font:inherit;color:var(--gld-ink);
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gld-blue);box-shadow:0 0 0 3px rgba(30,90,168,.12)}
+.card,.panel,.admin-form,.lead,.gld-chat-side,.gld-chat-main{
+  border-radius:var(--gld-radius);border-color:var(--gld-line);box-shadow:var(--gld-shadow)
+}
+table{border-collapse:collapse}
+th{color:var(--gld-navy);font-weight:750}
+td,th{border-color:var(--gld-line)}
+.success,.status-success,.badge-success{color:var(--gld-green)}
+.error,.status-error,.badge-danger{color:var(--gld-red)}
+.badge-category,.category-badge{color:var(--gld-purple)}
+.gld-global-nav{border-bottom-color:var(--gld-line)}
+.gld-global-nav a[aria-current=page]{background:var(--gld-navy)!important;color:#fff!important;border-bottom:3px solid var(--gld-gold)}
+.gld-brand,.brand{letter-spacing:.02em}
+#gldInternalChatLauncher{background:var(--gld-navy)!important;border:2px solid var(--gld-gold)!important}
+#gldInternalChatHeader{background:var(--gld-navy)!important;border-bottom:3px solid var(--gld-gold)}
+#gldInternalChatSpaces button[aria-pressed=true]{background:var(--gld-navy)!important;border-color:var(--gld-gold)!important}
+@media(max-width:700px){
+  .card,.panel,.admin-form,.lead{padding:16px}
+  table{font-size:.92rem}
+}
+"""
+design_marker = "GLD_DESIGN_SYSTEM_V1"
+if design_marker not in source:
+    raise SystemExit("Internal design-system marker collision.")
+for relative in views:
+    page = root / relative
+    if not page.is_file():
+        continue
+    html = page.read_text(encoding="utf-8")
+    if design_marker not in html:
+        if re.search(r"</head\\s*>", html, flags=re.I):
+            html = re.sub(r"</head\\s*>", lambda m: "<style id=\\\"gld-design-system\\\">\\n" + design_css + "\\n</style>\\n" + m.group(0), html, count=1, flags=re.I)
+        else:
+            html += "\\n<style id=\\\"gld-design-system\\\">\\n" + design_css + "\\n</style>\\n"
+        page.write_text(html, encoding="utf-8")
+
+# Include all GLD public views created by other overlays earlier in the build.
+for page in (root / "resources/views").glob("gld-*.blade.php"):
+    html = page.read_text(encoding="utf-8")
+    if design_marker not in html:
+        html = re.sub(r"</head\\s*>", lambda m: "<style id=\\\"gld-design-system\\\">\\n" + design_css + "\\n</style>\\n" + m.group(0), html, count=1, flags=re.I)
+        page.write_text(html, encoding="utf-8")
+
+# The main public Vue site is built from this stylesheet.
+public_css = root / "resources/css/app.css"
+if public_css.is_file():
+    css = public_css.read_text(encoding="utf-8")
+    if design_marker not in css:
+        public_css.write_text(css + "\\n" + design_css + "\\n", encoding="utf-8")
+
+# The admin dashboard and its standalone chat share one document.
+dashboard = root / "resources/views/dashboard.blade.php"
+if dashboard.is_file():
+    html = dashboard.read_text(encoding="utf-8")
+    if design_marker not in html:
+        style_tag = "<style id=\\\"gld-design-system\\\">\\n" + design_css + "\\n</style>\\n"
+        head = re.search(r"</head\\s*>", html, flags=re.I)
+        if head:
+            html = html[:head.start()] + style_tag + html[head.start():]
+        else:
+            html = style_tag + html
+        dashboard.write_text(html, encoding="utf-8")
+
+print("GLD shared visual design system installed across public pages, dashboard and internal chat.")
+
