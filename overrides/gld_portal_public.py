@@ -13,7 +13,7 @@ source = re.sub(r"(?m)^\s*Route::redirect\('/applications',\s*'/'\)->name\('gld\
 source = re.sub(r"(?m)^\s*Route::redirect\('/applications',\s*'/portail'\)->name\('gld\.applications\.portal'\);\s*\n?", "", source)
 source = re.sub(r"(?s)Route::get\('/api/v1/public/digital-applications', function \(\) \{.*?\n\}\);\s*", "", source)
 
-routes = "\nRoute::view('/portail', 'gld-portal')->name('gld.portal.public');\nRoute::redirect('/applications', '/portail')->name('gld.applications.portal');\n"
+routes = "\nRoute::view('/espaces-gld', 'gld-spaces')->name('gld.spaces.public');\nRoute::redirect('/portail', '/espaces-gld')->name('gld.portal.legacy_redirect');\nRoute::redirect('/applications', '/espaces-gld')->name('gld.applications.spaces');\n"
 anchor = re.search(r"(?m)^\s*Route::fallback\s*\(", source)
 if anchor:
     source = source[:anchor.start()] + routes + source[anchor.start():]
@@ -24,18 +24,18 @@ else:
     source = source[:opening.end()] + routes + source[opening.end():]
 web.write_text(source, encoding='utf-8')
 
-view = root / 'resources/views/gld-portal.blade.php'
+view = root / 'resources/views/gld-spaces.blade.php'
 view.parent.mkdir(parents=True, exist_ok=True)
 view.write_text(r"""<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Portail officiel de God's Life Demonstration : informations, formations, missions, projets, ressources et participation.">
+<meta name="description" content="Espaces publics officiels de God's Life Demonstration : informations, formations, missions, projets, ressources et participation.">
 <meta name="theme-color" content="#102b55">
-<meta property="og:title" content="Portail GLD — God's Life Demonstration">
+<meta property="og:title" content="Espaces GLD — God's Life Demonstration">
 <meta property="og:description" content="Les outils et espaces publics au service de l'annonce, de la transformation et de la mission.">
-<title>Portail GLD — God's Life Demonstration</title>
+<title>Espaces GLD — God's Life Demonstration</title>
 <style>
 :root{color-scheme:light;--navy:#102b55;--blue:#1e5aa8;--gold:#e9b949;--ink:#182230;--muted:#596579;--paper:#f4f6fa;--line:#e1e7f0;--white:#fff;--green:#176b50}
 *{box-sizing:border-box}
@@ -98,7 +98,7 @@ footer a:hover{text-decoration:underline}
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header>
 <div class="wrap top">
-<a class="brand" href="/portail" aria-label="Portail GLD, accueil">PORTAIL GLD<small>GOD'S LIFE DEMONSTRATION</small></a>
+<a class="brand" href="/espaces-gld" aria-label="Espaces GLD, accueil">ESPACES GLD<small>GOD'S LIFE DEMONSTRATION</small></a>
 <nav aria-label="Navigation principale">
 <a href="/">Accueil GLD</a><a href="/info">GLD INFO</a><a href="/formation">Formations</a><a href="/contribuer">Participer</a>
 </nav>
@@ -108,7 +108,7 @@ footer a:hover{text-decoration:underline}
 <div class="wrap">
 <div class="eyebrow">ANNONCE • TRANSFORMATION • MISSION</div>
 <h1>Des outils au service d’une mission commune.</h1>
-<p>Bienvenue sur le portail officiel de God's Life Demonstration. Retrouvez les espaces publics pour vous informer, vous former, découvrir les actions de terrain et prendre part à la mission.</p>
+<p>Bienvenue sur le espace public officiel de God's Life Demonstration. Retrouvez les espaces publics pour vous informer, vous former, découvrir les actions de terrain et prendre part à la mission.</p>
 <div class="hero-actions">
 <a class="btn" href="/info">Découvrir GLD INFO</a>
 <a class="btn secondary" href="/contribuer">Exprimer mon intérêt</a>
