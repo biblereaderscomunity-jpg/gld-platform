@@ -1,0 +1,32 @@
+name: GLD portal security build
+
+on:
+  pull_request:
+    branches:
+      - gld-render-neon
+  push:
+    branches:
+      - gld-portal-security
+
+permissions:
+  contents: read
+
+jobs:
+  docker-build:
+    name: Validate complete GLD production image
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build production image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          tags: gld-platform:security-validation
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
