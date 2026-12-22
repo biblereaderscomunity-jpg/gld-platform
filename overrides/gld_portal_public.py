@@ -108,7 +108,7 @@ footer a:hover{text-decoration:underline}
 <div class="wrap">
 <div class="eyebrow">ANNONCE • TRANSFORMATION • MISSION</div>
 <h1>Des outils au service d’une mission commune.</h1>
-<p>Bienvenue sur le espace public officiel de God's Life Demonstration. Retrouvez les espaces publics pour vous informer, vous former, découvrir les actions de terrain et prendre part à la mission.</p>
+<p>Bienvenue dans les espaces publics officiels de God's Life Demonstration. Retrouvez les espaces publics pour vous informer, vous former, découvrir les actions de terrain et prendre part à la mission.</p>
 <div class="hero-actions">
 <a class="btn" href="/info">Découvrir GLD INFO</a>
 <a class="btn secondary" href="/contribuer">Exprimer mon intérêt</a>
@@ -156,5 +156,28 @@ footer a:hover{text-decoration:underline}
 </body>
 </html>
 """, encoding='utf-8')
+
+# Fail the build early if the public spaces route/view or any fixed internal destination is missing.
+generated_routes = web.read_text(encoding="utf-8")
+generated_view = view.read_text(encoding="utf-8")
+required_routes = [
+    "Route::view('/espaces-gld', 'gld-spaces')->name('gld.spaces.public');",
+    "Route::redirect('/portail', '/espaces-gld')->name('gld.portal.legacy_redirect');",
+    "Route::redirect('/applications', '/espaces-gld')->name('gld.applications.spaces');",
+]
+for required in required_routes:
+    if generated_routes.count(required) != 1:
+        raise SystemExit("GLD spaces verification failed: expected exactly one route: " + required)
+fallback = re.search(r"(?m)^\s*Route::fallback\s*\(", generated_routes)
+spaces_route = generated_routes.find(required_routes[0])
+if fallback and spaces_route > fallback.start():
+    raise SystemExit("GLD spaces verification failed: public route is placed after the fallback.")
+if not view.is_file() or "<title>Espaces GLD" not in generated_view:
+    raise SystemExit("GLD spaces verification failed: generated public view is missing or invalid.")
+for destination in ["/", "/info", "/formation", "/missions", "/projets", "/ressources", "/contribuer", "/transfer", "/dashboard"]:
+    if f'href="{destination}"' not in generated_view:
+        raise SystemExit("GLD spaces verification failed: missing internal destination " + destination)
+if re.search(r'''href=["']https?://''', generated_view, flags=re.I):
+    raise SystemExit("GLD spaces verification failed: external link found in public view.")
 
 print("GLD public portal rebuilt with fixed same-origin links and no dynamic app catalogue.")
