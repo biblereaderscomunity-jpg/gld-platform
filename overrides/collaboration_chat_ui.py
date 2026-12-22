@@ -53,7 +53,7 @@ async function openGldTeamChat(){
 if "async function openGldTeamChat()" not in source:
     if js_anchor not in source:
         raise SystemExit("Dashboard module handler missing; refusing patch.")
-    source = source.replace(js_anchor, js + "\n" + js_anchor, 1)
+    source = source.replace(js_anchor, js + "\nwindow.openGldTeamChat = openGldTeamChat;\nif (window.location.hash === '#collaboration') { setTimeout(function(){ void window.openGldTeamChat(); }, 0); }\n" + js_anchor, 1)
 
 css = r'''        /* GLD team chat */
         .gld-chat-layout{display:grid;grid-template-columns:minmax(210px,280px) minmax(0,1fr);gap:14px}
