@@ -243,7 +243,7 @@ layout_css = r"""
 """
 style_marker = "GLD-INTERNAL-CHAT-LAYOUT-FIX-V1"
 if style_marker not in s:
-    style_tag = "<style>\\n" + layout_css + "\\n</style>\\n"
+    style_tag = "<style>\n" + layout_css + "\n</style>\n"
     if "</head>" in s:
         s = s.replace("</head>", style_tag + "</head>", 1)
     elif "</style>" in s:
