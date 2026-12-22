@@ -16,12 +16,15 @@ views = [
 navigation = """<nav class="gld-global-nav" aria-label="Navigation générale GLD">
 <a href="/" data-gld-nav="home">Accueil</a>
 <a href="/a-propos" data-gld-nav="about">À propos</a>
-<a href="/portail" data-gld-nav="portal">Portail</a>
-<a href="/info" data-gld-nav="info">GLD INFO</a>
-<a href="/formation" data-gld-nav="training">Formation</a>
+<a href="/#activites" data-gld-nav="activities">Activités</a>
+<a href="/formation" data-gld-nav="training">Formations</a>
 <a href="/missions" data-gld-nav="missions">Missions</a>
 <a href="/projets" data-gld-nav="projects">Projets</a>
+<a href="/portail" data-gld-nav="portal">Applications</a>
 <a href="/ressources" data-gld-nav="resources">Ressources</a>
+<a href="/#temoignages" data-gld-nav="testimonials">Témoignages</a>
+<a href="/info" data-gld-nav="news">Actualités</a>
+<a href="/#contact" data-gld-nav="contact">Contact</a>
 <a href="/contribuer" data-gld-nav="participate">Participer</a>
 </nav>"""
 patch = r"""
@@ -46,10 +49,12 @@ header nav{display:none!important}
  "use strict";
  function update(){
   var path=window.location.pathname.replace(/\/+$/,"")||"/";
+  var hash=window.location.hash.replace(/^#/,"");
   document.querySelectorAll(".gld-global-nav a[data-gld-nav]").forEach(function(link){
    var url;try{url=new URL(link.getAttribute("href"),window.location.origin)}catch(e){return}
    var target=url.pathname.replace(/\/+$/,"")||"/";
-   var active=target===path;
+   var targetHash=url.hash.replace(/^#/,"");
+   var active=target===path && (targetHash ? targetHash===hash : !url.hash);
    link.classList.toggle("gld-nav-active",active);
    if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
   });
