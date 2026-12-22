@@ -7,32 +7,26 @@ source = web.read_text(encoding='utf-8')
 
 # Register public pages before any catch-all/fallback route. The earlier
 # append-only patch could leave a route unreachable or outside PHP after ?>.
-portal_route = "Route::view('/portail', 'gld-portal')->name('gld.portal.public');"
-applications_alias = "Route::redirect('/applications', '/portail')->name('gld.applications.portal');"
-public_api_route = r"""Route::get('/api/v1/public/digital-applications', function () {
-    $applications = \App\Models\DigitalApplication::query()
-        ->where('status', 'published')
-        ->where('access_type', 'public')
-        ->whereIn('launch_mode', ['internal', 'external'])
-        ->orderBy('sort_order')
-        ->get(['slug', 'name', 'description', 'category', 'access_type', 'launch_mode', 'launch_url', 'is_featured']);
-    return response()->json(['data' => $applications]);
-});"""
+# Temporary public withdrawal: keep the portal view and catalogue data intact,
+# but make both public entry URLs return visitors to the GLD homepage.
+portal_route = "Route::redirect('/portail', '/')->name('gld.portal.temporarily_hidden');"
+applications_alias = "Route::redirect('/applications', '/')->name('gld.applications.temporarily_hidden');"
 
-# Remove only the exact route declarations owned by this overlay, including
-# any copy that may have been appended after a closing PHP tag.
-source = re.sub(r"(?m)^\s*Route::view\('/portail',\s*'gld-portal'\)->name\('gld\.portal\.public'\);\s*\n?", "", source)
-source = re.sub(r"(?m)^\s*Route::redirect\('/applications',\s*'/portail'\)->name\('gld\.applications\.portal'\);\s*\n?", "", source)
-source = re.sub(r"(?s)Route::get\('/api/v1/public/digital-applications', function \(\) \{.*?\n\}\);\s*", "", source)
+# Remove the previous portal, alias, and public catalogue API routes owned by
+# this overlay, including copies appended by older versions of the patch.
+source = re.sub(r"(?m)^\\s*Route::view\\('/portail',\\s*'gld-portal'\\)->name\\('gld\\.portal\\.public'\\);\\s*\\n?", "", source)
+source = re.sub(r"(?m)^\\s*Route::redirect\\('/applications',\\s*'/portail'\\)->name\\('gld\\.applications\\.portal'\\);\\s*\\n?", "", source)
+source = re.sub(r"(?m)^\\s*Route::redirect\\('/portail',\\s*'/'\\)->name\\('gld\\.portal\\.temporarily_hidden'\\);\\s*\\n?", "", source)
+source = re.sub(r"(?m)^\\s*Route::redirect\\('/applications',\\s*'/'\\)->name\\('gld\\.applications\\.temporarily_hidden'\\);\\s*\\n?", "", source)
+source = re.sub(r"(?s)Route::get\\('/api/v1/public/digital-applications', function \\(\\) \\{.*?\\n\\}\\);\\s*", "", source)
 
-# Insert before the first fallback/catch-all route, otherwise immediately after
-# the PHP opening tag. Never append after a closing PHP tag.
-routes = "\n" + portal_route + "\n" + applications_alias + "\n\n" + public_api_route + "\n"
-anchor = re.search(r"(?m)^\s*Route::fallback\s*\(", source)
+# Register only temporary redirects before the first fallback/catch-all route.
+routes = "\\n" + portal_route + "\\n" + applications_alias + "\\n"
+anchor = re.search(r"(?m)^\\s*Route::fallback\\s*\\(", source)
 if anchor:
     source = source[:anchor.start()] + routes + source[anchor.start():]
 else:
-    opening = re.search(r"<\?php\s*", source)
+    opening = re.search(r"<\\?php\\s*", source)
     if not opening:
         raise SystemExit("GLD portal: routes/web.php has no PHP opening tag.")
     source = source[:opening.end()] + routes + source[opening.end():]
