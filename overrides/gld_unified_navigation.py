@@ -186,8 +186,7 @@ td,th{border-color:var(--gld-line)}
 }
 """
 design_marker = "GLD_DESIGN_SYSTEM_V1"
-if design_marker not in source:
-    raise SystemExit("Internal design-system marker collision.")
+# Marker checks below make this overlay safe to run repeatedly.
 for relative in views:
     page = root / relative
     if not page.is_file():
