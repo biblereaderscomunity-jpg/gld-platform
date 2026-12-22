@@ -38,6 +38,7 @@ COPY overrides/training_management_ui.py /tmp/training_management_ui.py
 COPY overrides/gld_info_public.py /tmp/gld_info_public.py
 COPY overrides/gld_training_public.py /tmp/gld_training_public.py
 COPY overrides/gld_portal_public.py /tmp/gld_portal_public.py
+COPY overrides/gld_portal_link_safety.py /tmp/gld_portal_link_safety.py
 COPY overrides/gld_contributions_public.py /tmp/gld_contributions_public.py
 COPY overrides/gld_z_participation_professional_pages.py /tmp/gld_z_participation_professional_pages.py
 COPY overrides/gld_transfer_public.py /tmp/gld_transfer_public.py
@@ -112,6 +113,7 @@ RUN set -eux; \
     python3 /tmp/gld_info_public.py /src/app; \
     python3 /tmp/gld_training_public.py /src/app; \
     python3 /tmp/gld_portal_public.py /src/app; \
+    python3 /tmp/gld_portal_link_safety.py /src/app; \
     python3 /tmp/gld_contributions_public.py /src/app; \
     python3 /tmp/gld_z_participation_professional_pages.py; \
     python3 /tmp/gld_transfer_public.py /src/app; \
