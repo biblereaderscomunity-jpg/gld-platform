@@ -90,6 +90,6 @@ document.addEventListener('click', function(event) {
 if "gld-collaboration-click-delegate" not in source:
     if source.count("</script>") != 1:
         raise SystemExit("Dashboard script boundary not unique; refusing delegated click patch.")
-    source = source.replace("</script>", listener + "\\n</script>", 1)
+    source = source.replace("</script>", listener + "\n</script>", 1)
 view.write_text(source, encoding="utf-8")
 print("GLD team chat interface installed.")
