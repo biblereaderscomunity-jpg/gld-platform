@@ -119,7 +119,7 @@ js = r"""
  const labels=['Collaboration interne','Espaces de collaboration'];
  function isOldChat(el){
   if(!el || !el.matches || !el.matches('a,button,[role="button"],[role="menuitem"]')) return false;
-  const t=(el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim();
+  const t=(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim();
   return labels.some(x=>t===x || t.startsWith(x+' '));
  }
  function rename(){
