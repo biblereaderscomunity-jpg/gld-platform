@@ -155,6 +155,9 @@ design_css = r"""
 html{scroll-behavior:smooth}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--gld-ink)}
 h1,h2,h3,h4,h5{color:var(--gld-navy);line-height:1.25;letter-spacing:-.012em}
+/* Maintain readable contrast on every dark hero/banner background. */
+.hero h1,.hero h2,.hero h3,.hero h4,.hero h5{color:#fff!important}
+.hero p,.hero li{color:#edf3fb}
 p,li,label,td,th{line-height:1.55}
 button,.button,[type=button],[type=submit],[type=reset]{
   border-radius:var(--gld-radius-sm);
