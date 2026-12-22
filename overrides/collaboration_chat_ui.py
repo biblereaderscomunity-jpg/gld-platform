@@ -78,13 +78,18 @@ if "/* GLD team chat */" not in source:
 listener = r"""
 /* gld-collaboration-click-delegate */
 document.addEventListener('click', function(event) {
- const node = event.target instanceof Element ? event.target.closest('button,a,[role="button"],[data-module-key],[data-module]') : null;
- if (!node || node.closest('#moduleView')) return;
- const descriptor = [node.textContent, node.getAttribute('aria-label'), node.getAttribute('data-module-key'), node.getAttribute('data-module')].join(' ');
- if (!/collab/i.test(descriptor)) return;
+ let node = event.target instanceof Element ? event.target : null;
+ let target = null;
+ for (let depth = 0; node && depth < 8; depth++, node = node.parentElement) {
+  if (node.id === 'moduleView' || node === document.body) break;
+  const label = String(node.innerText || node.textContent || '').replace(/\\s+/g, ' ').trim();
+  const descriptor = [label, node.getAttribute('aria-label'), node.getAttribute('data-module-key'), node.getAttribute('data-module'), node.id, typeof node.className === 'string' ? node.className : ''].join(' ');
+  if (/collab/i.test(descriptor) && label.length > 0 && label.length < 100) { target = node; break; }
+ }
+ if (!target || target.closest('#moduleView')) return;
  event.preventDefault();
  event.stopImmediatePropagation();
- if (typeof openGldTeamChat === 'function') void openGldTeamChat();
+ if (typeof window.openGldTeamChat === 'function') void window.openGldTeamChat();
 }, true);
 """
 if "gld-collaboration-click-delegate" not in source:
