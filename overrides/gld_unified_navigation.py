@@ -197,7 +197,7 @@ for relative in views:
         if re.search(r"</head\s*>", html, flags=re.I):
             html = re.sub(r"</head\s*>", lambda m: '<style id="gld-design-system">\n' + design_css + "\n</style>\n" + m.group(0), html, count=1, flags=re.I)
         else:
-            html += "\\n<style id=\\\"gld-design-system\\\">\\n" + design_css + "\n</style>\n"
+            html += "\n<style id=\"gld-design-system\">\n" + design_css + "\n</style>\n"
         page.write_text(html, encoding="utf-8")
 
 # Include all GLD public views created by other overlays earlier in the build.
