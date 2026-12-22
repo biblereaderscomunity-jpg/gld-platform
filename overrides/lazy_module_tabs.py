@@ -15,7 +15,8 @@ replacement = r"""async function openModule(index){
  if((m.key||'').toLowerCase()==='users') return openUsersManagement();
  if((m.key||'').toLowerCase()==='contacts') return openContactsManagement();
  $('moduleView').classList.remove('hidden');
- const configs=moduleViews[m.key]||[];
+ const moduleViewKey=Object.keys(moduleViews||{}).find(key=>String(key).toLowerCase()===String(m.key||'').toLowerCase());
+ const configs=moduleViewKey?moduleViews[moduleViewKey]:[];
  $('moduleView').innerHTML=`<div class="card"><div class="toolbar"><h2 style="margin:0">${escapeHtml(m.label)}</h2><button type="button" onclick="closeModule()">Retour au tableau de bord</button></div><p class="status">Seule la rubrique choisie est chargée. Les modifications restent soumises aux circuits de validation GLD.</p><nav id="gldModuleTabs" class="toolbar" aria-label="Rubriques du module"></nav><div id="moduleLists" aria-live="polite"></div></div>`;
  $('moduleView').scrollIntoView({behavior:'smooth',block:'start'});
  const tabs=$('gldModuleTabs'), host=$('moduleLists'); window.currentModuleKey=m.key||'';
@@ -111,8 +112,10 @@ org_replacement = """async function openOrganization(){
  $('moduleView').scrollIntoView({behavior:'smooth',block:'start'});
  const nav=$('gldOrgTabs');
  [['Pays','countries'],['Directions nationales','directors'],['Unités organisationnelles','units']].forEach(([label,key])=>{
-   const b=document.createElement('button');b.type='button';b.textContent=label;b.style.width='auto';b.addEventListener('click',()=>window.openOrganizationSection(key));nav.appendChild(b);
+   const b=document.createElement('button');b.type='button';b.textContent=label;b.style.width='auto';b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>window.openOrganizationSection(key));nav.appendChild(b);
  });
+ // Open the first available subsection immediately; no second click is required.
+ await window.openOrganizationSection('countries');
 }
 window.openOrganizationSection=async function(kind){"""
 source, count = org_pattern.subn(org_replacement, source, count=1)
