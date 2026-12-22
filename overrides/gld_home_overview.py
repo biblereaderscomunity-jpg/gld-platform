@@ -25,7 +25,7 @@ block = r"""
 <section class="gld-home-overview" v-show="activeSection === 'accueil'" aria-labelledby="gld-home-overview-title">
   <div class="gld-home-overview-inner">
     <div class="gld-home-kicker">ANNONCE • TRANSFORMATION • MISSION</div>
-    <h2 id="gld-home-overview-title">Manifester la vie de Dieu en chair, par les œuvres de la foi, le service et la transformation des vies et des communautés.</h2>
+    <h2 id="gld-home-overview-title">Manifester la vie de Dieu dans la chair, par les œuvres de la foi, le service et la transformation des vies et des communautés.</h2>
 
     <p class="gld-home-intro">God's Life Demonstration (GLD) est une initiative chrétienne engagée à faire connaître Jésus-Christ, à promouvoir les valeurs du Royaume de Dieu et à contribuer à la transformation des vies et des communautés.</p>
     <p class="gld-home-intro">Nous croyons que l'Évangile ne se limite pas à un message annoncé, mais qu'il se manifeste aussi dans les vies transformées, les personnes formées, les communautés accompagnées et les actions concrètes inspirées par la foi.</p>
@@ -50,7 +50,7 @@ block = r"""
       <p>GLD est un espace de vision, d'engagement et de collaboration, ouvert à tous.</p>
       <p>Nous accueillons les personnes, les communautés et les partenaires qui partagent le désir de contribuer à une œuvre porteuse de sens et d'espérance.</p>
       <p>Nous laissons également aux volontaires la possibilité de rejoindre le travail de l'équipe. Ceux en qui naît la soif de Dieu et de son œuvre — le salut des âmes — peuvent ainsi apporter leur contribution selon leurs moyens et leurs compétences.</p>
-      <p class="gld-home-callout">Il est donc à noter que vos compétences et vos moyens nous sont utiles pour faire avancer cette œuvre.</p>
+      <p class="gld-home-callout">C'est pourquoi vos compétences et vos moyens nous sont utiles pour faire avancer cette œuvre.</p>
     </div>
 
     <div class="gld-home-actions">
