@@ -21,13 +21,13 @@ if not home.is_file():
     home = candidates[0]
 
 source = home.read_text(encoding="utf-8")
-marker = "GLD_DIRECT_SPACES_V2"
+marker = "GLD_DIRECT_SPACES_V3"
 if marker in source:
     print("GLD direct-access section already restored.")
     raise SystemExit(0)
 
 block = r"""
-<!-- GLD_DIRECT_SPACES_V2 -->
+<!-- GLD_DIRECT_SPACES_V3 -->
 <style>
 .gld-direct-spaces{background:#f4f6f8;color:#142b43;padding:26px 0 30px;border-bottom:1px solid #e0e5eb}
 .gld-direct-spaces .gld-space-wrap{width:min(1100px,calc(100% - 36px));margin:0 auto}
@@ -43,7 +43,7 @@ block = r"""
 <div class="gld-space-wrap">
 <h2 id="gld-direct-title">Accès direct aux espaces GLD</h2>
 <div class="gld-direct-grid">
-<a href="/portail">Portail GLD</a>
+<a href="/espaces-gld">GLD ESPACES</a>
 <a href="/info">GLD INFO</a>
 <a href="/formation">GLD Formation</a>
 <a href="/contribuer">Participation</a>
@@ -54,7 +54,7 @@ block = r"""
 </div>
 </div>
 </section>
-<!-- /GLD_DIRECT_SPACES_V2 -->
+<!-- /GLD_DIRECT_SPACES_V3 -->
 """
 body = re.search(r"<body\b[^>]*>", source, flags=re.I)
 if body:
