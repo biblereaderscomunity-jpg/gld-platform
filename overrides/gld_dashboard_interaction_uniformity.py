@@ -129,7 +129,7 @@ else:
 script_close = list(re.finditer(r"</script\s*>", source, flags=re.I))
 if not script_close:
     raise SystemExit("GLD dashboard interaction layer: no script insertion point found.")
-pos = script_close[-1].start()
+pos = script_close[-1].end()
 source = source[:pos] + script + "\n" + source[pos:]
 view.write_text(source, encoding="utf-8")
 print("GLD dashboard interaction feedback, request progress, tab state and submit protection installed.")
