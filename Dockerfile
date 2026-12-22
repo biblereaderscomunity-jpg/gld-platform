@@ -33,6 +33,7 @@ COPY overrides/secure_gallery_publication.py /tmp/secure_gallery_publication.py
 COPY overrides/collaboration_chat_ui.py /tmp/collaboration_chat_ui.py
 COPY overrides/gld_internal_chat_rebuild.py /tmp/gld_internal_chat_rebuild.py
 COPY overrides/livekit_collaboration.py /tmp/livekit_collaboration.py
+COPY overrides/gld_internal_chat_media.py /tmp/gld_internal_chat_media.py
 COPY overrides/training_management_ui.py /tmp/training_management_ui.py
 COPY overrides/gld_info_public.py /tmp/gld_info_public.py
 COPY overrides/gld_training_public.py /tmp/gld_training_public.py
@@ -103,6 +104,7 @@ RUN set -eux; \
     python3 /tmp/collaboration_chat_ui.py /src/app; \
     python3 /tmp/gld_internal_chat_rebuild.py /src/app; \
     python3 /tmp/livekit_collaboration.py /src/app; \
+    python3 /tmp/gld_internal_chat_media.py /src/app; \
     python3 /tmp/training_management_ui.py /src/app; \
     python3 /tmp/gld_info_public.py /src/app; \
     python3 /tmp/gld_training_public.py /src/app; \
