@@ -132,9 +132,17 @@ style += """
   color:#fff;
   border-bottom:0;
 }
-@media(max-width:700px){
-  .topbar nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:100%}
-  .topbar nav a{display:inline-flex!important;align-items:center;min-height:42px;padding:8px 7px;white-space:normal}
+/* GLD_HOME_RESPONSIVE_NAV_V2 */
+.topbar nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:100%}
+.topbar nav a{min-height:42px;white-space:normal}
+@media(max-width:900px){
+  .topbar nav{width:100%;justify-content:flex-start;gap:5px 7px}
+  .topbar nav a{display:inline-flex!important;align-items:center;min-height:44px;padding:8px 9px;font-size:.92rem}
+  .topbar nav a.nav-cta{margin-left:0}
+}
+@media(max-width:380px){
+  .topbar nav{gap:4px}
+  .topbar nav a{padding:7px 6px;font-size:.84rem}
 }
 """
 
