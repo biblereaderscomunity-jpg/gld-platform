@@ -26,6 +26,8 @@ navigation = """<nav class="gld-global-nav" aria-label="Navigation générale GL
 </nav>"""
 patch = r"""
 <style id="gld-global-navigation-style">
+/* One shared navigation below the page header; remove each page-specific duplicate menu. */
+header nav{display:none!important}
 .gld-global-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;padding:10px max(18px,calc((100% - 1120px)/2));background:#fff;border-bottom:1px solid #e4e9f1}
 .gld-global-nav a{display:inline-flex;align-items:center;min-height:40px;padding:7px 10px;border-radius:7px;color:#52606d;background:transparent;text-decoration:none;font-size:.9rem;touch-action:manipulation}
 .gld-global-nav a[aria-current="page"]{color:#fff!important;background:#b69a58!important;box-shadow:0 2px 8px rgba(15,38,59,.14)}
