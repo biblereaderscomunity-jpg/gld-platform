@@ -5,23 +5,15 @@ root = Path('/src/app')
 web = root / 'routes/web.php'
 source = web.read_text(encoding='utf-8')
 
-# Register public pages before any catch-all/fallback route. The earlier
-# append-only patch could leave a route unreachable or outside PHP after ?>.
-# Temporary public withdrawal: keep the portal view and catalogue data intact,
-# but make both public entry URLs return visitors to the GLD homepage.
-portal_route = "Route::redirect('/portail', '/')->name('gld.portal.temporarily_hidden');"
-applications_alias = "Route::redirect('/applications', '/')->name('gld.applications.temporarily_hidden');"
-
-# Remove the previous portal, alias, and public catalogue API routes owned by
-# this overlay, including copies appended by older versions of the patch.
+# Re-enable the rebuilt public portal, while keeping the dynamic catalogue API
+# disabled. All links on this page are fixed, same-origin application paths.
 source = re.sub(r"(?m)^\s*Route::view\('/portail',\s*'gld-portal'\)->name\('gld\.portal\.public'\);\s*\n?", "", source)
-source = re.sub(r"(?m)^\s*Route::redirect\('/applications',\s*'/portail'\)->name\('gld\.applications\.portal'\);\s*\n?", "", source)
 source = re.sub(r"(?m)^\s*Route::redirect\('/portail',\s*'/'\)->name\('gld\.portal\.temporarily_hidden'\);\s*\n?", "", source)
 source = re.sub(r"(?m)^\s*Route::redirect\('/applications',\s*'/'\)->name\('gld\.applications\.temporarily_hidden'\);\s*\n?", "", source)
+source = re.sub(r"(?m)^\s*Route::redirect\('/applications',\s*'/portail'\)->name\('gld\.applications\.portal'\);\s*\n?", "", source)
 source = re.sub(r"(?s)Route::get\('/api/v1/public/digital-applications', function \(\) \{.*?\n\}\);\s*", "", source)
 
-# Register only temporary redirects before the first fallback/catch-all route.
-routes = "\n" + portal_route + "\n" + applications_alias + "\n"
+routes = "\nRoute::view('/portail', 'gld-portal')->name('gld.portal.public');\nRoute::redirect('/applications', '/portail')->name('gld.applications.portal');\n"
 anchor = re.search(r"(?m)^\s*Route::fallback\s*\(", source)
 if anchor:
     source = source[:anchor.start()] + routes + source[anchor.start():]
@@ -35,20 +27,134 @@ web.write_text(source, encoding='utf-8')
 view = root / 'resources/views/gld-portal.blade.php'
 view.parent.mkdir(parents=True, exist_ok=True)
 view.write_text(r"""<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Portail GLD — applications et services numériques de God's Life Demonstration."><meta name="theme-color" content="#102b55"><title>Portail GLD</title>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Portail officiel de God's Life Demonstration : informations, formations, missions, projets, ressources et participation.">
+<meta name="theme-color" content="#102b55">
+<meta property="og:title" content="Portail GLD — God's Life Demonstration">
+<meta property="og:description" content="Les outils et espaces publics au service de l'annonce, de la transformation et de la mission.">
+<title>Portail GLD — God's Life Demonstration</title>
 <style>
-:root{--n:#102b55;--b:#1e5aa8;--g:#e9b949;--m:#667085;--p:#f4f6fa;--l:#e4e9f1}*{box-sizing:border-box}body{margin:0;background:var(--p);color:#182230;font:16px/1.6 system-ui,sans-serif}.wrap{width:min(1100px,calc(100% - 36px));margin:auto}header{background:var(--n);color:white;border-bottom:4px solid var(--g)}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:17px 0}.brand{font-weight:850;letter-spacing:.08em;color:white;text-decoration:none}.brand small{display:block;font-size:.68rem;color:#d7e4f5}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none}.hero{background:linear-gradient(120deg,var(--n),var(--b));color:white;padding:64px 0}.hero h1{font-size:clamp(2.3rem,6vw,4rem);line-height:1.1;max-width:780px;margin:14px 0}.hero p{max-width:700px;color:#e4edfa}.kicker{color:#f5d889;font-size:.78rem;letter-spacing:.18em;font-weight:800}main{padding:42px 0 65px}.intro{max-width:780px;margin-bottom:24px}.intro h2,.section-title{color:var(--n)}.muted{color:var(--m)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.app{background:white;border:1px solid var(--l);border-radius:15px;padding:22px;display:flex;flex-direction:column;min-height:230px}.ico{width:44px;height:44px;border-radius:12px;background:#eaf1fb;color:var(--n);display:grid;place-items:center;font-size:1.4rem}.app h3{color:var(--n);margin:13px 0 6px}.app p{color:var(--m);margin:0 0 14px}.meta{font-size:.8rem;color:#52627a;margin-bottom:14px}.btn{margin-top:auto;align-self:flex-start;padding:10px 15px;border-radius:8px;background:var(--g);color:#172b48;text-decoration:none;font-weight:800}.notice{background:white;border:1px dashed #b8c7dc;border-radius:12px;padding:18px;color:var(--m);grid-column:1/-1}.principles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.principle{padding:17px;background:white;border:1px solid var(--l);border-radius:12px}.principle strong{color:var(--n)}footer{background:#0b1f3d;color:#d8e3f2;padding:24px 0}footer a{color:white}@media(max-width:760px){.top{align-items:flex-start;flex-direction:column}.grid,.principles{grid-template-columns:1fr}.hero{padding:46px 0}}
-</style></head><body>
-<header><div class="wrap top"><a class="brand" href="/portail">PORTAIL GLD<small>GOD'S LIFE DEMONSTRATION</small></a><nav aria-label="Navigation principale"><a href="/">Accueil GLD</a><a href="/info">GLD INFO</a><a href="/formation">GLD Formation</a></nav></div></header>
-<section class="hero"><div class="wrap"><div class="kicker">ANNONCE • TRANSFORMATION • MISSION</div><h1>Un portail. Des outils pour faire avancer la mission.</h1><p>Retrouvez au même endroit les applications et services numériques de God's Life Demonstration. Chaque outil possède sa fonction et ses propres conditions d'accès.</p></div></section>
-<main class="wrap"><section><div class="intro"><h2>Applications GLD</h2><p class="muted">Choisissez l'application dont vous avez besoin. Les outils disponibles s'ouvrent séparément ; les applications en préparation ne sont pas présentées comme opérationnelles.</p></div><div class="grid">
-<article class="app"><div class="ico">ℹ</div><h3>GLD INFO</h3><p>Actualités, missions, témoignages, activités et informations publiques de la mission.</p><div class="meta">Accès public · Informations</div><a class="btn" href="/info">Ouvrir GLD INFO</a></article>
-<article class="app"><div class="ico">✦</div><h3>GLD Formation</h3><p>Découvrez les formations publiées et envoyez une demande d'inscription.</p><div class="meta">Accès public · Formation</div><a class="btn" href="/formation">Ouvrir GLD Formation</a></article>
-</div></section><section><h2 class="section-title">Autres applications publiées</h2><div id="apps" class="grid"><div class="notice">Chargement du catalogue officiel…</div></div></section>
-<section><h2 class="section-title">Un cadre commun</h2><div class="principles"><div class="principle"><strong>Un accès clair</strong><p class="muted">Chaque application indique sa fonction et ses conditions d'accès.</p></div><div class="principle"><strong>Des données protégées</strong><p class="muted">Les espaces privés et les actions sensibles restent protégés.</p></div><div class="principle"><strong>Une mission commune</strong><p class="muted">Les outils servent l'annonce, la transformation et la mission.</p></div></div></section></main>
-<footer><div class="wrap">© <span id="year"></span> God's Life Demonstration · LIGHT ALWAYS OVERCOMES · <a href="/">Accueil GLD</a></div></footer>
-<script>
-(function(){const host=document.getElementById('apps');document.getElementById('year').textContent=new Date().getFullYear();const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function safe(x){let v=String(x.launch_url||'').trim();if(v.startsWith('/')&&!v.startsWith('//'))return v;try{let u=new URL(v);if(u.protocol==='https:'||u.protocol==='http:')return u.href}catch(e){}return '';}async function load(){try{let r=await fetch('/api/v1/public/digital-applications',{headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);let d=await r.json(),a=Array.isArray(d.data)?d.data:(Array.isArray(d)?d:[]);a=a.filter(x=>x&&!['gld-info','gld-formation'].includes(String(x.slug||'').toLowerCase())&&!['gld info','gld formation'].includes(String(x.name||'').trim().toLowerCase()));if(!a.length){host.innerHTML='<div class="notice">Les autres applications seront ajoutées ici dès leur publication officielle dans le tableau de bord GLD.</div>';return;}host.innerHTML=a.map(x=>{let u=safe(x),staff=String(x.access_type||'').toLowerCase()==='staff',access=staff?'Accès réservé · Connexion requise':'Accès public',link=u?'<a class="btn" href="'+esc(u)+'"'+(/^https?:\/\//i.test(u)?' target="_blank" rel="noopener noreferrer"':'')+'>'+(staff?'Accéder à l’espace sécurisé':'Ouvrir l’application')+'</a>':'<span class="meta">Lien de lancement non communiqué</span>';return '<article class="app"><div class="ico">◆</div><h3>'+esc(x.name||'Application GLD')+'</h3><p>'+esc(x.description||'Application officielle GLD.')+'</p><div class="meta">'+esc(x.category||'Application')+' · '+esc(access)+'</div>'+link+'</article>';}).join('');}catch(e){host.innerHTML='<div class="notice">Le catalogue complémentaire est momentanément indisponible. GLD INFO et GLD Formation restent accessibles ci-dessus.</div>';console.warn(e);}}load();})();
-</script></body></html>
+:root{color-scheme:light;--navy:#102b55;--blue:#1e5aa8;--gold:#e9b949;--ink:#182230;--muted:#596579;--paper:#f4f6fa;--line:#e1e7f0;--white:#fff;--green:#176b50}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}
+.wrap{width:min(1140px,calc(100% - 40px));margin-inline:auto}
+.skip{position:absolute;left:-9999px;top:auto}.skip:focus{left:12px;top:12px;z-index:20;background:white;padding:10px}
+header{background:var(--navy);color:white;border-bottom:4px solid var(--gold)}
+.top{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 0}
+.brand{color:white;text-decoration:none;font-weight:900;letter-spacing:.09em;line-height:1.25}
+.brand small{display:block;color:#d5e2f3;font-size:.68rem;font-weight:600;letter-spacing:.12em;margin-top:4px}
+nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+nav a{color:#f5f8fd;text-decoration:none;font-size:.9rem}
+nav a:hover,nav a:focus{text-decoration:underline;text-underline-offset:4px}
+.hero{background:linear-gradient(118deg,#0c2348 0%,#17477f 65%,#1e5aa8 100%);color:white;padding:76px 0 70px}
+.eyebrow{color:#f5d889;font-size:.76rem;font-weight:850;letter-spacing:.19em}
+.hero h1{font-size:clamp(2.35rem,5.7vw,4.35rem);line-height:1.08;letter-spacing:-.035em;max-width:850px;margin:16px 0}
+.hero p{max-width:760px;color:#e5edf8;font-size:1.08rem;margin:0}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 17px;border-radius:9px;background:var(--gold);color:#182b49;text-decoration:none;font-weight:850;border:2px solid var(--gold)}
+.btn:hover{filter:brightness(.96)}
+.btn.secondary{background:transparent;color:white;border-color:#a9c2e3}
+main{padding:48px 0 70px}
+.section-head{max-width:790px;margin-bottom:23px}
+.section-head h2{color:var(--navy);font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.2;margin:0 0 9px}
+.section-head p{color:var(--muted);margin:0}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.app{display:flex;flex-direction:column;min-width:0;min-height:240px;background:white;border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 5px 18px #102b5508}
+.symbol{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:#eaf1fb;color:var(--navy);font-size:1.35rem;font-weight:900}
+.app h3{color:var(--navy);font-size:1.15rem;margin:14px 0 6px}
+.app p{color:var(--muted);font-size:.94rem;margin:0 0 17px}
+.app .link{margin-top:auto;align-self:flex-start;color:#174f91;text-decoration:none;font-weight:850}
+.app .link:hover{text-decoration:underline;text-underline-offset:4px}
+.label{display:inline-flex;align-self:flex-start;margin-top:13px;padding:4px 9px;border-radius:30px;background:#edf3fb;color:#31547e;font-size:.73rem;font-weight:800}
+.group{margin-top:48px}
+.access{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.access-card{background:white;border:1px solid var(--line);border-radius:14px;padding:22px}
+.access-card h3{margin:0 0 7px;color:var(--navy)}
+.access-card p{margin:0 0 13px;color:var(--muted)}
+.access-card a{color:#174f91;font-weight:850;text-decoration:none}
+.access-card a:hover{text-decoration:underline}
+.principles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.principle{background:#fff;border:1px solid var(--line);border-radius:13px;padding:19px}
+.principle strong{color:var(--navy)}
+.principle p{color:var(--muted);font-size:.92rem;margin:7px 0 0}
+.statement{margin-top:42px;padding:28px;border-radius:16px;background:#eaf0f8;border:1px solid #d8e3f1}
+.statement h2{margin:0 0 7px;color:var(--navy)}
+.statement p{margin:0;color:#42536c}
+footer{background:#0b1f3d;color:#d8e3f2;padding:25px 0;font-size:.9rem}
+.footer-row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:white;text-decoration:none}
+footer a:hover{text-decoration:underline}
+@media(max-width:850px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))}.principles{grid-template-columns:1fr}}
+@media(max-width:620px){.wrap{width:min(100% - 30px,1140px)}.top{align-items:flex-start;flex-direction:column;padding:16px 0}.hero{padding:53px 0 48px}.apps,.access{grid-template-columns:1fr}.app{min-height:0}.group{margin-top:38px}main{padding-top:36px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header>
+<div class="wrap top">
+<a class="brand" href="/portail" aria-label="Portail GLD, accueil">PORTAIL GLD<small>GOD'S LIFE DEMONSTRATION</small></a>
+<nav aria-label="Navigation principale">
+<a href="/">Accueil GLD</a><a href="/info">GLD INFO</a><a href="/formation">Formations</a><a href="/contribuer">Participer</a>
+</nav>
+</div>
+</header>
+<section class="hero">
+<div class="wrap">
+<div class="eyebrow">ANNONCE • TRANSFORMATION • MISSION</div>
+<h1>Des outils au service d’une mission commune.</h1>
+<p>Bienvenue sur le portail officiel de God's Life Demonstration. Retrouvez les espaces publics pour vous informer, vous former, découvrir les actions de terrain et prendre part à la mission.</p>
+<div class="hero-actions">
+<a class="btn" href="/info">Découvrir GLD INFO</a>
+<a class="btn secondary" href="/contribuer">Exprimer mon intérêt</a>
+</div>
+</div>
+</section>
+<main class="wrap" id="contenu">
+<section aria-labelledby="public-title">
+<div class="section-head">
+<h2 id="public-title">Explorer les espaces GLD</h2>
+<p>Chaque espace a une fonction précise. Les informations présentées publiquement sont destinées à la consultation ; les contenus sensibles et les outils de gestion restent réservés aux personnes autorisées.</p>
+</div>
+<div class="apps">
+<article class="app"><div class="symbol" aria-hidden="true">i</div><h3>GLD INFO</h3><p>Actualités officielles, annonces, témoignages, événements et nouvelles de la mission.</p><span class="label">Information publique</span><a class="link" href="/info">Consulter GLD INFO →</a></article>
+<article class="app"><div class="symbol" aria-hidden="true">✦</div><h3>GLD Formation</h3><p>Découvrez les parcours de formation publiés et les modalités pour manifester votre intérêt.</p><span class="label">Apprentissage & capacitation</span><a class="link" href="/formation">Découvrir les formations →</a></article>
+<article class="app"><div class="symbol" aria-hidden="true">◎</div><h3>GLD Missions</h3><p>Suivez les missions rendues publiques, les actions de terrain et les nouvelles communiquées par les équipes.</p><span class="label">Missions & terrain</span><a class="link" href="/missions">Voir les missions publiées →</a></article>
+<article class="app"><div class="symbol" aria-hidden="true">▦</div><h3>GLD Projets</h3><p>Découvrez les projets et initiatives publiés, leurs objectifs et les avancées validées pour diffusion.</p><span class="label">Projets & initiatives</span><a class="link" href="/projets">Explorer les projets →</a></article>
+<article class="app"><div class="symbol" aria-hidden="true">▤</div><h3>GLD Ressources</h3><p>Accédez aux documents, publications et supports rendus publics après validation.</p><span class="label">Bibliothèque & ressources</span><a class="link" href="/ressources">Consulter les ressources →</a></article>
+<article class="app"><div class="symbol" aria-hidden="true">＋</div><h3>Participation GLD</h3><p>Proposez votre engagement, vos compétences, une collaboration ou une initiative à examiner par l’équipe.</p><span class="label">Engagement & collaboration</span><a class="link" href="/contribuer">Proposer ma participation →</a></article>
+<article class="app"><div class="symbol" aria-hidden="true">⇄</div><h3>GLD Transfer</h3><p>Consultez les informations relatives aux contributions et transferts. Aucune transaction n’est proposée par ce portail.</p><span class="label">Information uniquement</span><a class="link" href="/transfer">Lire les informations GLD Transfer →</a></article>
+</div>
+</section>
+<section class="group" aria-labelledby="access-title">
+<div class="section-head"><h2 id="access-title">Accès réservé aux équipes</h2><p>Les outils internes ne sont pas des services publics. Leur accès dépend d’un compte actif et des autorisations attribuées par GLD.</p></div>
+<div class="access">
+<div class="access-card"><h3>Tableau de bord GLD</h3><p>Gestion des activités, coordination, suivi et espaces de travail pour les collaborateurs autorisés.</p><a href="/dashboard">Accéder à l’espace sécurisé →</a></div>
+<div class="access-card"><h3>Protection des informations</h3><p>Les données personnelles, dossiers internes, informations financières détaillées et actions sensibles ne sont pas publiés dans ce portail.</p><a href="/info">Consulter les informations publiques GLD →</a></div>
+</div>
+</section>
+<section class="group" aria-labelledby="principles-title">
+<div class="section-head"><h2 id="principles-title">Un cadre commun</h2><p>La technologie accompagne la mission ; elle ne remplace ni la validation humaine ni la responsabilité des équipes.</p></div>
+<div class="principles">
+<div class="principle"><strong>Des contenus vérifiés</strong><p>Les contenus destinés au public doivent être examinés et autorisés avant leur publication.</p></div>
+<div class="principle"><strong>Des accès distincts</strong><p>Les espaces publics et les outils internes sont séparés. Les accès réservés nécessitent une autorisation.</p></div>
+<div class="principle"><strong>Une mission commune</strong><p>Chaque outil contribue à l’annonce, à la transformation et à la mission de God's Life Demonstration.</p></div>
+</div>
+</section>
+<section class="statement" aria-labelledby="statement-title">
+<h2 id="statement-title">Ensemble, faisons avancer la mission.</h2>
+<p>ANNONCE • TRANSFORMATION • MISSION — <strong>LIGHT ALWAYS OVERCOMES.</strong></p>
+</section>
+</main>
+<footer><div class="wrap footer-row"><span>© <span id="year"></span> God's Life Demonstration</span><span><a href="/">Accueil GLD</a> · <a href="/info">GLD INFO</a> · <a href="/contribuer">Participer</a></span></div></footer>
+<script>document.getElementById('year').textContent=String(new Date().getFullYear());</script>
+</body>
+</html>
 """, encoding='utf-8')
-print('GLD Portail public page and route installed.')
+
+print("GLD public portal rebuilt with fixed same-origin links and no dynamic app catalogue.")
