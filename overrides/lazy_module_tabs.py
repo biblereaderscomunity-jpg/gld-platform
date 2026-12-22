@@ -8,7 +8,9 @@ source = view.read_text(encoding="utf-8")
 
 pattern = re.compile(r"async function openModule\(index\)\s*\{.*?\n\}\nfunction closeModule\(\)", re.S)
 replacement = r"""async function openModule(index){
- const modules=Array.isArray(window.gldModules)?window.gldModules:Object.values(window.gldModules||{});\n const m=(index&&typeof index==='object')?index:(modules.find(item=>String(item.key||'')===String(index)||String(item.label||'')===String(index))||modules[Number(index)]);\n if(!m){console.warn('GLD module not found for navigation value:',index);return;}
+ const modules=Array.isArray(window.gldModules)?window.gldModules:Object.values(window.gldModules||{});
+ const m=(index&&typeof index==='object')?index:(modules.find(item=>String(item.key||'')===String(index)||String(item.label||'')===String(index))||modules[Number(index)]);
+ if(!m){console.warn('GLD module not found for navigation value:',index);return;}
  if((m.key||'').toLowerCase()==='organization') return openOrganization();
  if((m.key||'').toLowerCase()==='users') return openUsersManagement();
  if((m.key||'').toLowerCase()==='contacts') return openContactsManagement();
