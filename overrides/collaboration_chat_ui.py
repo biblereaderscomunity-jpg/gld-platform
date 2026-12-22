@@ -73,5 +73,23 @@ if "/* GLD team chat */" not in source:
         raise SystemExit("Dashboard style end missing.")
     source = source.replace("</style>", css + "\n    </style>", 1)
 
+# Fallback delegation catches the dashboard navigation control even when its click
+# is handled outside openModule() or the module key is not exposed on the element.
+listener = r"""
+/* gld-collaboration-click-delegate */
+document.addEventListener('click', function(event) {
+ const node = event.target instanceof Element ? event.target.closest('button,a,[role="button"],[data-module-key],[data-module]') : null;
+ if (!node || node.closest('#moduleView')) return;
+ const descriptor = [node.textContent, node.getAttribute('aria-label'), node.getAttribute('data-module-key'), node.getAttribute('data-module')].join(' ');
+ if (!/collab/i.test(descriptor)) return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ if (typeof openGldTeamChat === 'function') void openGldTeamChat();
+}, true);
+"""
+if "gld-collaboration-click-delegate" not in source:
+    if source.count("</script>") != 1:
+        raise SystemExit("Dashboard script boundary not unique; refusing delegated click patch.")
+    source = source.replace("</script>", listener + "\\n</script>", 1)
 view.write_text(source, encoding="utf-8")
 print("GLD team chat interface installed.")
