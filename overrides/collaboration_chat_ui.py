@@ -5,7 +5,7 @@ root = Path(sys.argv[1])
 view = root / "resources/views/dashboard.blade.php"
 source = view.read_text(encoding="utf-8")
 
-anchor = " const m=window.gldModules?.[index]; if(!m) return;"
+anchor = " if(!m){console.warn('GLD module not found for navigation value:',index);return;}"
 if "openGldTeamChat(m)" not in source:
     if anchor not in source:
         raise SystemExit("Collaboration module hook not found; refusing patch.")
