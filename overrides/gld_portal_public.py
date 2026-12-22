@@ -168,7 +168,7 @@ required_routes = [
 for required in required_routes:
     if generated_routes.count(required) != 1:
         raise SystemExit("GLD spaces verification failed: expected exactly one route: " + required)
-fallback = re.search(r"(?m)^\\s*Route::fallback\\s*\\(", generated_routes)
+fallback = re.search(r"(?m)^\s*Route::fallback\s*\(", generated_routes)
 spaces_route = generated_routes.find(required_routes[0])
 if fallback and spaces_route > fallback.start():
     raise SystemExit("GLD spaces verification failed: public route is placed after the fallback.")
