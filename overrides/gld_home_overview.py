@@ -15,7 +15,7 @@ if marker in source and marker in style:
 if marker in source or marker in style:
     raise SystemExit("GLD homepage overview patch is incomplete; refusing duplicate insertion.")
 
-anchor = '<section id="vision" class="intro-section" v-show="activeSection === \'vision\'>'
+anchor = '<section id="vision" class="intro-section" v-show="activeSection === \'vision\'">''
 if source.count(anchor) != 1:
     raise SystemExit("GLD HOME OVERVIEW: expected main About section anchor exactly once.")
 
