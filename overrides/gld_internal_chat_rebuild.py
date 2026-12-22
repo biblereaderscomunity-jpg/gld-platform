@@ -115,7 +115,39 @@ js = r"""
   catch(err){status(err.message);}finally{b.disabled=false;}
  });
 })();
-"""
+(function(){
+ const labels=['Collaboration interne','Espaces de collaboration'];
+ function isOldChat(el){
+  if(!el || !el.matches || !el.matches('a,button,[role="button"],[role="menuitem"]')) return false;
+  const t=(el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim();
+  return labels.some(x=>t===x || t.startsWith(x+' '));
+ }
+ function rename(){
+  document.querySelectorAll('a,button,[role="button"],[role="menuitem"]').forEach(el=>{
+   if(!isOldChat(el) || el.dataset.gldChatReplaced==='1') return;
+   const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+   let node,changed=false;
+   while((node=walker.nextNode())){
+    const old=node.nodeValue;
+    for(const label of labels){
+     if(old.includes(label)){node.nodeValue=old.replace(label,'Chat interne GLD');changed=true;break;}
+    }
+   }
+   if(changed) el.dataset.gldChatReplaced='1';
+  });
+ }
+ rename();
+ const observer=new MutationObserver(rename);
+ observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+ document.addEventListener('click',function(event){
+  const el=event.target.closest('a,button,[role="button"],[role="menuitem"]');
+  if(!isOldChat(el)) return;
+  event.preventDefault();event.stopImmediatePropagation();
+  const launcher=document.getElementById('gldInternalChatLauncher');
+  if(launcher) launcher.click();
+ },true);
+})();
+"\n"""
 if s.count("</script>") < 1:
     raise SystemExit("Dashboard script anchor not found.")
 # Insert before the final script close so the dashboard's api() helper is already defined.
