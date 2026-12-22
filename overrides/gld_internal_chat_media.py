@@ -203,4 +203,52 @@ if "function joinInternalChatCall(withVideo)" not in s:
     s = s.replace(js_anchor, js + "\n" + js_anchor, 1)
 
 view.write_text(s, encoding="utf-8")
-print("GLD internal chat audio/video controls and private file attachments installed.")
+
+# Final layout repair: the chat main panel has four children (heading, messages,
+# call controls, composer). Give each a dedicated grid row and prevent overlap.
+s = view.read_text(encoding="utf-8")
+layout_css = r"""
+/* GLD-INTERNAL-CHAT-LAYOUT-FIX-V1 */
+#gldInternalChatWindow, #gldInternalChatBody, #gldInternalChatMain { box-sizing:border-box; min-width:0; min-height:0; }
+#gldInternalChatBody { height:100%; overflow:hidden; }
+#gldInternalChatMain {
+  grid-template-rows:auto minmax(110px,1fr) auto auto !important;
+  min-height:0 !important; overflow:hidden !important;
+}
+#gldInternalChatMessages {
+  min-height:0 !important; max-height:100%; overflow-y:auto !important;
+  display:flex !important; flex-direction:column !important; align-items:stretch !important;
+  gap:12px !important; padding:12px !important;
+}
+#gldInternalChatMessages > .gld-chat-bubble {
+  position:relative !important; display:block !important; flex:0 0 auto !important;
+  align-self:flex-start !important; width:fit-content !important; max-width:95% !important;
+  min-width:0 !important; box-sizing:border-box !important; line-height:1.45 !important;
+  margin:0 !important; float:none !important; clear:both !important;
+}
+#gldInternalChatMessages .gld-chat-bubble p {
+  display:block !important; position:static !important; white-space:pre-wrap !important;
+  overflow-wrap:anywhere !important; word-break:break-word !important; margin:6px 0 !important;
+}
+#gldInternalChatCall { position:relative !important; min-width:0 !important; max-width:100% !important; }
+#gldInternalChatComposer { position:relative !important; min-width:0 !important; margin:0 !important; }
+#gldInternalChatComposer textarea { min-width:0 !important; max-width:100% !important; box-sizing:border-box !important; }
+@media(max-width:680px) {
+  #gldInternalChatWindow { height:100dvh !important; max-height:100dvh !important; }
+  #gldInternalChatBody { grid-template-columns:112px minmax(0,1fr) !important; }
+  #gldInternalChatMain { grid-template-rows:auto minmax(90px,1fr) auto auto !important; padding:8px !important; gap:8px !important; }
+  #gldInternalChatMessages { padding:8px !important; }
+  #gldInternalChatMessages > .gld-chat-bubble { max-width:100% !important; }
+}
+"""
+style_marker = "GLD-INTERNAL-CHAT-LAYOUT-FIX-V1"
+if style_marker not in s:
+    style_tag = "<style>\\n" + layout_css + "\\n</style>\\n"
+    if "</head>" in s:
+        s = s.replace("</head>", style_tag + "</head>", 1)
+    elif "</style>" in s:
+        s = s.replace("</style>", layout_css + "\\n</style>", 1)
+    else:
+        raise SystemExit("No safe dashboard style insertion point found.")
+    view.write_text(s, encoding="utf-8")
+print("GLD internal chat layout repaired: independent message, call and composer rows.")
