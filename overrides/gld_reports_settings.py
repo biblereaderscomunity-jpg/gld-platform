@@ -14,6 +14,28 @@ ui=r"""
 async function openInternationalReportsManagement(){
  const root=$('moduleView');root.classList.remove('hidden');
  root.innerHTML='<div class="card"><div class="toolbar"><h2>Rapports et statistiques internationaux</h2><button id="gldRepBack" type="button" style="width:auto">Retour</button></div><p class="status">Synthèse des données accessibles à votre compte. Les montants sont séparés par devise.</p><div id="gldRepMeta" class="status">Chargement…</div><div id="gldRepKpis" class="grid"></div><h3>Missions par statut</h3><div id="gldRepMissions"></div><h3>Projets par statut</h3><div id="gldRepProjects"></div><h3>Finances approuvées par devise</h3><div id="gldRepFinance"></div><button id="gldRepCsv" type="button" style="width:auto">Exporter CSV</button></div>';
+ root.insertAdjacentHTML('afterbegin','<style>
+#gldRepKpis{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:18px 0}
+#gldRepKpis>.card{min-width:0;border:1px solid #e3e9f2;border-top:4px solid #1e5aa8;border-radius:13px;padding:16px;background:#fff;box-shadow:0 2px 8px rgba(16,43,85,.05)}
+#gldRepKpis>.card:nth-child(3n+2){border-top-color:#16845b}#gldRepKpis>.card:nth-child(3n){border-top-color:#e9b949}
+#gldRepKpis .label{color:#667085;font-size:.88rem;line-height:1.35}#gldRepKpis .value{color:#102b55;font-size:1.8rem;font-weight:800;overflow-wrap:anywhere}
+#gldRepMissions,#gldRepProjects,#gldRepFinance{margin:10px 0 24px;min-width:0}
+#gldRepMissions .table-wrap,#gldRepProjects .table-wrap,#gldRepFinance .table-wrap{overflow-x:auto;border:1px solid #e3e9f2;border-radius:12px;background:#fff}
+#gldRepMissions table,#gldRepProjects table,#gldRepFinance table{width:100%;border-collapse:collapse;min-width:320px}
+#gldRepMissions th,#gldRepProjects th,#gldRepFinance th{background:#102b55;color:#fff;text-align:left;padding:11px}
+#gldRepMissions td,#gldRepProjects td,#gldRepFinance td{padding:11px;border-top:1px solid #e3e9f2}
+#gldRepCsv{background:#16845b;color:#fff;border:0;border-radius:9px;padding:12px 18px;font-weight:750}
+#gldRepMeta{padding:12px 14px;background:#f4f6fa;border-radius:9px;overflow-wrap:anywhere}
+#gldSetList .table-wrap,#gldSetAudit .table-wrap{overflow-x:auto;border:1px solid #e3e9f2;border-radius:12px;background:#fff}
+#gldSetList table,#gldSetAudit table{width:100%;border-collapse:collapse;min-width:480px}
+#gldSetList th,#gldSetAudit th{background:#102b55;color:#fff;text-align:left;padding:11px}
+#gldSetList td,#gldSetAudit td{padding:11px;border-top:1px solid #e3e9f2;vertical-align:top}
+#gldSetList tr:nth-child(even),#gldSetAudit tr:nth-child(even){background:#f8faff}
+#gldSetEditor{margin:18px 0}#gldSetEditor .admin-form{border:1px solid #e3e9f2;border-left:4px solid #e9b949;border-radius:12px;padding:18px;background:#fff}
+#gldSetEditor input,#gldSetEditor select,#gldSetEditor textarea{max-width:100%;width:100%;padding:11px;border:1px solid #cfd7e3;border-radius:8px}
+#gldAuditPage{font-size:.9rem;color:#667085}
+@media(max-width:640px){#gldRepKpis{grid-template-columns:repeat(2,minmax(0,1fr))}#gldRepKpis>.card{padding:12px}#gldRepKpis .value{font-size:1.45rem}}
+</style>');
  $('gldRepBack').onclick=closeModule;root.scrollIntoView({behavior:'smooth',block:'start'});
  const esc=escapeHtml;
  function tbl(rows,cols){if(!rows||!rows.length)return '<p class="status">Aucune donnée.</p>';return '<div class="table-wrap"><table><thead><tr>'+cols.map(c=>'<th>'+esc(c[0])+'</th>').join('')+'</tr></thead><tbody>'+rows.map(x=>'<tr>'+cols.map(c=>'<td>'+esc(x[c[1]]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
@@ -32,6 +54,28 @@ async function openInternationalReportsManagement(){
 async function openSystemSettingsManagement(){
  const root=$('moduleView');root.classList.remove('hidden');
  root.innerHTML='<div class="card"><div class="toolbar"><h2>Paramètres généraux et sécurité</h2><button id="gldSetBack" type="button" style="width:auto">Retour</button></div><p class="status">Les valeurs actuelles ne sont pas exposées par le serveur. Les modifications sont contrôlées et inscrites au journal d’audit.</p><div id="gldSetList" class="status">Chargement…</div><h3>Journal d’audit</h3><div id="gldSetAudit" class="status">Chargement…</div><div class="toolbar"><button id="gldAuditPrev" type="button" style="width:auto" disabled>Précédent</button><span id="gldAuditPage"></span><button id="gldAuditNext" type="button" style="width:auto" disabled>Suivant</button></div></div>';
+ root.insertAdjacentHTML('afterbegin','<style>
+#gldRepKpis{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:18px 0}
+#gldRepKpis>.card{min-width:0;border:1px solid #e3e9f2;border-top:4px solid #1e5aa8;border-radius:13px;padding:16px;background:#fff;box-shadow:0 2px 8px rgba(16,43,85,.05)}
+#gldRepKpis>.card:nth-child(3n+2){border-top-color:#16845b}#gldRepKpis>.card:nth-child(3n){border-top-color:#e9b949}
+#gldRepKpis .label{color:#667085;font-size:.88rem;line-height:1.35}#gldRepKpis .value{color:#102b55;font-size:1.8rem;font-weight:800;overflow-wrap:anywhere}
+#gldRepMissions,#gldRepProjects,#gldRepFinance{margin:10px 0 24px;min-width:0}
+#gldRepMissions .table-wrap,#gldRepProjects .table-wrap,#gldRepFinance .table-wrap{overflow-x:auto;border:1px solid #e3e9f2;border-radius:12px;background:#fff}
+#gldRepMissions table,#gldRepProjects table,#gldRepFinance table{width:100%;border-collapse:collapse;min-width:320px}
+#gldRepMissions th,#gldRepProjects th,#gldRepFinance th{background:#102b55;color:#fff;text-align:left;padding:11px}
+#gldRepMissions td,#gldRepProjects td,#gldRepFinance td{padding:11px;border-top:1px solid #e3e9f2}
+#gldRepCsv{background:#16845b;color:#fff;border:0;border-radius:9px;padding:12px 18px;font-weight:750}
+#gldRepMeta{padding:12px 14px;background:#f4f6fa;border-radius:9px;overflow-wrap:anywhere}
+#gldSetList .table-wrap,#gldSetAudit .table-wrap{overflow-x:auto;border:1px solid #e3e9f2;border-radius:12px;background:#fff}
+#gldSetList table,#gldSetAudit table{width:100%;border-collapse:collapse;min-width:480px}
+#gldSetList th,#gldSetAudit th{background:#102b55;color:#fff;text-align:left;padding:11px}
+#gldSetList td,#gldSetAudit td{padding:11px;border-top:1px solid #e3e9f2;vertical-align:top}
+#gldSetList tr:nth-child(even),#gldSetAudit tr:nth-child(even){background:#f8faff}
+#gldSetEditor{margin:18px 0}#gldSetEditor .admin-form{border:1px solid #e3e9f2;border-left:4px solid #e9b949;border-radius:12px;padding:18px;background:#fff}
+#gldSetEditor input,#gldSetEditor select,#gldSetEditor textarea{max-width:100%;width:100%;padding:11px;border:1px solid #cfd7e3;border-radius:8px}
+#gldAuditPage{font-size:.9rem;color:#667085}
+@media(max-width:640px){#gldRepKpis{grid-template-columns:repeat(2,minmax(0,1fr))}#gldRepKpis>.card{padding:12px}#gldRepKpis .value{font-size:1.45rem}}
+</style>');
  $('gldSetBack').onclick=closeModule;root.scrollIntoView({behavior:'smooth',block:'start'});
  const esc=escapeHtml;
  const names={'site.name':'Nom du site','site.tagline':'Slogan','site.default_locale':'Langue par défaut','site.available_locales':'Langues disponibles (JSON)','site.public_contact_email':'E-mail public','site.maintenance_mode':'Mode maintenance','security.session_timeout_minutes':'Expiration de session (minutes)','security.require_mfa_for_admins':'MFA obligatoire pour administrateurs','notifications.email_enabled':'Notifications e-mail','storage.public_max_upload_mb':'Taille maximale des fichiers publics (Mo)'};
