@@ -88,7 +88,7 @@ if about_route not in routes_source:
     web_routes.write_text(routes_source.rstrip() + "\n\n" + about_route + "\n", encoding="utf-8")
 about_view = root / "resources/views/gld-about.blade.php"
 about_view.parent.mkdir(parents=True, exist_ok=True)
-if not about_view.exists():
+if True:  # GLD_ABOUT_CONTENT_V2: replace the obsolete participation-style page with the real institutional presentation.
     about_view.write_text(r"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="À propos de God's Life Demonstration : vision, mission et objectifs.">
@@ -103,12 +103,12 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:22px 0;font-size:.9rem}
 @media(max-width:720px){.hero{padding:48px 0}.grid{grid-template-columns:1fr}}
 </style></head><body>
 <header><div class="wrap top"><a class="brand" href="/">GOD'S LIFE DEMONSTRATION<small>ANNONCE • TRANSFORMATION • MISSION</small></a></div></header>
-<section class="hero"><div class="wrap"><div class="eyebrow">QUI SOMMES-NOUS ?</div><h1>À propos de GLD</h1><p>God's Life Demonstration (GLD) est une initiative chrétienne tournée vers l'annonce de l'Évangile, la transformation des vies et le service de la mission, au sein des communautés et au-delà des frontières.</p></div></section>
+<section class="hero"><div class="wrap"><div class="eyebrow">IDENTITÉ • VISION • MISSION</div><h1>Qui sommes-nous ?</h1><p>God's Life Demonstration (GLD) est une initiative chrétienne consacrée à l'annonce, à la transformation et à la mission. GLD veut mettre la foi en action par le partage de la Parole de Dieu, la formation, le service et des initiatives qui répondent aux besoins des personnes et des communautés.</p></div></section>
 <main class="wrap">
-<section class="lead"><h2>Notre vision</h2><p>Voir la lumière de la Parole de Dieu se manifester dans les vies, les familles et les communautés, et encourager chacun à devenir un témoin actif de cette transformation.</p></section>
+<section class="lead"><h2>Notre identité et notre raison d'être</h2><p>GLD signifie God's Life Demonstration. Le projet porte la conviction que la foi doit aussi se traduire par une vie de témoignage, de service et de responsabilité. Il crée un cadre pour annoncer le message chrétien, encourager la croissance spirituelle et mettre les personnes en relation autour d'actions utiles.</p></section><section class="lead"><h2>Notre vision</h2><p>Voir des personnes et des communautés éclairées par la Parole de Dieu, grandir dans la foi et devenir à leur tour des acteurs de transformation et de service.</p></section>
 <div class="grid">
-<section class="card"><h2>Notre mission</h2><p>Faire avancer la mission à travers l'annonce, l'enseignement biblique, l'accompagnement, la formation et des actions concrètes adaptées aux réalités locales.</p></section>
-<section class="card"><h2>Nos objectifs</h2><ul><li>Partager le message de l'Évangile et les enseignements bibliques.</li><li>Encourager la transformation spirituelle et personnelle.</li><li>Former et accompagner des personnes engagées dans la mission.</li><li>Développer des missions, projets et collaborations entre pays.</li><li>Mobiliser les compétences et les ressources avec responsabilité et transparence.</li></ul></section>
+<section class="card"><h2>Notre mission</h2><p>Faire avancer la mission en reliant l'annonce de l'Évangile à l'enseignement biblique, à la formation, à l'accompagnement et au service concret. GLD encourage les initiatives et les collaborations qui contribuent à cette mission.</p></section>
+<section class="card"><h2>Nos objectifs</h2><ul><li>Faire connaître le message de l'Évangile et favoriser l'accès aux ressources bibliques.</li><li>Encourager la transformation spirituelle et une mise en pratique de la foi au quotidien.</li><li>Développer des formations et accompagner les personnes qui souhaitent servir.</li><li>Faire émerger et soutenir des activités, missions et projets adaptés aux réalités des communautés.</li><li>Faciliter les échanges, les partenariats et la collaboration au-delà des frontières.</li><li>Gérer les contributions, les informations et les responsabilités avec sérieux et transparence.</li></ul></section>
 </div>
 <section class="motto">ANNONCE • TRANSFORMATION • MISSION<span>LIGHT ALWAYS OVERCOMES</span></section>
 </main><footer><div class="wrap">© <span id="year"></span> God's Life Demonstration</div></footer>
