@@ -194,17 +194,17 @@ for relative in views:
         continue
     html = page.read_text(encoding="utf-8")
     if design_marker not in html:
-        if re.search(r"</head\\s*>", html, flags=re.I):
-            html = re.sub(r"</head\\s*>", lambda m: "<style id=\\\"gld-design-system\\\">\\n" + design_css + "\\n</style>\\n" + m.group(0), html, count=1, flags=re.I)
+        if re.search(r"</head\s*>", html, flags=re.I):
+            html = re.sub(r"</head\s*>", lambda m: '<style id="gld-design-system">\n' + design_css + "\n</style>\n" + m.group(0), html, count=1, flags=re.I)
         else:
-            html += "\\n<style id=\\\"gld-design-system\\\">\\n" + design_css + "\\n</style>\\n"
+            html += "\\n<style id=\\\"gld-design-system\\\">\\n" + design_css + "\n</style>\n"
         page.write_text(html, encoding="utf-8")
 
 # Include all GLD public views created by other overlays earlier in the build.
 for page in (root / "resources/views").glob("gld-*.blade.php"):
     html = page.read_text(encoding="utf-8")
     if design_marker not in html:
-        html = re.sub(r"</head\\s*>", lambda m: "<style id=\\\"gld-design-system\\\">\\n" + design_css + "\\n</style>\\n" + m.group(0), html, count=1, flags=re.I)
+        html = re.sub(r"</head\s*>", lambda m: '<style id="gld-design-system">\n' + design_css + "\n</style>\n" + m.group(0), html, count=1, flags=re.I)
         page.write_text(html, encoding="utf-8")
 
 # The main public Vue site is built from this stylesheet.
@@ -212,15 +212,15 @@ public_css = root / "resources/css/app.css"
 if public_css.is_file():
     css = public_css.read_text(encoding="utf-8")
     if design_marker not in css:
-        public_css.write_text(css + "\\n" + design_css + "\\n", encoding="utf-8")
+        public_css.write_text(css + "\n" + design_css + "\n", encoding="utf-8")
 
 # The admin dashboard and its standalone chat share one document.
 dashboard = root / "resources/views/dashboard.blade.php"
 if dashboard.is_file():
     html = dashboard.read_text(encoding="utf-8")
     if design_marker not in html:
-        style_tag = "<style id=\\\"gld-design-system\\\">\\n" + design_css + "\\n</style>\\n"
-        head = re.search(r"</head\\s*>", html, flags=re.I)
+        style_tag = '<style id="gld-design-system">\n' + design_css + "\n</style>\n"
+        head = re.search(r"</head\s*>", html, flags=re.I)
         if head:
             html = html[:head.start()] + style_tag + html[head.start():]
         else:
