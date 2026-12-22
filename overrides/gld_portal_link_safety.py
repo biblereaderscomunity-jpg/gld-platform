@@ -23,10 +23,15 @@ new = """->get(['slug', 'name', 'description', 'category', 'access_type', 'launc
     });
 
     return response()->json(['data' => $applications]);"""
-if source.count(old) != 1:
+if source.count(old) == 1:
+    source = source.replace(old, new, 1)
+    routes.write_text(source, encoding='utf-8')
+elif "Route::get('/api/v1/public/digital-applications'" not in source:
+    # The public catalogue endpoint is intentionally disabled while the portal
+    # is withdrawn. Keep the browser-side safety check on the dormant view.
+    pass
+else:
     raise SystemExit("GLD portal security: public API route anchor missing or duplicated.")
-source = source.replace(old, new, 1)
-routes.write_text(source, encoding='utf-8')
 
 view = root / 'resources/views/gld-portal.blade.php'
 html = view.read_text(encoding='utf-8')
@@ -39,12 +44,13 @@ if "target=\"_blank\" rel=\"noopener noreferrer\"" not in html:
     raise SystemExit("GLD portal security: external-link isolation marker missing.")
 view.write_text(html, encoding='utf-8')
 
-# Fail the image build if the security rules are accidentally removed later.
+# Fail the image build if active public launch paths lose their safeguards.
 check = routes.read_text(encoding='utf-8')
 check_view = view.read_text(encoding='utf-8')
-for required in ["$safeInternalPath", "! str_starts_with($url, '//')", "$application->launch_url = $safeInternalPath ? $url : null;"]:
-    if required not in check:
-        raise SystemExit("GLD portal security verification failed: " + required)
+if "Route::get('/api/v1/public/digital-applications'" in check:
+    for required in ["$safeInternalPath", "! str_starts_with($url, '//')", "$application->launch_url = $safeInternalPath ? $url : null;"]:
+        if required not in check:
+            raise SystemExit("GLD portal security verification failed: " + required)
 if "function safe(x){let v=String(x.launch_url||'').trim();if(v.startsWith('/')&&!v.startsWith('//')" not in check_view:
     raise SystemExit("GLD portal security verification failed: client-side URL filter missing.")
 print("GLD portal: public API and browser now expose same-origin application links only.")
