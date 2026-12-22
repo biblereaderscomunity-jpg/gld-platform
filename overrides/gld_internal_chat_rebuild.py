@@ -141,13 +141,13 @@ js = r"""
  observer.observe(document.body,{childList:true,subtree:true,characterData:true});
  document.addEventListener('click',function(event){
   const el=event.target.closest('a,button,[role="button"],[role="menuitem"]');
-  if(!isOldChat(el)) return;
+  if(!el || (el.dataset.gldChatReplaced!=='1' && !isOldChat(el))) return;
   event.preventDefault();event.stopImmediatePropagation();
   const launcher=document.getElementById('gldInternalChatLauncher');
   if(launcher) launcher.click();
  },true);
 })();
-"\n"""
+"""
 if s.count("</script>") < 1:
     raise SystemExit("Dashboard script anchor not found.")
 # Insert before the final script close so the dashboard's api() helper is already defined.
