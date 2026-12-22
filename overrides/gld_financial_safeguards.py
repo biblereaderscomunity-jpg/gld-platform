@@ -1,3 +1,4 @@
+# Approval controls only; this overlay never initiates or captures real payments.
 from pathlib import Path
 import sys
 
