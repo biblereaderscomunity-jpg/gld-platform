@@ -13,19 +13,18 @@ def inject(path, marker, label):
         print(f"GLD BRAND: {label} already branded.")
         return True
 
-    # Vue templates use a runtime-bound URL; Blade uses a normal src attribute.
     if path.suffix == ".vue":
         src_attr = ':src="' + "'" + logo + "'" + '"'
     else:
         src_attr = 'src="' + logo + '"'
 
     img = (
-        '<a class="gld-brand-logo" href="/" aria-label="God\\'s Life Demonstration" '
-        'style="display:inline-flex;align-items:center;justify-content:center;'
-        'flex:0 0 auto;width:min(190px,34vw);max-width:190px;margin:8px 16px;'
-        'text-decoration:none">'
-        '<img ' + src_attr + ' alt="God\\'s Life Demonstration — Annonce, Transformation, Mission" '
-        'style="display:block;width:100%;max-height:104px;object-fit:contain"></a>'
+        "<a class=\"gld-brand-logo\" href=\"/\" aria-label=\"God's Life Demonstration\" "
+        "style=\"display:inline-flex;align-items:center;justify-content:center;"
+        "flex:0 0 auto;width:min(190px,34vw);max-width:190px;margin:8px 16px;"
+        "text-decoration:none\">"
+        "<img " + src_attr + " alt=\"God's Life Demonstration — Annonce, Transformation, Mission\" "
+        "style=\"display:block;width:100%;max-height:104px;object-fit:contain\"></a>"
     )
 
     match = re.search(r"<header\b[^>]*>", source, flags=re.I)
