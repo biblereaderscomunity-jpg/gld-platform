@@ -57,6 +57,7 @@ COPY overrides/gld_cms_all_sections.py /tmp/gld_cms_all_sections.py
 COPY overrides/gld_international_dashboard_controls.py.gz /tmp/gld_international_dashboard_controls.py.gz
 COPY overrides/gld_content_media_workflow.py.gz /tmp/gld_content_media_workflow.py.gz
 COPY overrides/diagnose_gld_media_anchor.py /tmp/diagnose_gld_media_anchor.py
+COPY overrides/patch_gld_content_media_workflow.py /tmp/patch_gld_content_media_workflow.py
 COPY overrides/gld_testimony_media_normalize.py.gz /tmp/gld_testimony_media_normalize.py.gz
 COPY overrides/gld_dashboard_media_selector.py.gz /tmp/gld_dashboard_media_selector.py.gz
 COPY overrides/gld_application_catalog_fixes.py /tmp/gld_application_catalog_fixes.py
@@ -249,6 +250,7 @@ RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_testimony_
     && python3 /tmp/gld_testimony_media_normalize.py /src/app
 
 RUN python3 /tmp/diagnose_gld_media_anchor.py \
+    && python3 /tmp/patch_gld_content_media_workflow.py \
     && python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_content_media_workflow.py').write_bytes(gzip.decompress(Path('/tmp/gld_content_media_workflow.py.gz').read_bytes()))" \
     && python3 /tmp/gld_content_media_workflow.py /src/app
 
