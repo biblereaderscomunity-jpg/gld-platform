@@ -76,7 +76,7 @@ RUN set -eux; \
     test -s /tmp/composer.lock; \
     test -s /tmp/package-lock.json; \
     mkdir -p /src/app; \
-    unzip -q /tmp/gld.zip -d /src/app;
+    unzip -q /tmp/gld.zip -d /src/app; \
     mkdir -p /src/app/public/images; \
     cp /tmp/gld-logo.svg /src/app/public/images/gld-logo.svg; \
     python3 -m pip install --break-system-packages --no-cache-dir pycountry; \
