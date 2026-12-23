@@ -13,7 +13,8 @@ for i in hits:
             print(f"SOURCE:{j+1}:{lines[j][:500]}")
             shown.add(j)
 print("GLD_MEDIA_DIAGNOSTIC_SOURCE_END")
-view_lines = Path("/src/app/resources/views/dashboard.blade.php").read_text(encoding="utf-8").splitlines()
+view = Path("/src/app/resources/views/dashboard.blade.php").read_text(encoding="utf-8")
+view_lines = view.splitlines()
 hits = [i for i, line in enumerate(view_lines) if re.search(r"media|biblioth|asset|upload|<table|</table", line, re.I)]
 shown = set()
 print("GLD_MEDIA_DIAGNOSTIC_VIEW_START")
