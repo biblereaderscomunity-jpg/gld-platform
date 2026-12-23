@@ -56,10 +56,13 @@ COPY overrides/gld_public_content_cms.py.gz.b64 /tmp/gld_public_content_cms.py.g
 COPY overrides/gld_cms_all_sections.py /tmp/gld_cms_all_sections.py
 COPY overrides/gld_international_dashboard_controls.py.gz /tmp/gld_international_dashboard_controls.py.gz
 COPY overrides/gld_content_media_workflow.py.gz /tmp/gld_content_media_workflow.py.gz
+COPY overrides/diagnose_gld_media_anchor.py /tmp/diagnose_gld_media_anchor.py
+COPY overrides/patch_gld_content_media_workflow.py /tmp/patch_gld_content_media_workflow.py
 COPY overrides/gld_testimony_media_normalize.py.gz /tmp/gld_testimony_media_normalize.py.gz
 COPY overrides/gld_dashboard_media_selector.py.gz /tmp/gld_dashboard_media_selector.py.gz
 COPY overrides/gld_application_catalog_fixes.py /tmp/gld_application_catalog_fixes.py
 COPY overrides/gld_applications_module_upgrade.py.gz.b64 /tmp/gld_applications_module_upgrade.py.gz.b64
+COPY overrides/gld_interface_harmonization.py /tmp/gld_interface_harmonization.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -246,14 +249,19 @@ RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_internatio
 RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_testimony_media_normalize.py').write_bytes(gzip.decompress(Path('/tmp/gld_testimony_media_normalize.py.gz').read_bytes()))" \
     && python3 /tmp/gld_testimony_media_normalize.py /src/app
 
-RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_content_media_workflow.py').write_bytes(gzip.decompress(Path('/tmp/gld_content_media_workflow.py.gz').read_bytes()))" \
+RUN python3 /tmp/diagnose_gld_media_anchor.py \
+    && python3 /tmp/patch_gld_content_media_workflow.py \
+    && python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_content_media_workflow.py').write_bytes(gzip.decompress(Path('/tmp/gld_content_media_workflow.py.gz').read_bytes()))" \
     && python3 /tmp/gld_content_media_workflow.py /src/app
 
 RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_dashboard_media_selector.py').write_bytes(gzip.decompress(Path('/tmp/gld_dashboard_media_selector.py.gz').read_bytes()))" \
     && python3 /tmp/gld_dashboard_media_selector.py /src/app
 
-RUN python3 -c "import base64,gzip; from pathlib import Path; Path('/tmp/gld_applications_module_upgrade.py').write_bytes(gzip.decompress(base64.b64decode(Path('/tmp/gld_applications_module_upgrade.py.gz.b64').read_bytes())))" \
-    && python3 /tmp/gld_applications_module_upgrade.py /src/app
+COPY overrides/run_gld_applications_upgrade_safely.py /tmp/run_gld_applications_upgrade_safely.py
+RUN python3 /tmp/run_gld_applications_upgrade_safely.py /src/app
+
+# Apply one shared responsive GLD visual system after all dashboard modules are assembled.
+RUN python3 /tmp/gld_interface_harmonization.py /src/app
 
 FROM node:22-bookworm-slim AS assets
 
