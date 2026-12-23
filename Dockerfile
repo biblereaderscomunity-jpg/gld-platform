@@ -11,6 +11,7 @@ RUN apt-get update \
 WORKDIR /src
 
 COPY GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip /tmp/gld.zip
+COPY public/gld-logo.svg /tmp/gld-logo.svg
 COPY composer.lock /tmp/composer.lock
 COPY package-lock.json /tmp/package-lock.json
 COPY database/seeders/DatabaseSeeder.php /tmp/DatabaseSeeder.php
@@ -74,7 +75,9 @@ RUN set -eux; \
     test -s /tmp/composer.lock; \
     test -s /tmp/package-lock.json; \
     mkdir -p /src/app; \
-    unzip -q /tmp/gld.zip -d /src/app; \
+    unzip -q /tmp/gld.zip -d /src/app;
+    mkdir -p /src/app/public/images; \
+    cp /tmp/gld-logo.svg /src/app/public/images/gld-logo.svg; \
     python3 -m pip install --break-system-packages --no-cache-dir pycountry; \
     python3 /tmp/generate_country_catalog.py /src/app; \
     python3 /tmp/secure_gallery_publication.py /src/app; \
