@@ -13,27 +13,29 @@ def inject(path, marker, label):
         print(f"GLD BRAND: {label} already branded.")
         return True
 
-    # Vue templates need a runtime-bound URL so Vite does not try to resolve
-    # the public URL as a source import. Blade templates use a normal src.
-    src_attr = f':src="'{logo}'"' if path.suffix == ".vue" else f'src="{logo}"'
+    # Vue templates use a runtime-bound URL; Blade uses a normal src attribute.
+    if path.suffix == ".vue":
+        src_attr = ':src="' + "'" + logo + "'" + '"'
+    else:
+        src_attr = 'src="' + logo + '"'
+
     img = (
-        f'<a class="gld-brand-logo" href="/" aria-label="God\'s Life Demonstration" '
-        f'style="display:inline-flex;align-items:center;justify-content:center;'
-        f'flex:0 0 auto;width:min(190px,34vw);max-width:190px;margin:8px 16px;'
-        f'text-decoration:none">'
-        f'<img {src_attr} alt="God\'s Life Demonstration — Annonce, Transformation, Mission" '
-        f'style="display:block;width:100%;max-height:104px;object-fit:contain"></a>'
+        '<a class="gld-brand-logo" href="/" aria-label="God\\'s Life Demonstration" '
+        'style="display:inline-flex;align-items:center;justify-content:center;'
+        'flex:0 0 auto;width:min(190px,34vw);max-width:190px;margin:8px 16px;'
+        'text-decoration:none">'
+        '<img ' + src_attr + ' alt="God\\'s Life Demonstration — Annonce, Transformation, Mission" '
+        'style="display:block;width:100%;max-height:104px;object-fit:contain"></a>'
     )
 
-    # Insert only at an actual header/nav opening tag; no global layout rewrite.
-    match = re.search(r"<header\\b[^>]*>", source, flags=re.I)
+    match = re.search(r"<header\b[^>]*>", source, flags=re.I)
     if not match:
-        match = re.search(r"<nav\\b[^>]*>", source, flags=re.I)
+        match = re.search(r"<nav\b[^>]*>", source, flags=re.I)
     if not match:
         print(f"GLD BRAND: no safe header/nav anchor in {label}; skipped.")
         return False
 
-    source = source[:match.end()] + "\\n<!-- " + marker + " -->\\n" + img + "\\n" + source[match.end():]
+    source = source[:match.end()] + "\n<!-- " + marker + " -->\n" + img + "\n" + source[match.end():]
     path.write_text(source, encoding="utf-8")
     print(f"GLD BRAND: inserted logo in {label}.")
     return True
