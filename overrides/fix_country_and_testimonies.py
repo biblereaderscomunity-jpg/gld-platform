@@ -21,7 +21,7 @@ elif new not in source:
 # Load the canonical country catalogue and turn free-text country fields into a select.
 helper = r"""
 function gldCountryKey(value){
- return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 }
 async function installCountrySelect(path,host){
  const candidates=[...host.querySelectorAll('input,textarea,select')].filter(el=>/country|pays/i.test((el.name||'')+' '+(el.id||'')));
