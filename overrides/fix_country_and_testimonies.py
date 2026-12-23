@@ -31,6 +31,8 @@ async function installCountrySelect(path,host){
   const payload=await response.json();
   if(!response.ok)throw new Error(payload.message||'Liste des pays indisponible.');
   const countries=rowsFrom(payload).filter(c=>c&&((c.name||c.country_name||c.label))&&c.id!=null);
+  const isCreateForm=!!host.querySelector('.create-record-form');
+  const countrySelects=[];
   if(!countries.length)throw new Error('Le catalogue officiel ne contient aucun pays exploitable.');
   const aliases={'rdc':'CD','dr congo':'CD','congo kinshasa':'CD','republique democratique du congo':'CD','democratic republic of the congo':'CD','congo the democratic republic of the':'CD'};
   for(const field of candidates){
@@ -50,11 +52,18 @@ async function installCountrySelect(path,host){
     const value=useId?String(country.id):(key.includes('code')?code:name);
     if(!value)continue;
     const option=document.createElement('option');option.value=value;option.textContent=name;
-    const match=currentKey&&([gldCountryKey(name),gldCountryKey(code),gldCountryKey(country.id)].includes(currentKey)||!!desiredCode&&code===desiredCode);
+    const match=!isCreateForm&&currentKey&&([gldCountryKey(name),gldCountryKey(code),gldCountryKey(country.id)].includes(currentKey)||!!desiredCode&&code===desiredCode);
     if(match&&!selected){option.selected=true;selected=true;}
     select.appendChild(option);
    }
-   if(select.options.length>1)field.replaceWith(select);
+   if(select.options.length>1){field.replaceWith(select);countrySelects.push({key,select});}
+  }
+  const idSelect=countrySelects.find(x=>x.key.includes('country_id'));
+  const nameSelect=countrySelects.find(x=>x.key.includes('country_name')||x.key==='country');
+  if(idSelect&&nameSelect){
+   const sync=(from,to)=>{const chosen=from.select.value;if(!chosen)return;const item=countries.find(c=>String(c.id)===chosen||gldCountryKey(c.name||c.country_name||c.label)===gldCountryKey(chosen));if(!item)return;to.select.value=to.key.includes('country_id')?String(item.id):String(item.name||item.country_name||item.label);};
+   idSelect.select.addEventListener('change',()=>sync(idSelect,nameSelect));
+   nameSelect.select.addEventListener('change',()=>sync(nameSelect,idSelect));
   }
  }catch(error){console.warn('GLD country catalogue:',error.message);}
 }
