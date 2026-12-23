@@ -257,8 +257,8 @@ RUN python3 /tmp/diagnose_gld_media_anchor.py \
 RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_dashboard_media_selector.py').write_bytes(gzip.decompress(Path('/tmp/gld_dashboard_media_selector.py.gz').read_bytes()))" \
     && python3 /tmp/gld_dashboard_media_selector.py /src/app
 
-RUN python3 -c "import base64,gzip; from pathlib import Path; Path('/tmp/gld_applications_module_upgrade.py').write_bytes(gzip.decompress(base64.b64decode(Path('/tmp/gld_applications_module_upgrade.py.gz.b64').read_bytes())))" \
-    && python3 /tmp/gld_applications_module_upgrade.py /src/app
+COPY overrides/run_gld_applications_upgrade_safely.py /tmp/run_gld_applications_upgrade_safely.py
+RUN python3 /tmp/run_gld_applications_upgrade_safely.py /src/app
 
 # Apply one shared responsive GLD visual system after all dashboard modules are assembled.
 RUN python3 /tmp/gld_interface_harmonization.py /src/app
