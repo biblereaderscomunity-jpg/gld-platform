@@ -115,6 +115,20 @@ script = r"""
    };
    wrapped.__gldWrapped=true;window.api=wrapped;
   }
+  // Fallback for module forms that call fetch() directly instead of window.api().
+  if(typeof window.fetch==='function'&&!window.fetch.__gldFormRestore){
+   var nativeFetch=window.fetch;
+   var safeFetch=function(input,init){
+    init=init||{};
+    var url=typeof input==='string'?input:(input&&input.url)||'';
+    var method=String(init.method||(input&&input.method)||'GET').toUpperCase();
+    var isAdminWrite=/^\/(api\/v\d+\/)?admin\//i.test(String(url))&&['POST','PUT','PATCH','DELETE'].includes(method);
+    var request=nativeFetch.apply(this,arguments);
+    if(!isAdminWrite)return request;
+    return Promise.resolve(request).then(function(response){restoreSubmittingForms();return response;},function(error){restoreSubmittingForms();throw error;});
+   };
+   safeFetch.__gldFormRestore=true;window.fetch=safeFetch;
+  }
   document.addEventListener('visibilitychange',function(){if(document.hidden)toast.classList.remove('is-visible');});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
