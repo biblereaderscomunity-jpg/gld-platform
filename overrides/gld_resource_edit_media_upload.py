@@ -40,7 +40,7 @@ if "gldResourceEditMediaUpload" not in source:
 """
     source = source.replace(anchor, anchor + "\n" + addition, 1)
 
-scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
+scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
 if len(scripts) != 1:
     raise SystemExit("GLD resource edit media: expected one dashboard script.")
 check = Path("/tmp/gld-resource-edit-media.js")
