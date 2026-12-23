@@ -23,3 +23,10 @@ for i in hits:
             print(f"VIEW:{j+1}:{view_lines[j][:500]}")
             shown.add(j)
 print("GLD_MEDIA_DIAGNOSTIC_VIEW_END")
+
+marker = "function renderRecords(target,records,path){"
+pos = view.find(marker)
+print("GLD_RENDER_RECORDS_START", pos)
+if pos >= 0:
+    print(view[pos:pos+5000])
+print("GLD_RENDER_RECORDS_END")
