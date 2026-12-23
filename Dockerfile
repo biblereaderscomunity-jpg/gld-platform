@@ -103,7 +103,8 @@ RUN set -eux; \
     python3 /tmp/gld_persistent_media.py /src/app; \
     python3 /tmp/gld_neon_s3.py /src/app; \
     sh -n /src/app/docker/entrypoint.sh; \
-    python3 /tmp/resource_library_ui.py /src/app; \\n    python3 /tmp/gld_resource_edit_media_upload.py /src/app; \
+    python3 /tmp/resource_library_ui.py /src/app; \
+    python3 /tmp/gld_resource_edit_media_upload.py /src/app; \
     python3 /tmp/lazy_module_tabs.py /src/app; \
     python3 /tmp/fix_country_and_testimonies.py /src/app; \
     python3 /tmp/add_events_and_international_reports.py /src/app; \
