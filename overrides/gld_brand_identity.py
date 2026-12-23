@@ -12,7 +12,7 @@ def inject(path, marker, label):
     if marker in source:
         print(f"GLD BRAND: {label} already branded.")
         return True
-    img = f'<a class="gld-brand-logo" href="/" aria-label="God\'s Life Demonstration"><img src="{logo}" alt="God\'s Life Demonstration — Annonce, Transformation, Mission"></a>'
+    img = f"""<a class="gld-brand-logo" href="/" aria-label="God's Life Demonstration"><img :src="'{logo}'" alt="God's Life Demonstration — Annonce, Transformation, Mission"></a>"""
     style = """
 <style>
 .gld-brand-logo{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;max-width:min(190px,34vw);margin:8px 16px;text-decoration:none}
