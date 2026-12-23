@@ -27,6 +27,7 @@ COPY overrides/focus_edit_form.py /tmp/focus_edit_form.py
 COPY overrides/gld_persistent_media.py /tmp/gld_persistent_media.py
 COPY overrides/gld_neon_s3.py /tmp/gld_neon_s3.py
 COPY overrides/resource_library_ui.py /tmp/resource_library_ui.py
+COPY overrides/gld_resource_edit_media_upload.py /tmp/gld_resource_edit_media_upload.py
 COPY overrides/fix_country_and_testimonies.py /tmp/fix_country_and_testimonies.py
 COPY overrides/add_events_and_international_reports.py /tmp/add_events_and_international_reports.py
 COPY overrides/add_international_report_export.py /tmp/add_international_report_export.py
@@ -103,6 +104,7 @@ RUN set -eux; \
     python3 /tmp/gld_neon_s3.py /src/app; \
     sh -n /src/app/docker/entrypoint.sh; \
     python3 /tmp/resource_library_ui.py /src/app; \
+    python3 /tmp/gld_resource_edit_media_upload.py /src/app; \
     python3 /tmp/lazy_module_tabs.py /src/app; \
     python3 /tmp/fix_country_and_testimonies.py /src/app; \
     python3 /tmp/add_events_and_international_reports.py /src/app; \
