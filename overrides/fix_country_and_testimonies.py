@@ -20,6 +20,9 @@ elif new not in source:
 
 # Load the canonical country catalogue and turn free-text country fields into a select.
 helper = r"""
+function gldCountryKey(value){
+ return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+}
 async function installCountrySelect(path,host){
  const candidates=[...host.querySelectorAll('input,textarea,select')].filter(el=>/country|pays/i.test((el.name||'')+' '+(el.id||'')));
  if(!candidates.length)return;
@@ -27,27 +30,33 @@ async function installCountrySelect(path,host){
   const response=await api('/api/v1/admin/organization/countries');
   const payload=await response.json();
   if(!response.ok)throw new Error(payload.message||'Liste des pays indisponible.');
-  const countries=rowsFrom(payload).filter(c=>c&&((c.name||c.country_name||c.label)));
-  if(!countries.length)return;
+  const countries=rowsFrom(payload).filter(c=>c&&((c.name||c.country_name||c.label))&&c.id!=null);
+  if(!countries.length)throw new Error('Le catalogue officiel ne contient aucun pays exploitable.');
+  const aliases={'rdc':'CD','dr congo':'CD','congo kinshasa':'CD','republique democratique du congo':'CD','democratic republic of the congo':'CD','congo the democratic republic of the':'CD'};
   for(const field of candidates){
-   if(field.tagName==='SELECT')continue;
+   const key=(field.name||field.id||'').toLowerCase();
+   const useId=key.includes('country_id');
+   const current=String(field.value||'').trim();
+   const currentKey=gldCountryKey(current);
+   const desiredCode=aliases[currentKey]||'';
    const select=document.createElement('select');
    select.name=field.name;select.id=field.id;select.required=field.required;
    select.className=field.className;select.setAttribute('aria-label',field.getAttribute('aria-label')||'Pays');
-   const key=(field.name||field.id||'').toLowerCase();
-   const useId=key.includes('country_id');
-   const current=String(field.value||'').trim().toLowerCase();
    const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Sélectionner un pays';select.appendChild(placeholder);
+   let selected=false;
    for(const country of countries){
     const name=String(country.name||country.country_name||country.label);
-    const code=String(country.iso_code||country.iso2||country.code||'');
+    const code=String(country.iso_code||country.iso2||country.code||'').toUpperCase();
     const value=useId?String(country.id):(key.includes('code')?code:name);
     if(!value)continue;
     const option=document.createElement('option');option.value=value;option.textContent=name;
-    if([name.toLowerCase(),code.toLowerCase(),String(country.id)].includes(current))option.selected=true;
+    const match=currentKey&&([gldCountryKey(name),gldCountryKey(code),gldCountryKey(country.id)].includes(currentKey)||!!desiredCode&&code===desiredCode);
+    if(match&&!selected){option.selected=true;selected=true;}
     select.appendChild(option);
    }
-   if(select.options.length>1)field.replaceWith(select);
+   if(select.options.length>1){
+    if(field.tagName==='SELECT')field.replaceWith(select);else field.replaceWith(select);
+   }
   }
  }catch(error){console.warn('GLD country catalogue:',error.message);}
 }
