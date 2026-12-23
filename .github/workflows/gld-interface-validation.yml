@@ -6,8 +6,11 @@ on:
       - gld-consolidation
     paths:
       - 'Dockerfile'
-      - 'overrides/gld_interface_harmonization.py'
-      - 'overrides/diagnose_gld_media_anchor.py'
+      - 'overrides/**'
+      - 'GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip'
+      - 'composer.lock'
+      - 'package-lock.json'
+      - 'database/seeders/**'
       - '.github/workflows/gld-interface-validation.yml'
 
 permissions:
