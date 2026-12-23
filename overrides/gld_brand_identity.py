@@ -39,5 +39,5 @@ def inject(path, marker, label):
     print(f"GLD BRAND: inserted logo in {label}.")
     return True
 
-inject(root / "resources/js/App.vue", "GLD_OFFICIAL_VECTOR_BRAND_PUBLIC_V1", "public homepage")
+# Public-site branding intentionally disabled: the official logo is not displayed on the public website.
 inject(root / "resources/views/dashboard.blade.php", "GLD_OFFICIAL_VECTOR_BRAND_ADMIN_V1", "admin dashboard")
