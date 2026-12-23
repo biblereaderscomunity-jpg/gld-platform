@@ -12,6 +12,7 @@ WORKDIR /src
 
 COPY GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip /tmp/gld.zip
 COPY public/gld-logo.svg /tmp/gld-logo.svg
+COPY overrides/gld_brand_identity.py /tmp/gld_brand_identity.py
 COPY composer.lock /tmp/composer.lock
 COPY package-lock.json /tmp/package-lock.json
 COPY database/seeders/DatabaseSeeder.php /tmp/DatabaseSeeder.php
@@ -130,7 +131,8 @@ RUN set -eux; \
     python3 /tmp/gld_about_main_home.py /src/app; \
     python3 /tmp/gld_missions_public.py /src/app; \
     python3 /tmp/gld_projects_public.py /src/app; \
-    python3 /tmp/gld_resources_public.py /src/app
+    python3 /tmp/gld_resources_public.py /src/app; \
+    python3 /tmp/gld_brand_identity.py /src/app
 
 RUN python3 /tmp/gld_dashboard_application_stats.py /src/app
 
