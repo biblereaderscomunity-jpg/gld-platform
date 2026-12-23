@@ -54,9 +54,7 @@ async function installCountrySelect(path,host){
     if(match&&!selected){option.selected=true;selected=true;}
     select.appendChild(option);
    }
-   if(select.options.length>1){
-    if(field.tagName==='SELECT')field.replaceWith(select);else field.replaceWith(select);
-   }
+   if(select.options.length>1)field.replaceWith(select);
   }
  }catch(error){console.warn('GLD country catalogue:',error.message);}
 }
