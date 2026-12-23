@@ -60,6 +60,7 @@ COPY overrides/gld_testimony_media_normalize.py.gz /tmp/gld_testimony_media_norm
 COPY overrides/gld_dashboard_media_selector.py.gz /tmp/gld_dashboard_media_selector.py.gz
 COPY overrides/gld_application_catalog_fixes.py /tmp/gld_application_catalog_fixes.py
 COPY overrides/gld_applications_module_upgrade.py.gz.b64 /tmp/gld_applications_module_upgrade.py.gz.b64
+COPY overrides/gld_interface_harmonization.py /tmp/gld_interface_harmonization.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -254,6 +255,9 @@ RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_dashboard_
 
 RUN python3 -c "import base64,gzip; from pathlib import Path; Path('/tmp/gld_applications_module_upgrade.py').write_bytes(gzip.decompress(base64.b64decode(Path('/tmp/gld_applications_module_upgrade.py.gz.b64').read_bytes())))" \
     && python3 /tmp/gld_applications_module_upgrade.py /src/app
+
+# Apply one shared responsive GLD visual system after all dashboard modules are assembled.
+RUN python3 /tmp/gld_interface_harmonization.py /src/app
 
 FROM node:22-bookworm-slim AS assets
 
