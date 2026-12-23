@@ -18,7 +18,7 @@ if 'data-media-manage' not in s:
     action_anchor = action_lines[0]
     media_action = """ const mediaSections={'/api/v1/admin/gallery':'gallery','/api/v1/admin/news':'news','/api/v1/admin/projects':'projects','/api/v1/admin/events':'events','/api/v1/admin/testimonies':'testimonies'};
  const mediaSection=mediaSections[path];
- if(mediaSection)actions.push('<button type="button" data-media-manage="'+mediaSection+'" data-id="'+Number(id)+'" data-title="'+escapeHtml(record.title||record.name||mediaSection)+'" data-minor="'+(record.is_minor?'1':'0')+'">Gérer les photos</button>');
+ if(mediaSection)actions.push('<button type="button" data-media-manage="'+mediaSection+'" data-id="'+Number(id)+'" data-title="'+escapeHtml(record.title||record.name||mediaSection)+'" data-minor="'+(record.is_minor?'1':'0')+'">Gérer les médias</button>');
 """
     s = s.replace(action_anchor, media_action + action_anchor, 1)
     binding = " target.querySelectorAll('[data-row-action]').forEach(b=>b.addEventListener('click',()=>runRowAction(b)));"

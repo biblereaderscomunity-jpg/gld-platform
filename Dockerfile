@@ -49,6 +49,7 @@ COPY overrides/gld_transfer_registry.py /tmp/gld_transfer_registry.py
 COPY overrides/gld_transfer_registry_ui.py /tmp/gld_transfer_registry_ui.py
 COPY overrides/gld_unified_navigation.py /tmp/gld_unified_navigation.py
 COPY overrides/gld_dashboard_interaction_uniformity.py /tmp/gld_dashboard_interaction_uniformity.py
+COPY overrides/gld_section_harmonization.py /tmp/gld_section_harmonization.py
 COPY overrides/gld_home_navigation.py /tmp/gld_home_navigation.py
 COPY overrides/gld_single_section_home.py /tmp/gld_single_section_home.py
 COPY overrides/gld_about_main_home.py /tmp/gld_about_main_home.py
@@ -127,6 +128,7 @@ RUN set -eux; \
     python3 /tmp/gld_transfer_registry_ui.py /src/app; \
     python3 /tmp/gld_unified_navigation.py /src/app; \
     python3 /tmp/gld_dashboard_interaction_uniformity.py /src/app; \
+    python3 /tmp/gld_section_harmonization.py /src/app; \
     python3 /tmp/gld_home_navigation.py /src/app; \
     python3 /tmp/gld_single_section_home.py /src/app; \
     python3 /tmp/gld_home_overview.py /src/app; \
