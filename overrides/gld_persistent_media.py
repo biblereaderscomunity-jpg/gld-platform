@@ -37,7 +37,7 @@ class MediaUploadController extends Controller {
  }
  public function publicResourceMedia(int $resourceId){
   $resource=Resource::query()->whereKey($resourceId)->where('status','published')->where('visibility','public')->firstOrFail();
-  $assets=\\Illuminate\\Support\\Facades\\DB::table('gld_media_assets')->where('owner_type','resource')->where('owner_id',$resource->id)->where('publicly_approved',true)->orderByDesc('is_cover')->orderBy('id')->get(['id','mime_type','file_size','original_filename','alt_text','is_cover']);
+  $assets=\Illuminate\Support\Facades\DB::table('gld_media_assets')->where('owner_type','resource')->where('owner_id',$resource->id)->where('publicly_approved',true)->orderByDesc('is_cover')->orderBy('id')->get(['id','mime_type','file_size','original_filename','alt_text','is_cover']);
   return response()->json(['data'=>$assets->map(fn($asset)=>['id'=>$asset->id,'mime_type'=>$asset->mime_type,'file_size'=>$asset->file_size,'original_filename'=>$asset->original_filename,'alt_text'=>$asset->alt_text,'is_cover'=>(bool)$asset->is_cover,'download_url'=>url('/api/v1/public/media/'.$asset->id)])->values()]);
  }
  public function resourceFile(ResourceFile $file):StreamedResponse{$resource=$file->resource;abort_unless($resource&&$resource->status==='published'&&$resource->visibility==='public',404);abort_unless(Storage::disk($file->storage_disk)->exists($file->file_path),404);return Storage::disk($file->storage_disk)->response($file->file_path,$file->original_filename,['Content-Type'=>$file->mime_type,'X-Content-Type-Options'=>'nosniff']);}
