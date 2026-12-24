@@ -331,10 +331,10 @@ RUN set -eux; \
 RUN set -eux; \
     echo "GLD_CHECK_3_ROUTE_LIST_START"; \
     php artisan route:list; \
-    echo "GLD_CHECK_3_ROUTE_LIST_OK"
-    echo "GLD_CHECK_4_CONTENT_REGISTRY_ROUTES_START"; \\
-    php artisan route:list --json > /tmp/gld-routes.json; \\
-    php -r '$routes=json_decode(file_get_contents("/tmp/gld-routes.json"),true,512,JSON_THROW_ON_ERROR); $required=["api/v1/admin/projects","api/v1/admin/gallery","api/v1/admin/missions","api/v1/admin/youth-activities","api/v1/admin/resources","api/v1/admin/news","api/v1/admin/events","api/v1/admin/testimonies"]; foreach($required as $uri){$found=false;foreach($routes as $route){if(($route["uri"]??"")===$uri && str_contains((string)($route["method"]??""),"GET")){$found=true;break;}}if(!$found){fwrite(STDERR,"Missing authenticated content-list GET route: ".$uri.PHP_EOL);exit(1);}}'; \\
+    echo "GLD_CHECK_3_ROUTE_LIST_OK"; \
+    echo "GLD_CHECK_4_CONTENT_REGISTRY_ROUTES_START"; \
+    php artisan route:list --json > /tmp/gld-routes.json; \
+    php -r '$routes=json_decode(file_get_contents("/tmp/gld-routes.json"),true,512,JSON_THROW_ON_ERROR); $required=["api/v1/admin/projects","api/v1/admin/gallery","api/v1/admin/missions","api/v1/admin/youth-activities","api/v1/admin/resources","api/v1/admin/news","api/v1/admin/events","api/v1/admin/testimonies"]; foreach($required as $uri){$found=false;foreach($routes as $route){if(($route["uri"]??"")===$uri && str_contains((string)($route["method"]??""),"GET")){$found=true;break;}}if(!$found){fwrite(STDERR,"Missing authenticated content-list GET route: ".$uri.PHP_EOL);exit(1);}}'; \
     echo "GLD_CHECK_4_CONTENT_REGISTRY_ROUTES_OK"
 
 FROM php:8.4-fpm-bookworm AS runtime
