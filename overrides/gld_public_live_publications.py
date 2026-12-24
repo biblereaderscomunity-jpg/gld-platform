@@ -135,13 +135,13 @@ def patch_catalog(path, marker, replacements, style):
         if count != 1:
             raise SystemExit(f"{path}: expected one anchor for {label}; found {count}.")
         content = content.replace(old, new, 1)
-    if style:
-        if content.count("</style>") != 1:
-            raise SystemExit(f"{path}: expected one style closing tag.")
-        content = content.replace("</style>", style + "\n</style>", 1)
     if content.count("</body>") != 1:
         raise SystemExit(f"{path}: expected one body closing tag.")
-    content = content.replace("</body>", "<!-- " + marker + " -->\n</body>", 1)
+    if style:
+        media_style = "<style>\\n" + style + "\n</style>\\n"
+        content = content.replace("</body>", media_style + "<!-- " + marker + " -->\n</body>", 1)
+    else:
+        content = content.replace("</body>", "<!-- " + marker + " -->\n</body>", 1)
     target.write_text(content, encoding="utf-8")
     print(f"Patched public media and refresh: {path}")
 
