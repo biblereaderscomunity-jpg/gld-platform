@@ -65,6 +65,12 @@ new = """host.replaceChildren();
    await loadModuleList(label,path,listHost,m.key);"""
 source = source[:render_start] + new + source[load_end:]
 
+# Keep post-save refreshes inside the dedicated list container.
+source = source.replace(
+    "const listHost=form.closest('.card').querySelector('#moduleLists');",
+    "const listHost=form.closest('.card').querySelector('.gld-record-list')||form.closest('.card').querySelector('#moduleLists');"
+)
+
 style = """
 <style id="gld-list-first-workspace">
 /* GLD_LIST_FIRST_WORKSPACE_V2 */
