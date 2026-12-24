@@ -67,7 +67,7 @@ edit("resources/js/App.vue", [
     loadPublicFeed('/api/v1/public/news', publicNews);
     loadPublicFeed('/api/v1/public/events', publicEvents);
   });""", "homepage refresh scheduler"),
-], css=True)
+ ], css=False)
 
 # GLD INFO news, events, missions, testimonies, youth activities and gallery.
 edit("resources/views/gld-info.blade.php", [
