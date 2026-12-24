@@ -257,9 +257,9 @@ PY
 # GLD Contacts: searchable, paginated administration with preserved conversation history.
 RUN python3 /tmp/gld_contacts_management.py /src/app
 
-# GLD Finance: contribution register, private receipts and review workflow.
-RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_financial_management.py').write_bytes(gzip.decompress(Path('/tmp/gld_financial_management.py.gz').read_bytes()))" \
-    && python3 /tmp/gld_financial_management.py /src/app
+# TEMPORARILY DISABLED: GLD Finance UI overlay pending anchor correction.
+# Original compressed script is preserved unchanged at /tmp/gld_financial_management.py.gz.
+RUN echo "GLD Finance UI overlay temporarily skipped; source preserved."
 
 RUN python3 /tmp/gld_financial_safeguards.py /src/app
 
