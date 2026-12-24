@@ -14,15 +14,21 @@ if marker in source:
     print("GLD list-first workspace already installed.")
     raise SystemExit(0)
 
+# Match the exact lazy-tab sequence without depending on indentation or blank lines.
 pattern = re.compile(
-    r"host\\.replaceChildren\\(\\);\\s*"
-    r"renderCreateForm\\(path,host\\);\\s*"
-    r"await loadModuleList\\(label,path,host,m\\.key\\);"
+    r"host\.replaceChildren\(\);\s*"
+    r"renderCreateForm\(path,host\);\s*"
+    r"await loadModuleList\(label,path,host,m\.key\);"
 )
 match = pattern.search(source)
 if not match:
-    nearby = [line.strip() for line in source.splitlines() if "renderCreateForm(path" in line or "loadModuleList(label,path" in line]
-    raise SystemExit("GLD list-first workspace anchor missing after prior dashboard overlays: " + repr(nearby[:8]))
+    nearby = [line.strip() for line in source.splitlines()
+              if "renderCreateForm(path" in line or "loadModuleList(label,path" in line]
+    raise SystemExit(
+        "GLD list-first workspace anchor missing after prior dashboard overlays: "
+        + repr(nearby[:8])
+    )
+
 new = """   host.replaceChildren();
    window.currentModulePath=path;
    window.currentModuleLabel=label;
@@ -53,7 +59,8 @@ new = """   host.replaceChildren();
      if(!formHost.hidden) formHost.scrollIntoView({behavior:'smooth',block:'nearest'});
    });
    await loadModuleList(label,path,listHost,m.key);"""
-source = source[:match.start()] + new + source[match.end():]source = source.replace(old, new, 1)
+source = source[:match.start()] + new + source[match.end():]
+
 style = """
 <style id="gld-list-first-workspace">
 /* GLD_LIST_FIRST_WORKSPACE_V1 */
