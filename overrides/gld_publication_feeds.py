@@ -49,7 +49,9 @@ function publicMediaItems(item) {
     for (const entry of entries) {
       if (typeof entry === 'string') add(entry);
       else if (entry && typeof entry === 'object') add(
-        entry.public_url || entry.url || entry.media_url || entry.preview_url || entry.download_url,
+        entry.public_url || entry.url || entry.media_url || entry.preview_url || entry.download_url ||
+          ((entry.id || entry.media_asset_id || entry.asset_id) && (entry.publicly_approved === true || entry.is_public === true)
+            ? '/api/v1/public/media/' + encodeURIComponent(entry.id || entry.media_asset_id || entry.asset_id) : ''),
         entry.mime_type || entry.mime || '', entry.type || entry.kind || '', entry.alt_text || entry.caption || ''
       );
     }
