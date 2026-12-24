@@ -44,7 +44,7 @@ def edit(path, replacements, css=False):
 
 # Main public homepage: cache-bypass plus a lightweight 60-second refresh.
 edit("resources/js/App.vue", [
-    ("fetch(endpoint, { headers: { Accept: 'application/json' } })",
+    ("fetch(endpoint, { cache: 'no-store', headers: { Accept: 'application/json' } })",
      "fetch(endpoint, { cache: 'no-store', headers: { Accept: 'application/json' } })", "homepage feed fetch"),
     ("  loadPublicFeed('/api/v1/public/events', publicEvents);",
      """  loadPublicFeed('/api/v1/public/events', publicEvents);
