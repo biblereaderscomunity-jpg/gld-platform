@@ -69,7 +69,7 @@ style = """
 }
 </style>
 """
-head = re.search(r"</head\\s*>", source, flags=re.I)
+head = re.search("</head" + r"\\s*>", source, flags=re.I)
 if head:
     source = source[:head.start()] + style + source[head.start():]
 else:
