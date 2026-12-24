@@ -13,8 +13,7 @@ if marker in source:
     print("GLD dashboard content registry already installed.")
     raise SystemExit(0)
 
-# The dashboard's existing module configuration is the source of module identity.
-anchor = re.compile(r"(^\\s*const configs\\s*=\\s*[^;\\n]+;\\s*)", re.M)
+anchor = re.compile(r"(^\s*const configs\s*=\s*[^;\n]+;\s*)", re.M)
 matches = list(anchor.finditer(source))
 if len(matches) != 1:
     raise SystemExit(f"GLD content registry: expected one module config declaration, found {len(matches)}.")
@@ -40,7 +39,7 @@ injection = r"""
 m = matches[0]
 source = source[:m.end()] + injection + source[m.end():]
 
-scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", source, re.S | re.I)
+scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", source, re.S | re.I)
 if len(scripts) != 1:
     raise SystemExit(f"GLD content registry: expected one dashboard script, found {len(scripts)}.")
 check = Path("/tmp/gld-dashboard-content-registry.js")
