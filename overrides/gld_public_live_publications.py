@@ -33,6 +33,8 @@ def edit(path, replacements, css=False):
         if source.count(anchor) != 1:
             raise SystemExit(f"{path}: stylesheet closing anchor missing or ambiguous.")
         source = source.replace(anchor, style + "\n" + anchor, 1)
+    else:
+        source = "<!-- " + marker + " -->\n" + source
     p.write_text(source, encoding="utf-8")
     print(f"Patched {path}")
 
