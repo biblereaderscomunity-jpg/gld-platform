@@ -49,13 +49,30 @@ new = """host.replaceChildren();
    let formInitialized=false;
    createButton.addEventListener('click',async()=>{
      if(!formInitialized){
-       renderCreateForm(path,formHost);
-       await installCountrySelect(path,formHost);
-       if(path==='/api/v1/admin/testimonies'){
-         const pseudonym=formHost.querySelector('[name="use_pseudonym"]');
-         if(pseudonym)pseudonym.checked=true;
+       try{
+         renderCreateForm(path,formHost);
+         formHost.hidden=false;
+         createButton.textContent='Fermer le formulaire';
+         createButton.setAttribute('aria-expanded','true');
+         formHost.scrollIntoView({behavior:'smooth',block:'nearest'});
+         formInitialized=true;
+         try{await installCountrySelect(path,formHost);}
+         catch(countryError){console.warn('GLD country selector unavailable; create form remains usable',countryError);}
+         if(path==='/api/v1/admin/testimonies'){
+           const pseudonym=formHost.querySelector('[name="use_pseudonym"]');
+           if(pseudonym)pseudonym.checked=true;
+         }
+       }catch(formError){
+         formHost.hidden=false;
+         formHost.innerHTML='<div class="gld-action-feedback" data-kind="error">Le formulaire de cette rubrique n’a pas pu être initialisé. Rechargez la rubrique puis réessayez. <span class="gld-form-error-detail"></span></div>';
+         const detail=formHost.querySelector('.gld-form-error-detail');
+         if(detail)detail.textContent=String(formError&&formError.message||formError||'Erreur inconnue');
+         createButton.textContent='Fermer le formulaire';
+         createButton.setAttribute('aria-expanded','true');
+         formHost.scrollIntoView({behavior:'smooth',block:'nearest'});
+         console.error('GLD create form initialization failed',path,formError);
        }
-       formInitialized=true;
+       return;
      }
      formHost.hidden=!formHost.hidden;
      createButton.textContent=formHost.hidden?'Nouvelle fiche':'Fermer le formulaire';
