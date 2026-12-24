@@ -64,16 +64,26 @@ function publicFeedRows(payload) {
   return [];
 }
 
+const publicFeedRequests = new Map();
+
 async function loadPublicFeed(endpoint, target) {
-  try {
-    const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    target.value = publicFeedRows(await response.json());
-  } catch (error) {
-    // Public sections remain usable when one optional feed is unavailable.
-    console.warn('GLD public feed unavailable:', endpoint, error);
-    target.value = [];
-  }
+  // Do not launch a second request for a feed that is still loading.
+  if (publicFeedRequests.has(endpoint)) return publicFeedRequests.get(endpoint);
+  const request = (async () => {
+    try {
+      const response = await fetch(endpoint, { cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const rows = publicFeedRows(await response.json());
+      target.value = rows;
+    } catch (error) {
+      // Keep the last successful publication list visible during transient failures.
+      console.warn('GLD public feed unavailable; keeping last successful data:', endpoint, error);
+    } finally {
+      publicFeedRequests.delete(endpoint);
+    }
+  })();
+  publicFeedRequests.set(endpoint, request);
+  return request;
 }
 '''
 source = source.replace(api_anchor, api_anchor + '\n' + state, 1)
