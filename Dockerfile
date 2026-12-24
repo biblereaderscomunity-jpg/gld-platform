@@ -150,6 +150,8 @@ RUN set -eux; \
     python3 /tmp/gld_brand_identity.py /src/app
 
 RUN python3 /tmp/gld_dashboard_application_stats.py /src/app
+# Build-time inspection: confirm the dashboard includes editable content-create mappings.
+RUN grep -n -C 2 -E 'api/v1/admin/news|api/v1/admin/testimonies' /src/app/resources/views/dashboard.blade.php | head -80
 
 # Applications et outils numériques : interface construite sur les API GLD existantes.
 RUN python3 - <<'PY'
