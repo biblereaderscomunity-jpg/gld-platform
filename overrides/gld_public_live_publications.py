@@ -29,7 +29,7 @@ def edit(path, replacements, css=False):
 .gld-public-feed-empty,.notice{border:1px dashed #cbd5e1;border-radius:12px;background:#f8fafc;color:var(--gld-public-muted);padding:16px}
 @media(max-width:760px){.gld-public-feed,.grid{grid-template-columns:minmax(0,1fr)!important}}
 """
-        style_block = "<style>\\n" + style + "\\n</style>"
+        style_block = "<style>\n" + style + "\n</style>"
         # Public Blade pages do not all own an inline stylesheet. Insert before
         # </body> when available; otherwise append a valid style block.
         body_anchor = "</body>"
