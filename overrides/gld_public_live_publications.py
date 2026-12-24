@@ -114,29 +114,8 @@ for view, fetch_old, fetch_new, load_anchor, load_new, label in [
         replacements.append((load_anchor, load_new, label + " refresh scheduler"))
     edit(view, replacements, css=True)
 
-# GLD_RESOURCE_LIBRARY_NONBLOCKING_V1 — optional media must never block catalogue rendering.
-resource_view = root / "resources/views/gld-resources.blade.php"
-resource_source = resource_view.read_text(encoding="utf-8")
-resource_marker = "GLD_RESOURCE_LIBRARY_NONBLOCKING_V1"
-if resource_marker not in resource_source:
-    old_wait = "items=list(data);await loadResourceMedia();if(c.ok)"
-    if resource_source.count(old_wait) != 1:
-        raise SystemExit("GLD resources: expected one media wait anchor; refusing unsafe patch.")
-    resource_source = resource_source.replace(old_wait, "items=list(data);if(c.ok)", 1)
-    old_render = "render();}catch(e){host.innerHTML="
-    if resource_source.count(old_render) != 1:
-        raise SystemExit("GLD resources: expected one initial render anchor; refusing unsafe patch.")
-    resource_source = resource_source.replace(old_render, "render();loadResourceMedia().then(render).catch(error=>console.warn('GLD media refresh',error));}catch(e){host.innerHTML=", 1)
-    resource_source = resource_source.replace("fetch('/api/v1/resources',{cache:'no-store',headers:{Accept:'application/json'}})", "fetch('/api/v1/resources',{cache:'no-store',signal:AbortSignal.timeout(12000),headers:{Accept:'application/json'}})", 1)
-    resource_source = resource_source.replace("fetch('/api/v1/resources/categories',{cache:'no-store',headers:{Accept:'application/json'}})", "fetch('/api/v1/resources/categories',{cache:'no-store',signal:AbortSignal.timeout(8000),headers:{Accept:'application/json'}})", 1)
-    resource_source = resource_source.replace("</script>", "// " + resource_marker + " — catalogue renders before optional media completes.\n</script>", 1)
-    resource_view.write_text(resource_source, encoding="utf-8")
-    print("Patched GLD resource catalogue to render immediately and load media in background.")
-else:
-    print("GLD resource nonblocking patch already present.")
-
-print("GLD_PUBLIC_LIVE_PUBLICATIONS_V1 installed: no-store requests, 60-second visible-tab refresh on instrumented pages, focus refresh, and scoped GLD public card styling. Training currently receives cache bypass only.")
-
+# The dedicated gld_resources_public.py overlay already renders before optional media.
+# This legacy second-pass mutation is intentionally omitted.
 
 # GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1 — dedicated pages use the same safe public media fields.
 # Only URLs explicitly returned by the public API are rendered; storage paths are never exposed.
