@@ -36,7 +36,7 @@ function publicMediaItems(item) {
   const add = (url, mime = '', kind = '', alt = '') => {
     if (typeof url !== 'string' || !url.trim()) return;
     const value = url.trim();
-    if (!(value.startsWith('/') || /^https:\/\//i.test(value)) || seen.has(value)) return;
+    if (!((value.startsWith('/') && !value.startsWith('//')) || /^https:\/\//i.test(value)) || seen.has(value)) return;
     seen.add(value);
     const hint = (String(mime) + ' ' + String(kind) + ' ' + value).toLowerCase();
     const type = /video\/(mp4|webm)|\.(mp4|webm)(\?|$)/.test(hint) || /\bvideo\b/.test(hint)
