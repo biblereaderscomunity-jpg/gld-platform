@@ -150,6 +150,22 @@ RUN set -eux; \
     python3 /tmp/gld_brand_identity.py /src/app
 
 RUN python3 /tmp/gld_dashboard_application_stats.py /src/app
+# Fail the build if the public-content admin create forms disappear from the dashboard.
+RUN python3 - <<'PY'
+from pathlib import Path
+source = Path('/src/app/resources/views/dashboard.blade.php').read_text(encoding='utf-8')
+required = {
+    '/api/v1/admin/news': ['title', 'summary', 'body', 'language', 'visibility'],
+    '/api/v1/admin/testimonies': ['title', 'story', 'language', 'category', 'use_pseudonym', 'is_minor'],
+}
+for endpoint, fields in required.items():
+    if endpoint not in source:
+        raise SystemExit(f'Missing admin create form mapping: {endpoint}')
+    for field in fields:
+        if f"['{field}'" not in source and f'"{field}"' not in source:
+            raise SystemExit(f'Missing {field} field in admin create form {endpoint}')
+print('GLD news and testimony create forms and required fields verified.')
+PY
 
 # Applications et outils numériques : interface construite sur les API GLD existantes.
 RUN python3 - <<'PY'
@@ -261,10 +277,34 @@ PY
 # GLD Contacts: searchable, paginated administration with preserved conversation history.
 RUN python3 /tmp/gld_contacts_management.py /src/app
 
-# TEMPORARILY DISABLED: GLD Finance UI overlay pending anchor correction.
-# Original compressed script is preserved unchanged at /tmp/gld_financial_management.py.gz.
-RUN echo "GLD Finance UI overlay temporarily skipped; source preserved."
+# GLD Finance: adapt the preserved overlay to the current generic record-list refresh structure.
+RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_financial_management.py').write_bytes(gzip.decompress(Path('/tmp/gld_financial_management.py.gz').read_bytes()))"
+RUN python3 - <<'PY'
+from pathlib import Path
+p = Path('/tmp/gld_financial_management.py')
+s = p.read_text(encoding='utf-8')
+old = "refresh_anchor = \"form.reset();const listHost=form.closest('.card').querySelector('#moduleLists');\""
+new = "refresh_anchor = \"form.reset();const listHost=form.closest('.card').querySelector('.gld-record-list')||form.closest('.card').querySelector('#moduleLists');\""
+old_replacement = "refresh_replacement = \"form.reset();if(path==='/api/v1/admin/finance/funds'&&window.gldRefreshFinanceFunds)await window.gldRefreshFinanceFunds();const listHost=form.closest('.card').querySelector('#moduleLists');\""
+new_replacement = "refresh_replacement = \"form.reset();if(path==='/api/v1/admin/finance/funds'&&window.gldRefreshFinanceFunds)await window.gldRefreshFinanceFunds();const listHost=form.closest('.card').querySelector('.gld-record-list')||form.closest('.card').querySelector('#moduleLists');\""
+if s.count(old) != 1 or s.count(old_replacement) != 1:
+    raise SystemExit('GLD Finance compatibility shim: expected anchors are not unique; refusing patch.')
+s = s.replace(old, new, 1).replace(old_replacement, new_replacement, 1)
+p.write_text(s, encoding='utf-8')
+print('GLD Finance compatibility shim applied to the current record-list host.')
+PY
+RUN python3 /tmp/gld_financial_management.py /src/app
+RUN python3 - <<'PY'
+from pathlib import Path
+source = Path('/src/app/resources/views/dashboard.blade.php').read_text(encoding='utf-8')
+required = ['gldContributionForm', 'Enregistrer une contribution reçue', 'gldContributionList', 'Justificatif privé']
+missing = [item for item in required if item not in source]
+if missing:
+    raise SystemExit('Missing GLD finance admin UI elements: ' + ', '.join(missing))
+print('GLD finance contribution entry form, registry and private receipt controls verified.')
+PY
 
+# Keep independent receipt and approval safeguards enabled.
 RUN python3 /tmp/gld_financial_safeguards.py /src/app
 
 # GLD international reporting and controlled system settings interfaces
@@ -336,8 +376,8 @@ RUN set -eux; \
     echo "GLD_CHECK_3_ROUTE_LIST_OK"; \
     echo "GLD_CHECK_4_CONTENT_REGISTRY_ROUTES_START"; \
     php artisan route:list --json > /tmp/gld-routes.json; \
-    php -r '$routes=json_decode(file_get_contents("/tmp/gld-routes.json"),true,512,JSON_THROW_ON_ERROR); $required=["api/v1/admin/projects","api/v1/admin/gallery","api/v1/admin/missions","api/v1/admin/youth-activities","api/v1/admin/resources","api/v1/admin/news","api/v1/admin/events","api/v1/admin/testimonies"]; foreach($required as $uri){$found=false;foreach($routes as $route){if(($route["uri"]??"")===$uri && str_contains((string)($route["method"]??""),"GET")){$found=true;break;}}if(!$found){fwrite(STDERR,"Missing authenticated content-list GET route: ".$uri.PHP_EOL);exit(1);}}'; \
-    echo "GLD_CHECK_4_CONTENT_REGISTRY_ROUTES_OK"
+    php -r '$routes=json_decode(file_get_contents("/tmp/gld-routes.json"),true,512,JSON_THROW_ON_ERROR); $required=["api/v1/admin/projects","api/v1/admin/gallery","api/v1/admin/missions","api/v1/admin/youth-activities","api/v1/admin/resources","api/v1/admin/news","api/v1/admin/events","api/v1/admin/testimonies"]; foreach($required as $uri){$found=false;foreach($routes as $route){if(($route["uri"]??"")===$uri && str_contains((string)($route["method"]??""),"GET")){$found=true;break;}}if(!$found){fwrite(STDERR,"Missing authenticated content-list GET route: ".$uri.PHP_EOL);exit(1);}} $writes=["api/v1/admin/news"=>"POST","api/v1/admin/testimonies"=>"POST","api/v1/admin/finance/transactions"=>"POST"]; foreach($writes as $uri=>$method){$found=false;foreach($routes as $route){if(($route["uri"]??"")===$uri && str_contains((string)($route["method"]??""),$method)){$found=true;break;}}if(!$found){fwrite(STDERR,"Missing authenticated create route ".$method." ".$uri.PHP_EOL);exit(1);}} $financeRead=false;foreach($routes as $route){if(($route["uri"]??"")==="api/v1/admin/finance/transactions" && str_contains((string)($route["method"]??""),"GET")){$financeRead=true;break;}}if(!$financeRead){fwrite(STDERR,"Missing authenticated finance transactions GET route.".PHP_EOL);exit(1);}'; \
+    echo "GLD_CHECK_4_CONTENT_AND_FINANCE_ROUTES_OK"
 
 FROM php:8.4-fpm-bookworm AS runtime
 
