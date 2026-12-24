@@ -29,10 +29,14 @@ def edit(path, replacements, css=False):
 .gld-public-feed-empty,.notice{border:1px dashed #cbd5e1;border-radius:12px;background:#f8fafc;color:var(--gld-public-muted);padding:16px}
 @media(max-width:760px){.gld-public-feed,.grid{grid-template-columns:minmax(0,1fr)!important}}
 """
-        anchor = "</style>"
-        if source.count(anchor) != 1:
-            raise SystemExit(f"{path}: stylesheet closing anchor missing or ambiguous.")
-        source = source.replace(anchor, style + "\n" + anchor, 1)
+        style_block = "<style>\\n" + style + "\n</style>"
+        # Public Blade pages do not all own an inline stylesheet. Insert before
+        # </body> when available; otherwise append a valid style block.
+        body_anchor = "</body>"
+        if source.count(body_anchor) == 1:
+            source = source.replace(body_anchor, style_block + "\n" + body_anchor, 1)
+        else:
+            source = source.rstrip() + "\n" + style_block + "\n"
     else:
         source = "<!-- " + marker + " -->\n" + source
     p.write_text(source, encoding="utf-8")
