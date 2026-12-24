@@ -45,6 +45,7 @@ edit("resources/js/App.vue", [
   // Refresh only approved public feeds; drafts and pending records remain server-filtered.
   window.setInterval(() => {
     if (document.hidden) return;
+    loadGallery();
     loadPublicFeed('/api/v1/public/youth-activities', publicActivities);
     loadPublicFeed('/api/v1/public/courses', publicCourses);
     loadPublicFeed('/api/v1/public/missions', publicMissions);
@@ -56,6 +57,7 @@ edit("resources/js/App.vue", [
   }, 12000);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
+    loadGallery();
     loadPublicFeed('/api/v1/public/youth-activities', publicActivities);
     loadPublicFeed('/api/v1/public/courses', publicCourses);
     loadPublicFeed('/api/v1/public/missions', publicMissions);
