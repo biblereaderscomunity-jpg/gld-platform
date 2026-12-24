@@ -14,28 +14,18 @@ if marker in source:
     print("GLD list-first workspace already installed.")
     raise SystemExit(0)
 
-# Match the exact lazy-tab sequence without depending on indentation or blank lines.
+# Replace the renderer block inside selectModuleTab, preserving its surrounding logic.
 pattern = re.compile(
-    r"host\.replaceChildren\(\);\s*"
-    r"renderCreateForm\(path,host\);\s*"
-    r"await loadModuleList\(label,path,host,m\.key\);"
+    r"host\\.replaceChildren\\(\\);\\s*"
+    r"renderCreateForm\\(path,host\\);\\s*"
+    r"await installCountrySelect\\(path,host\\);\\s*"
+    r"if\\(path==='/api/v1/admin/testimonies'\\)\\{.*?\\}\\s*"
+    r"await loadModuleList\\(label,path,host,m\\.key\\);",
+    flags=re.S,
 )
 match = pattern.search(source)
 if not match:
-    lines = source.splitlines()
-    anchors = [i for i, line in enumerate(lines)
-               if "async function openModule" in line
-               or "async function loadModuleList" in line
-               or "renderCreateForm(path" in line
-               or "await loadModuleList(label,path" in line]
-    context = []
-    for index in anchors:
-        context.extend(lines[max(0, index-4):min(len(lines), index+16)])
-    unique_context = list(dict.fromkeys(context))
-    raise SystemExit(
-        "GLD list-first: inspect actual dashboard renderer before changing it:\\n"
-        + "\\n".join(unique_context[:100])
-    )
+    raise SystemExit("GLD list-first: expected selectModuleTab renderer block not found; source left unchanged.")
 
 new = """   host.replaceChildren();
    window.currentModulePath=path;
@@ -56,18 +46,22 @@ new = """   host.replaceChildren();
    controls.appendChild(createButton);
    host.append(controls,formHost,listHost);
    let formInitialized=false;
-   createButton.addEventListener('click',()=>{
+   createButton.addEventListener('click',async()=>{
      if(!formInitialized){
        renderCreateForm(path,formHost);
+       await installCountrySelect(path,formHost);
+       if(path==='/api/v1/admin/testimonies'){
+         const pseudonym=formHost.querySelector('[name="use_pseudonym"]');
+         if(pseudonym)pseudonym.checked=true;
+       }
        formInitialized=true;
      }
      formHost.hidden=!formHost.hidden;
      createButton.textContent=formHost.hidden?'Nouvelle fiche':'Fermer le formulaire';
      createButton.setAttribute('aria-expanded',String(!formHost.hidden));
-     if(!formHost.hidden) formHost.scrollIntoView({behavior:'smooth',block:'nearest'});
+     if(!formHost.hidden)formHost.scrollIntoView({behavior:'smooth',block:'nearest'});
    });
    await loadModuleList(label,path,listHost,m.key);"""
-source = source[:match.start()] + new + source[match.end():]
 
 style = """
 <style id="gld-list-first-workspace">
