@@ -185,7 +185,7 @@ patch_catalog("resources/views/gld-training.blade.php","GLD_PUBLIC_CATALOG_MEDIA
 
 # Dedicated public resource library: include reviewed media assets as well as resource-file downloads.
 patch_catalog("resources/views/gld-resources.blade.php","GLD_PUBLIC_RESOURCE_MEDIA_REFRESH_V1",[(
-    " function render(){",media_helper+"\\n function render(){","resource media renderer"),(
-    "return '<article class=\\\"card\\\">'+(previews?'<div class=\\\"media-preview\\\">'+previews+'</div>':'')+'<div class=\\\"symbol\\\">▤</div>",
-    "return '<article class=\\\"card\\\">'+gldPublicMediaMarkup(x)+(previews?'<div class=\\\"media-preview\\\">'+previews+'</div>':'')+'<div class=\\\"symbol\\\">▤</div>",
+    " function render(){",media_helper+"\n function render(){" ,"resource media renderer"),(
+    r"""return '<article class="card">'+(previews?'<div class="media-preview">'+previews+'</div>':'')+'<div class="symbol">▤</div>""",
+    r"""return '<article class="card">'+gldPublicMediaMarkup(x)+(previews?'<div class="media-preview">'+previews+'</div>':'')+'<div class="symbol">▤</div>""",
     "resource media card")],media_css)
