@@ -138,7 +138,7 @@ def patch_catalog(path, marker, replacements, style):
     if content.count("</body>") != 1:
         raise SystemExit(f"{path}: expected one body closing tag.")
     if style:
-        media_style = "<style>\\n" + style + "\n</style>\\n"
+        media_style = "<style>\n" + style + "\n</style>\n"
         content = content.replace("</body>", media_style + "<!-- " + marker + " -->\n</body>", 1)
     else:
         content = content.replace("</body>", "<!-- " + marker + " -->\n</body>", 1)
