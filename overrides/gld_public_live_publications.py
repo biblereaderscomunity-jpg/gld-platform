@@ -21,13 +21,13 @@ def edit(path, replacements, css=False):
         style = r"""
 /* GLD_PUBLIC_LIVE_PUBLICATIONS_V1 — shared public publication presentation */
 :root{--gld-public-navy:#102b55;--gld-public-blue:#1e5aa8;--gld-public-gold:#e9b949;--gld-public-line:#e3e9f2;--gld-public-muted:#667085}
-.gld-public-feed-card,.card,.course{border:1px solid var(--gld-public-line)!important;border-radius:14px!important;background:#fff!important;box-shadow:0 4px 16px rgba(16,43,85,.055)!important;min-width:0;overflow-wrap:anywhere}
-.gld-public-feed-card h3,.card h3,.course h3{color:var(--gld-public-navy)!important;line-height:1.35}
-.gld-public-feed-card p,.card p,.course p{color:#475467;line-height:1.65;overflow-wrap:anywhere}
-.gld-public-feed-meta,.card .meta,.course .meta{color:var(--gld-public-muted)!important;font-size:.84rem}
-.gld-public-feed,.grid{align-items:stretch}
-.gld-public-feed-empty,.notice{border:1px dashed #cbd5e1;border-radius:12px;background:#f8fafc;color:var(--gld-public-muted);padding:16px}
-@media(max-width:760px){.gld-public-feed,.grid{grid-template-columns:minmax(0,1fr)!important}}
+.gld-public-feed-card{border:1px solid var(--gld-public-line)!important;border-radius:14px!important;background:#fff!important;box-shadow:0 4px 16px rgba(16,43,85,.055)!important;min-width:0;overflow-wrap:anywhere}
+.gld-public-feed-card h3{color:var(--gld-public-navy)!important;line-height:1.35}
+.gld-public-feed-card p{color:#475467;line-height:1.65;overflow-wrap:anywhere}
+.gld-public-feed-meta{color:var(--gld-public-muted)!important;font-size:.84rem}
+.gld-public-feed{align-items:stretch}
+.gld-public-feed-empty{border:1px dashed #cbd5e1;border-radius:12px;background:#f8fafc;color:var(--gld-public-muted);padding:16px}
+@media(max-width:760px){.gld-public-feed{grid-template-columns:minmax(0,1fr)!important}}
 """
         style_block = "<style>\n" + style + "\n</style>"
         # Public Blade pages do not all own an inline stylesheet. Insert before
@@ -117,4 +117,4 @@ for view, fetch_old, fetch_new, load_anchor, load_new, label in [
         replacements.append((load_anchor, load_new, label + " refresh scheduler"))
     edit(view, replacements, css=True)
 
-print("GLD_PUBLIC_LIVE_PUBLICATIONS_V1 installed: no-store requests, 12-second visible-tab refresh, focus refresh, and shared public card styling.")
+print("GLD_PUBLIC_LIVE_PUBLICATIONS_V1 installed: no-store requests, 12-second visible-tab refresh on instrumented pages, focus refresh, and scoped GLD public card styling. Training currently receives cache bypass only.")
