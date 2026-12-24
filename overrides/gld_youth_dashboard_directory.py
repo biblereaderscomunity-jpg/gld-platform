@@ -34,7 +34,7 @@ if "/api/v1/admin/youth-activities" not in source:
 # Ensure the directory tab is visibly named and only the authenticated admin
 # endpoint is used. Existing generic list/create/edit actions and permissions
 # remain responsible for access control and record validation.
-scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", source, re.S | re.I)
+scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", source, re.S | re.I)
 if len(scripts) != 1:
     raise SystemExit(f"Expected one dashboard script, found {len(scripts)}.")
 check = Path("/tmp/gld-youth-directory-dashboard.js")
