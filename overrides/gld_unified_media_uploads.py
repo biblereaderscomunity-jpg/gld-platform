@@ -136,9 +136,9 @@ s=once(s,"function gldInstallCreateMedia(path,box){if(!gldMediaConfig[path])retu
          'Resource/Gallery create-form handler')
 s=s.replace("Image de couverture (JPG, PNG ou WebP · 8 Mo maximum)","Média (JPG, PNG, WebP, MP4, WebM ou PDF · 15 Mo maximum)")
 s=s.replace('accept="image/jpeg,image/png,image/webp"','accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,application/pdf"')
-pattern=r"function gldBindPreview\(container\)\{.*?\}\n async function gldUploadCover"
-m=re.search(pattern,s,re.S)
-if not m: raise SystemExit('Dashboard media preview function not found')
+start=s.find("function gldBindPreview(container){")
+end=s.find("async function gldUploadCover",start)
+if start<0 or end<0: raise SystemExit('Dashboard media preview anchors not found')
 fn=r'''function gldBindPreview(container){
  const input=container.querySelector('[name="gld_cover_image"]'),preview=container.querySelector('.gld-media-preview');
  if(!input||!preview)return;
@@ -154,15 +154,15 @@ fn=r'''function gldBindPreview(container){
  });
 }
  async function gldUploadCover'''
-s=s[:m.start()]+fn+s[m.end():]
+s=s[:start]+fn+s[end:]
 s=once(s,
 "async function gldUploadCover(path,id,container){const cfg=gldMediaConfig[path],file=container.querySelector('[name=\"gld_cover_image\"]')?.files?.[0];if(!cfg||!file)return false;const rights=container.querySelector('[name=\"gld_rights_confirmed\"]');if(!rights?.checked)throw new Error('Confirmez les droits et autorisations avant de transférer l’image.');const fd=new FormData();fd.append('image',file);fd.append('alt_text',container.querySelector('[name=\"gld_alt_text\"]')?.value||'');fd.append('is_cover','1');fd.append('rights_confirmed','1');await gldMediaRequest(cfg.url(id),{method:'POST',body:fd});return true;}",
 "async function gldUploadCover(path,id,container){const cfg=gldMediaConfig[path],file=container.querySelector('[name=\"gld_cover_image\"]')?.files?.[0];if(!cfg||!file)return false;const rights=container.querySelector('[name=\"gld_rights_confirmed\"]');if(!rights?.checked)throw new Error('Confirmez les droits et autorisations avant de transférer ce média.');const fd=new FormData();fd.append('file',file);fd.append('alt_text',container.querySelector('[name=\"gld_alt_text\"]')?.value||'');fd.append('is_cover',file.type.startsWith('image/')?'1':'0');fd.append('rights_confirmed','1');await gldMediaRequest(cfg.url(id),{method:'POST',body:fd});return true;}",
 'Dashboard media upload payload')
 
 # Generic manager uses authenticated preview for image, video and PDF.
-start=s.find(" async function gldOpenMediaManager(path,id){")
-end=s.find("\n window.gldOpenMediaManager",start)
+start=s.find("async function gldOpenMediaManager(path,id){")
+end=s.find("window.gldOpenMediaManager",start)
 if start<0 or end<0: raise SystemExit('Generic media manager anchors not found')
 manager=r''' async function gldOpenMediaManager(path,id){
  const cfg=gldMediaConfig[path];if(!cfg)return;
@@ -185,7 +185,7 @@ manager=r''' async function gldOpenMediaManager(path,id){
  try{await refresh();}catch(e){list.innerHTML='<p class="error">'+escapeHtml(e.message)+'</p>';}
  panel.scrollIntoView({behavior:'smooth',block:'start'});
 }'''
-s=s[:start]+manager+s[end:]
+s=s[:start]+manager+'\n '+s[end:]
 
 # Multi-file content media manager (News, Projects, Events, Gallery, Testimonies).
 s=s.replace("Ajouter des photos (10 maximum, 5 Mo par image)","Ajouter des médias (images, vidéos MP4/WebM ou PDF · 10 maximum, 15 Mo chacun)")
