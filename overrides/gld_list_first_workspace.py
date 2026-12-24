@@ -92,7 +92,7 @@ if head_index >= 0:
 else:
     source = style + source
 
-scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
+scripts = re.findall(r"<script[^>]*>(.*?)</script>", source, flags=re.S | re.I)
 if len(scripts) != 1:
     raise SystemExit(f"Expected one inline dashboard script, found {len(scripts)}.")
 check = Path("/tmp/gld-list-first-dashboard.js")
