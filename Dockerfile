@@ -259,7 +259,6 @@ RUN python3 /tmp/gld_contacts_management.py /src/app
 
 # GLD Finance: contribution register, private receipts and review workflow.
 RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_financial_management.py').write_bytes(gzip.decompress(Path('/tmp/gld_financial_management.py.gz').read_bytes()))" \
-    && cat /tmp/gld_financial_management.py \
     && python3 /tmp/gld_financial_management.py /src/app
 
 RUN python3 /tmp/gld_financial_safeguards.py /src/app
