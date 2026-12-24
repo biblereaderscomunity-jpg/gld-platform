@@ -148,7 +148,7 @@ RUN set -eux; \
     python3 /tmp/gld_projects_public.py /src/app; \
     python3 /tmp/gld_resources_public.py /src/app; \
     python3 /tmp/gld_public_live_publications.py /src/app; \
-    python3 /tmp/gld_brand_identity.py /src/app; \\
+    python3 /tmp/gld_brand_identity.py /src/app; \
     python3 /tmp/gld_public_navigation_cleanup.py
 
 RUN python3 /tmp/gld_dashboard_application_stats.py /src/app
