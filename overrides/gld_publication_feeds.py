@@ -1,0 +1,142 @@
+from pathlib import Path
+import re
+
+root = Path('/src/app')
+app = root / 'resources/js/App.vue'
+css = root / 'resources/css/app.css'
+if not app.is_file() or not css.is_file():
+    raise SystemExit('GLD public publication feeds: Vue app or stylesheet missing.')
+source = app.read_text(encoding='utf-8')
+style = css.read_text(encoding='utf-8')
+marker = 'GLD_PUBLICATION_FEEDS_V1'
+if marker in source and marker in style:
+    print('GLD public publication feeds already installed.')
+    raise SystemExit(0)
+if marker in source or marker in style:
+    raise SystemExit('Incomplete GLD public publication feeds patch; refusing a partial update.')
+
+api_anchor = "const api = '/api/v1/public/contact-requests';"
+if source.count(api_anchor) != 1:
+    raise SystemExit('GLD public publication feeds: expected one public API initialization anchor.')
+
+state = r'''
+// GLD_PUBLICATION_FEEDS_V1 — only server-approved public API records are rendered.
+const publicActivities = ref([]);
+const publicCourses = ref([]);
+const publicMissions = ref([]);
+const publicProjects = ref([]);
+const publicResources = ref([]);
+const publicTestimonies = ref([]);
+const publicNews = ref([]);
+const publicEvents = ref([]);
+
+function publicFeedRows(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload?.data?.data)) return payload.data.data;
+  return [];
+}
+
+async function loadPublicFeed(endpoint, target) {
+  try {
+    const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    target.value = publicFeedRows(await response.json());
+  } catch (error) {
+    // Public sections remain usable when one optional feed is unavailable.
+    console.warn('GLD public feed unavailable:', endpoint, error);
+    target.value = [];
+  }
+}
+'''
+source = source.replace(api_anchor, api_anchor + '\n' + state, 1)
+
+feeds = {
+    'activites': r'''<div class="gld-public-feed" aria-label="Activités de jeunesse publiées">
+  <article class="gld-public-feed-card" v-for="item in publicActivities" :key="'activity-'+(item.id || item.title)">
+    <h3>{{ item.title || 'Activité GLD' }}</h3><p>{{ item.summary || item.description || item.operational_description || '' }}</p>
+    <p class="gld-public-feed-meta">{{ [item.country_name, item.location_name, item.starts_on].filter(Boolean).join(' · ') }}</p>
+  </article>
+  <p v-if="publicActivities.length === 0" class="gld-public-feed-empty">Aucune activité autorisée à la publication pour le moment.</p>
+</div>''',
+    'formations': r'''<div class="gld-public-feed" aria-label="Formations publiées">
+  <article class="gld-public-feed-card" v-for="item in publicCourses" :key="'course-'+(item.id || item.code || item.title)">
+    <h3>{{ item.title || 'Formation GLD' }}</h3><p>{{ item.description || '' }}</p>
+    <p class="gld-public-feed-meta">{{ [item.course_type, item.delivery_mode, item.language].filter(Boolean).join(' · ') }}</p>
+  </article>
+  <p v-if="publicCourses.length === 0" class="gld-public-feed-empty">Aucune formation publiée pour le moment.</p>
+</div>''',
+    'missions': r'''<div class="gld-public-feed" aria-label="Missions publiées">
+  <article class="gld-public-feed-card" v-for="item in publicMissions" :key="'mission-'+(item.id || item.reference)">
+    <h3>{{ item.title || 'Mission GLD' }}</h3><p>{{ item.summary || item.description || item.operational_description || item.objectives || '' }}</p>
+    <p class="gld-public-feed-meta">{{ [item.country_name, item.province_or_region, item.locality].filter(Boolean).join(' · ') }}</p>
+  </article>
+  <p v-if="publicMissions.length === 0" class="gld-public-feed-empty">Aucune mission approuvée n’est actuellement publiée.</p>
+</div>''',
+    'projets': r'''<div class="gld-public-feed" aria-label="Projets publiés">
+  <article class="gld-public-feed-card" v-for="item in publicProjects" :key="'project-'+(item.id || item.reference)">
+    <h3>{{ item.title || item.name || 'Projet GLD' }}</h3><p>{{ item.public_summary || item.summary || item.description || item.objective || '' }}</p>
+    <p class="gld-public-feed-meta">{{ [item.country_name, item.province_or_region, item.locality].filter(Boolean).join(' · ') }}</p>
+  </article>
+  <p v-if="publicProjects.length === 0" class="gld-public-feed-empty">Aucun projet approuvé et rendu public pour le moment.</p>
+</div>''',
+    'ressources': r'''<div class="gld-public-feed" aria-label="Ressources publiées">
+  <article class="gld-public-feed-card" v-for="item in publicResources" :key="'resource-'+(item.id || item.slug)">
+    <h3>{{ item.title || 'Ressource GLD' }}</h3><p>{{ item.description || '' }}</p>
+    <p class="gld-public-feed-meta">{{ [item.resource_type, item.language, item.author_name].filter(Boolean).join(' · ') }}</p>
+  </article>
+  <p v-if="publicResources.length === 0" class="gld-public-feed-empty">Aucune ressource publique disponible pour le moment.</p>
+</div>''',
+    'temoignages': r'''<div class="gld-public-feed" aria-label="Témoignages publiés avec autorisation">
+  <article class="gld-public-feed-card" v-for="item in publicTestimonies" :key="'testimony-'+(item.id || item.slug)">
+    <h3>{{ item.title || 'Témoignage GLD' }}</h3><p>{{ item.summary || item.story || '' }}</p>
+    <p class="gld-public-feed-meta">{{ item.use_pseudonym ? 'Témoignage partagé sous pseudonyme' : (item.person_display_name || '') }}</p>
+  </article>
+  <p v-if="publicTestimonies.length === 0" class="gld-public-feed-empty">Aucun témoignage autorisé n’est actuellement publié.</p>
+</div>''',
+    'actualites': r'''<div class="gld-public-feed" aria-label="Actualités publiées">
+  <article class="gld-public-feed-card" v-for="item in publicNews" :key="'news-'+(item.id || item.slug)">
+    <h3>{{ item.title || 'Actualité GLD' }}</h3><p>{{ item.summary || item.description || '' }}</p>
+    <p class="gld-public-feed-meta">{{ [item.country_name, item.published_at].filter(Boolean).join(' · ') }}</p>
+  </article>
+  <article class="gld-public-feed-card" v-for="item in publicEvents" :key="'event-'+(item.id || item.slug)">
+    <h3>{{ item.title || 'Événement GLD' }}</h3><p>{{ item.description || '' }}</p>
+    <p class="gld-public-feed-meta">{{ [item.venue, item.starts_at].filter(Boolean).join(' · ') }}</p>
+  </article>
+  <p v-if="publicNews.length === 0 && publicEvents.length === 0" class="gld-public-feed-empty">Aucune actualité ou aucun événement public pour le moment.</p>
+</div>'''
+}
+
+for section, markup in feeds.items():
+    pattern = re.compile(r'(<section\b(?=[^>]*\bid=["\']' + re.escape(section) + r'["\'])[^>]*>)', re.I)
+    if len(pattern.findall(source)) != 1:
+        raise SystemExit('GLD public publication feeds: section #' + section + ' not found exactly once.')
+    source = pattern.sub(lambda match: match.group(1) + '\n' + markup, source, count=1)
+
+mounted = '  loadGallery();'
+if source.count(mounted) != 1:
+    raise SystemExit('GLD public publication feeds: expected one gallery initialization call.')
+source = source.replace(mounted, mounted + r'''
+  loadPublicFeed('/api/v1/public/youth-activities', publicActivities);
+  loadPublicFeed('/api/v1/public/courses', publicCourses);
+  loadPublicFeed('/api/v1/public/missions', publicMissions);
+  loadPublicFeed('/api/v1/public/projects', publicProjects);
+  loadPublicFeed('/api/v1/resources', publicResources);
+  loadPublicFeed('/api/v1/public/testimonies', publicTestimonies);
+  loadPublicFeed('/api/v1/public/news', publicNews);
+  loadPublicFeed('/api/v1/public/events', publicEvents);''', 1)
+
+style += r'''
+
+/* GLD_PUBLICATION_FEEDS_V1 */
+.gld-public-feed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:22px 0;min-width:0}
+.gld-public-feed-card{min-width:0;padding:18px;border:1px solid #dfe6ef;border-radius:13px;background:#fff;box-shadow:0 3px 14px rgba(16,43,85,.05)}
+.gld-public-feed-card h3{margin:0 0 8px;color:#102b55;font-size:1.05rem;line-height:1.35}
+.gld-public-feed-card p{margin:0;color:#4b596c;overflow-wrap:anywhere}
+.gld-public-feed-meta{margin-top:10px!important;font-size:.82rem;color:#667085!important}
+.gld-public-feed-empty{grid-column:1/-1;margin:0;padding:14px 16px;border:1px dashed #cbd5e1;border-radius:10px;color:#667085;background:#f8fafc}
+'''
+
+app.write_text(source, encoding='utf-8')
+css.write_text(style, encoding='utf-8')
+print('GLD public publication feeds installed for youth activities, training, missions, projects, resources, testimonies, news and events.')
