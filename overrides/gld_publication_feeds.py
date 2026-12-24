@@ -61,7 +61,7 @@ function publicFeedRows(payload) {
   if (Array.isArray(payload)) return payload;
   if (Array.isArray(payload?.data)) return payload.data;
   if (Array.isArray(payload?.data?.data)) return payload.data.data;
-  return [];
+  return null;
 }
 
 const publicFeedRequests = new Map();
@@ -74,6 +74,7 @@ async function loadPublicFeed(endpoint, target) {
       const response = await fetch(endpoint, { cache: 'no-store', headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const rows = publicFeedRows(await response.json());
+      if (rows === null) throw new Error('Unexpected public feed response format');
       target.value = rows;
     } catch (error) {
       // Keep the last successful publication list visible during transient failures.
