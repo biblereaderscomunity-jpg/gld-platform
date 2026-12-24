@@ -261,10 +261,11 @@ PY
 # GLD Contacts: searchable, paginated administration with preserved conversation history.
 RUN python3 /tmp/gld_contacts_management.py /src/app
 
-# TEMPORARILY DISABLED: GLD Finance UI overlay pending anchor correction.
-# Original compressed script is preserved unchanged at /tmp/gld_financial_management.py.gz.
-RUN echo "GLD Finance UI overlay temporarily skipped; source preserved."
+# GLD Finance: restore the administrative UI from the preserved, compressed overlay.
+RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_financial_management.py').write_bytes(gzip.decompress(Path('/tmp/gld_financial_management.py.gz').read_bytes()))" \
+    && python3 /tmp/gld_financial_management.py /src/app
 
+# Keep independent receipt and approval safeguards enabled.
 RUN python3 /tmp/gld_financial_safeguards.py /src/app
 
 # GLD international reporting and controlled system settings interfaces
@@ -336,8 +337,8 @@ RUN set -eux; \
     echo "GLD_CHECK_3_ROUTE_LIST_OK"; \
     echo "GLD_CHECK_4_CONTENT_REGISTRY_ROUTES_START"; \
     php artisan route:list --json > /tmp/gld-routes.json; \
-    php -r '$routes=json_decode(file_get_contents("/tmp/gld-routes.json"),true,512,JSON_THROW_ON_ERROR); $required=["api/v1/admin/projects","api/v1/admin/gallery","api/v1/admin/missions","api/v1/admin/youth-activities","api/v1/admin/resources","api/v1/admin/news","api/v1/admin/events","api/v1/admin/testimonies"]; foreach($required as $uri){$found=false;foreach($routes as $route){if(($route["uri"]??"")===$uri && str_contains((string)($route["method"]??""),"GET")){$found=true;break;}}if(!$found){fwrite(STDERR,"Missing authenticated content-list GET route: ".$uri.PHP_EOL);exit(1);}}'; \
-    echo "GLD_CHECK_4_CONTENT_REGISTRY_ROUTES_OK"
+    php -r '$routes=json_decode(file_get_contents("/tmp/gld-routes.json"),true,512,JSON_THROW_ON_ERROR); $required=["api/v1/admin/projects","api/v1/admin/gallery","api/v1/admin/missions","api/v1/admin/youth-activities","api/v1/admin/resources","api/v1/admin/news","api/v1/admin/events","api/v1/admin/testimonies"]; foreach($required as $uri){$found=false;foreach($routes as $route){if(($route["uri"]??"")===$uri && str_contains((string)($route["method"]??""),"GET")){$found=true;break;}}if(!$found){fwrite(STDERR,"Missing authenticated content-list GET route: ".$uri.PHP_EOL);exit(1);}} $writes=["api/v1/admin/news"=>"POST","api/v1/admin/testimonies"=>"POST","api/v1/admin/finance/transactions"=>"POST"]; foreach($writes as $uri=>$method){$found=false;foreach($routes as $route){if(($route["uri"]??"")===$uri && str_contains((string)($route["method"]??""),$method)){$found=true;break;}}if(!$found){fwrite(STDERR,"Missing authenticated create route ".$method." ".$uri.PHP_EOL);exit(1);}} $financeRead=false;foreach($routes as $route){if(($route["uri"]??"")==="api/v1/admin/finance/transactions" && str_contains((string)($route["method"]??""),"GET")){$financeRead=true;break;}}if(!$financeRead){fwrite(STDERR,"Missing authenticated finance transactions GET route.".PHP_EOL);exit(1);}'; \
+    echo "GLD_CHECK_4_CONTENT_AND_FINANCE_ROUTES_OK"
 
 FROM php:8.4-fpm-bookworm AS runtime
 
