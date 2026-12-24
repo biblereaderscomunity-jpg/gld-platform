@@ -29,7 +29,7 @@ def edit(path, replacements, css=False):
 .gld-public-feed-empty,.notice{border:1px dashed #cbd5e1;border-radius:12px;background:#f8fafc;color:var(--gld-public-muted);padding:16px}
 @media(max-width:760px){.gld-public-feed,.grid{grid-template-columns:minmax(0,1fr)!important}}
 """
-        style_block = "<style>\\n" + style + "\n</style>"
+        style_block = "<style>\\n" + style + "\\n</style>"
         # Public Blade pages do not all own an inline stylesheet. Insert before
         # </body> when available; otherwise append a valid style block.
         body_anchor = "</body>"
@@ -108,13 +108,13 @@ for view, fetch_old, fetch_new, load_anchor, load_new, label in [
     ("resources/views/gld-training.blade.php",
      "fetch('/api/v1/public/courses',{headers:{Accept:'application/json'}})",
      "fetch('/api/v1/public/courses',{cache:'no-store',headers:{Accept:'application/json'}})",
-     "  load();",
-     "  load();\n  window.setInterval(()=>{if(!document.hidden)load();},12000);\n  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});",
+     None,
+     None,
      "training"),
 ]:
-    edit(view, [
-        (fetch_old, fetch_new, label + " API cache bypass"),
-        (load_anchor, load_new, label + " refresh scheduler"),
-    ], css=True)
+    replacements = [(fetch_old, fetch_new, label + " API cache bypass")]
+    if load_anchor is not None:
+        replacements.append((load_anchor, load_new, label + " refresh scheduler"))
+    edit(view, replacements, css=True)
 
 print("GLD_PUBLIC_LIVE_PUBLICATIONS_V1 installed: no-store requests, 12-second visible-tab refresh, focus refresh, and shared public card styling.")
