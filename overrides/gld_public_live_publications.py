@@ -118,3 +118,65 @@ for view, fetch_old, fetch_new, load_anchor, load_new, label in [
     edit(view, replacements, css=True)
 
 print("GLD_PUBLIC_LIVE_PUBLICATIONS_V1 installed: no-store requests, 12-second visible-tab refresh on instrumented pages, focus refresh, and scoped GLD public card styling. Training currently receives cache bypass only.")
+
+
+# GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1 — dedicated pages use the same safe public media fields.
+# Only URLs explicitly returned by the public API are rendered; storage paths are never exposed.
+def patch_catalog(path, marker, replacements, style):
+    target = root / path
+    if not target.is_file():
+        raise SystemExit(f"GLD public catalog media: missing {path}")
+    content = target.read_text(encoding="utf-8")
+    if marker in content:
+        print(f"Already patched: {path}")
+        return
+    for old, new, label in replacements:
+        count = content.count(old)
+        if count != 1:
+            raise SystemExit(f"{path}: expected one anchor for {label}; found {count}.")
+        content = content.replace(old, new, 1)
+    if style:
+        if content.count("</style>") != 1:
+            raise SystemExit(f"{path}: expected one style closing tag.")
+        content = content.replace("</style>", style + "\n</style>", 1)
+    if content.count("</body>") != 1:
+        raise SystemExit(f"{path}: expected one body closing tag.")
+    content = content.replace("</body>", "<!-- " + marker + " -->\n</body>", 1)
+    target.write_text(content, encoding="utf-8")
+    print(f"Patched public media and refresh: {path}")
+
+media_helper = r'''
+  function gldPublicMediaMarkup(item){
+    const found=[],seen=new Set();
+    const add=(entry,mime='',kind='',alt='')=>{
+      if(typeof entry!=='string'||!entry.trim())return;
+      const url=entry.trim();
+      if(!(url.startsWith('/')&&!url.startsWith('//'))&&!/^https:\/\//i.test(url))return;
+      if(seen.has(url))return;
+      const hint=(String(mime)+' '+String(kind)+' '+url).toLowerCase();
+      let type='';
+      if(/image\/|\.(jpe?g|png|webp|gif)(\?|$)/.test(hint)||/\bcover\b/.test(hint))type='image';
+      else if(/video\/|\.(mp4|webm)(\?|$)/.test(hint)||/\bvideo\b/.test(hint))type='video';
+      else if(/application\/pdf|\.pdf(\?|$)|\bdocument\b/.test(hint))type='document';
+      if(!type)return;
+      seen.add(url);found.push({url,type,alt:String(alt||item.title||item.name||'Média GLD')});
+    };
+    add(item.cover_url||item.cover_image_url||item.image_url||item.featured_image_url,'image','cover');
+    for(const key of ['media','media_assets','attachments','files']){
+      const entries=Array.isArray(item[key])?item[key]:[];
+      for(const entry of entries){
+        if(typeof entry==='string')add(entry);
+        else if(entry&&typeof entry==='object')add(entry.public_url||entry.url||entry.media_url||entry.preview_url||entry.download_url,entry.mime_type||entry.mime||'',entry.type||entry.kind||'',entry.alt_text||entry.caption||entry.original_filename||'');
+      }
+    }
+    return found.length?'<div class="media-preview">'+found.map(m=>m.type==='image'?'<img src="'+esc(m.url)+'" alt="'+esc(m.alt)+'" loading="lazy">':m.type==='video'?'<video src="'+esc(m.url)+'" controls playsinline preload="metadata" aria-label="'+esc(m.alt)+'"></video>':'<a href="'+esc(m.url)+'" target="_blank" rel="noopener noreferrer">Ouvrir le document</a>').join('')+'</div>':'';
+  }
+'''
+media_css = r"""
+.media-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:9px;margin:0 0 14px}
+.media-preview img,.media-preview video{display:block;width:100%;max-height:230px;aspect-ratio:16/9;object-fit:contain;border-radius:9px;background:#101828}
+.media-preview a{display:inline-block;padding:9px 12px;border-radius:8px;background:#edf3fb;color:#234f85;font-weight:750}
+"""
+patch_catalog("resources/views/gld-missions.blade.php","GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1",[("  function render(){",media_helper+"\n  function render(){","mission media renderer"),("return '<article class=\"card\"><div class=\"symbol\">🌍</div><span class=\"tag\">'+esc(category)+'</span>","return '<article class=\"card\">'+gldPublicMediaMarkup(x)+'<div class=\"symbol\">🌍</div><span class=\"tag\">'+esc(category)+'</span>","mission media card")],media_css)
+patch_catalog("resources/views/gld-projects.blade.php","GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1",[("  function render(){",media_helper+"\n  function render(){","project media renderer"),("return '<article class=\"card\"><div class=\"symbol\">✦</div><span class=\"tag\">'+esc(category)+'</span>","return '<article class=\"card\">'+gldPublicMediaMarkup(x)+'<div class=\"symbol\">✦</div><span class=\"tag\">'+esc(category)+'</span>","project media card")],media_css)
+patch_catalog("resources/views/gld-training.blade.php","GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1",[(" function courseCard(c){",media_helper+"\n function courseCard(c){","training media renderer"),("function courseCard(c){return '<article class=\"course\"><span class=\"tag\">'+esc(labels[c.course_type]||c.course_type||'Formation')+'</span>","function courseCard(c){return '<article class=\"course\">'+gldPublicMediaMarkup(c)+'<span class=\"tag\">'+esc(labels[c.course_type]||c.course_type||'Formation')+'</span>","training media card"),("async function load(){try{const r=await fetch('/api/v1/public/courses',{headers:{Accept:'application/json'}});","async function load(){try{const r=await fetch('/api/v1/public/courses',{cache:'no-store',headers:{Accept:'application/json'}});","training no-store fetch"),(" load();\n})();"," load();\n window.setInterval(()=>{if(!document.hidden)load();},12000);\n document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});\n})();","training refresh scheduler")],media_css)
