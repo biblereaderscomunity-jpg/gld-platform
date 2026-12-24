@@ -14,9 +14,15 @@ if marker in source:
     print("GLD list-first workspace already installed.")
     raise SystemExit(0)
 
-old = """   host.replaceChildren();
-   renderCreateForm(path,host);
-   await loadModuleList(label,path,host,m.key);"""
+pattern = re.compile(
+    r"host\\.replaceChildren\\(\\);\\s*"
+    r"renderCreateForm\\(path,host\\);\\s*"
+    r"await loadModuleList\\(label,path,host,m\\.key\\);"
+)
+match = pattern.search(source)
+if not match:
+    nearby = [line.strip() for line in source.splitlines() if "renderCreateForm(path" in line or "loadModuleList(label,path" in line]
+    raise SystemExit("GLD list-first workspace anchor missing after prior dashboard overlays: " + repr(nearby[:8]))
 new = """   host.replaceChildren();
    window.currentModulePath=path;
    window.currentModuleLabel=label;
@@ -47,13 +53,7 @@ new = """   host.replaceChildren();
      if(!formHost.hidden) formHost.scrollIntoView({behavior:'smooth',block:'nearest'});
    });
    await loadModuleList(label,path,listHost,m.key);"""
-
-if old not in source:
-    raise SystemExit("GLD list-first workspace anchor missing; no dashboard changes applied.")
-if source.count(old) != 1:
-    raise SystemExit("GLD list-first workspace anchor is not unique; no dashboard changes applied.")
-
-source = source.replace(old, new, 1)
+source = source[:match.start()] + new + source[match.end():]source = source.replace(old, new, 1)
 style = """
 <style id="gld-list-first-workspace">
 /* GLD_LIST_FIRST_WORKSPACE_V1 */
