@@ -261,9 +261,10 @@ PY
 # GLD Contacts: searchable, paginated administration with preserved conversation history.
 RUN python3 /tmp/gld_contacts_management.py /src/app
 
-# GLD Finance: restore the administrative UI from the preserved, compressed overlay.
-RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_financial_management.py').write_bytes(gzip.decompress(Path('/tmp/gld_financial_management.py.gz').read_bytes()))" \
-    && python3 /tmp/gld_financial_management.py /src/app
+# GLD Finance: inspect the preserved overlay's expected anchors before applying it.
+RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_financial_management.py').write_bytes(gzip.decompress(Path('/tmp/gld_financial_management.py.gz').read_bytes()))"
+RUN grep -n -C 5 -E 'generic create-form refresh anchor|anchor|refresh' /tmp/gld_financial_management.py | head -160
+RUN python3 /tmp/gld_financial_management.py /src/app
 
 # Keep independent receipt and approval safeguards enabled.
 RUN python3 /tmp/gld_financial_safeguards.py /src/app
