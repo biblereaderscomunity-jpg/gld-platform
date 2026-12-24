@@ -83,6 +83,8 @@ edit("resources/views/gld-info.blade.php", [
      """ feeds.forEach(load);
  window.setInterval(()=>{if(!document.hidden)feeds.forEach(load);},60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)feeds.forEach(load);});""", "GLD INFO refresh scheduler"),
+    ("   el.innerHTML=items.length?items.slice(0,6).map(x=>card(x,f.kind)).join(''):'<div class=\"notice\">'+esc(f.empty)+'</div>';", "   el.dataset.gldLoaded='1';\n   el.innerHTML=items.length?items.slice(0,6).map(x=>card(x,f.kind)).join(''):'<div class=\"notice\">'+esc(f.empty)+'</div>';", "preserve GLD INFO feed after successful load"),
+    ("  }catch(e){el.innerHTML='<div class=\"notice\">Cette rubrique est momentanément indisponible. Merci de revenir plus tard.</div>';console.warn('GLD INFO feed '+f.kind,e);}", "  }catch(e){if(!el.dataset.gldLoaded){el.innerHTML='<div class=\"notice\">Cette rubrique est momentanément indisponible. Merci de revenir plus tard.</div>';}console.warn('GLD INFO feed '+f.kind,e);}", "preserve GLD INFO feed on refresh failure"),
 ], css=True)
 
 # Dedicated public catalogues.
