@@ -4,6 +4,7 @@ on:
     branches:
       - gld-consolidation
       - gld-render-neon
+      - diag/inspect-media-validation-20261224
     paths:
       - 'GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip'
       - 'composer.lock'
@@ -94,6 +95,31 @@ jobs:
           python3 overrides/gld_persistent_media.py "$RUNNER_TEMP/gld-project"
           python3 overrides/gld_neon_s3.py "$RUNNER_TEMP/gld-project"
           python3 overrides/gld_dashboard_application_stats.py "$RUNNER_TEMP/gld-project"
+
+      - name: Diagnose GLD media route validation
+        working-directory: ${{ runner.temp }}/gld-project
+        run: |
+          python3 - <<'PY'
+          import os,re
+          roots=['routes','app/Http/Controllers']
+          pats=re.compile(r'youth-activities|youth_activities|photo_video_consent|guardian_photo_consent|upload.*media|media.*upload|ValidationException|mimes:|mimetypes:|file\(',re.I)
+          for root in roots:
+            for base,_,files in os.walk(root):
+              for name in files:
+                if not name.endswith('.php'): continue
+                path=os.path.join(base,name)
+                lines=open(path,encoding='utf-8',errors='replace').read().splitlines()
+                hit=[i for i,line in enumerate(lines) if pats.search(line)]
+                if hit:
+                  print('\\n===== '+path+' =====')
+                  shown=set()
+                  for i in hit:
+                    for k in range(max(0,i-5),min(len(lines),i+9)):
+                      if k not in shown:
+                        print(f'{k+1}: {lines[k]}')
+                        shown.add(k)
+                    print('---')
+          PY
 
       - name: Install PHP dependencies including test tools
         working-directory: ${{ runner.temp }}/gld-project
