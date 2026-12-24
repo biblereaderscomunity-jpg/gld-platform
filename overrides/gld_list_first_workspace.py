@@ -22,11 +22,19 @@ pattern = re.compile(
 )
 match = pattern.search(source)
 if not match:
-    nearby = [line.strip() for line in source.splitlines()
-              if "renderCreateForm(path" in line or "loadModuleList(label,path" in line]
+    lines = source.splitlines()
+    anchors = [i for i, line in enumerate(lines)
+               if "async function openModule" in line
+               or "async function loadModuleList" in line
+               or "renderCreateForm(path" in line
+               or "await loadModuleList(label,path" in line]
+    context = []
+    for index in anchors:
+        context.extend(lines[max(0, index-4):min(len(lines), index+16)])
+    unique_context = list(dict.fromkeys(context))
     raise SystemExit(
-        "GLD list-first workspace anchor missing after prior dashboard overlays: "
-        + repr(nearby[:8])
+        "GLD list-first: inspect actual dashboard renderer before changing it:\\n"
+        + "\\n".join(unique_context[:100])
     )
 
 new = """   host.replaceChildren();
