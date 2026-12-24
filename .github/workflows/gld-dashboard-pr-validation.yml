@@ -1,0 +1,47 @@
+name: GLD dashboard PR validation
+
+on:
+  push:
+    branches:
+      - gld-dashboard-list-first
+    paths:
+      - 'Dockerfile'
+      - 'overrides/**'
+      - 'GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip'
+      - '.github/workflows/gld-dashboard-pr-validation.yml'
+  pull_request:
+    branches:
+      - gld-render-neon
+    paths:
+      - 'Dockerfile'
+      - 'overrides/**'
+      - 'GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip'
+      - '.github/workflows/gld-dashboard-pr-validation.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gld-dashboard-pr-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker-build:
+    name: Build GLD image (validation only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build production image without pushing or deploying
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: gld-platform:pr-validation
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

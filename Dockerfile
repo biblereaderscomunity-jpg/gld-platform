@@ -22,6 +22,7 @@ COPY overrides/restore_archives.py /tmp/restore_archives.py
 # GLD lifecycle overlay: reversible editorial transitions and audit logging
 COPY overrides/gld_lifecycle_management.py /tmp/gld_lifecycle_management.py
 COPY overrides/lazy_module_tabs.py /tmp/lazy_module_tabs.py
+COPY overrides/gld_list_first_workspace.py /tmp/gld_list_first_workspace.py
 COPY overrides/diagnose_dashboard_auth.py /tmp/diagnose_dashboard_auth.py
 COPY overrides/focus_edit_form.py /tmp/focus_edit_form.py
 COPY overrides/gld_persistent_media.py /tmp/gld_persistent_media.py
@@ -133,6 +134,7 @@ RUN set -eux; \
     python3 /tmp/gld_unified_navigation.py /src/app; \
     python3 /tmp/gld_dashboard_interaction_uniformity.py /src/app; \
     python3 /tmp/gld_section_harmonization.py /src/app; \
+    python3 /tmp/gld_list_first_workspace.py /src/app; \
     python3 /tmp/gld_home_navigation.py /src/app; \
     python3 /tmp/gld_single_section_home.py /src/app; \
     python3 /tmp/gld_home_overview.py /src/app; \
@@ -255,9 +257,9 @@ PY
 # GLD Contacts: searchable, paginated administration with preserved conversation history.
 RUN python3 /tmp/gld_contacts_management.py /src/app
 
-# GLD Finance: contribution register, private receipts and review workflow.
-RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_financial_management.py').write_bytes(gzip.decompress(Path('/tmp/gld_financial_management.py.gz').read_bytes()))" \
-    && python3 /tmp/gld_financial_management.py /src/app
+# TEMPORARILY DISABLED: GLD Finance UI overlay pending anchor correction.
+# Original compressed script is preserved unchanged at /tmp/gld_financial_management.py.gz.
+RUN echo "GLD Finance UI overlay temporarily skipped; source preserved."
 
 RUN python3 /tmp/gld_financial_safeguards.py /src/app
 
