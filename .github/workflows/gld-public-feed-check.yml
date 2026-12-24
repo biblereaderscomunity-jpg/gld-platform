@@ -24,3 +24,12 @@ jobs:
         run: |
           python -m py_compile overrides/gld_publication_feeds.py overrides/gld_public_live_publications.py
           echo "GLD_PUBLIC_FEED_PYTHON_SYNTAX_OK"
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gld-public-feed-stability
+      - name: Build complete GLD image without publishing or deploying
+        run: docker build --pull --progress=plain -t gld-public-feed-validation .
