@@ -1,0 +1,42 @@
+name: Inspect GLD media validation
+on:
+  push:
+    branches: [diag/inspect-media-validation-20261224]
+    paths:
+      - "_diagnostics/source.zip.b64"
+      - ".github/workflows/inspect-media-validation.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and inspect media routes
+        run: |
+          python3 - <<'PY'
+          import base64, zipfile, io, re
+          data=base64.b64decode(open('_diagnostics/source.zip.b64','rb').read())
+          z=zipfile.ZipFile(io.BytesIO(data))
+          names=z.namelist()
+          print("ARCHIVE_ENTRIES",len(names))
+          candidates=[]
+          for n in names:
+            if n.endswith('.php') and any(k in n.lower() for k in ['route','youth','media','activity','safeguard','resource']):
+              try: s=z.read(n).decode('utf-8','replace')
+              except: continue
+              if re.search(r'youth-activities|youth_activities|photo_video_consent|guardian_photo_consent|upload.*media|media.*upload',s,re.I):
+                candidates.append((n,s))
+          for n,s in candidates:
+            print("\\n===== FILE:",n,"=====")
+            lines=s.splitlines()
+            hits=[i for i,x in enumerate(lines) if re.search(r'youth-activities|youth_activities|photo_video_consent|guardian_photo_consent|upload.*media|media.*upload|422|ValidationException',x,re.I)]
+            shown=set()
+            for i in hits:
+              for k in range(max(0,i-7),min(len(lines),i+12)):
+                if k not in shown:
+                  print(f"{k+1}: {lines[k]}")
+                  shown.add(k)
+              print("---")
+          print("CANDIDATE_FILES",len(candidates))
+          PY
