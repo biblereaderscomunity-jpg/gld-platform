@@ -30,6 +30,33 @@ const publicTestimonies = ref([]);
 const publicNews = ref([]);
 const publicEvents = ref([]);
 
+
+function publicMediaItems(item) {
+  const found = [], seen = new Set();
+  const add = (url, mime = '', kind = '', alt = '') => {
+    if (typeof url !== 'string' || !url.trim()) return;
+    const value = url.trim();
+    if (!(value.startsWith('/') || /^https:\/\//i.test(value)) || seen.has(value)) return;
+    seen.add(value);
+    const hint = (String(mime) + ' ' + String(kind) + ' ' + value).toLowerCase();
+    const type = /video\/(mp4|webm)|\.(mp4|webm)(\?|$)/.test(hint) || /\bvideo\b/.test(hint)
+      ? 'video' : /application\/pdf|\.pdf(\?|$)|\bdocument\b/.test(hint) ? 'document' : 'image';
+    found.push({ url: value, type, alt: String(alt || item.title || 'Média GLD') });
+  };
+  add(item.cover_url || item.cover_image_url || item.image_url || item.featured_image_url, 'image', 'cover');
+  for (const key of ['media', 'media_assets', 'attachments', 'files']) {
+    const entries = Array.isArray(item[key]) ? item[key] : [];
+    for (const entry of entries) {
+      if (typeof entry === 'string') add(entry);
+      else if (entry && typeof entry === 'object') add(
+        entry.public_url || entry.url || entry.media_url || entry.preview_url || entry.download_url,
+        entry.mime_type || entry.mime || '', entry.type || entry.kind || '', entry.alt_text || entry.caption || ''
+      );
+    }
+  }
+  return found;
+}
+
 function publicFeedRows(payload) {
   if (Array.isArray(payload)) return payload;
   if (Array.isArray(payload?.data)) return payload.data;
@@ -54,6 +81,13 @@ source = source.replace(api_anchor, api_anchor + '\n' + state, 1)
 feeds = {
     'activites': r'''<div class="gld-public-feed" aria-label="Activités de jeunesse publiées">
   <article class="gld-public-feed-card" v-for="item in publicActivities" :key="'activity-'+(item.id || item.title)">
+    <div class="gld-public-media" v-if="publicMediaItems(item).length">
+      <template v-for="media in publicMediaItems(item)" :key="media.url">
+        <img v-if="media.type === 'image'" :src="media.url" :alt="media.alt" loading="lazy">
+        <video v-else-if="media.type === 'video'" :src="media.url" controls playsinline preload="metadata"></video>
+        <a v-else :href="media.url" target="_blank" rel="noopener noreferrer">Ouvrir le document</a>
+      </template>
+    </div>
     <h3>{{ item.title || 'Activité GLD' }}</h3><p>{{ item.summary || item.description || item.operational_description || '' }}</p>
     <p class="gld-public-feed-meta">{{ [item.country_name, item.location_name, item.starts_on].filter(Boolean).join(' · ') }}</p>
   </article>
@@ -61,6 +95,13 @@ feeds = {
 </div>''',
     'formations': r'''<div class="gld-public-feed" aria-label="Formations publiées">
   <article class="gld-public-feed-card" v-for="item in publicCourses" :key="'course-'+(item.id || item.code || item.title)">
+    <div class="gld-public-media" v-if="publicMediaItems(item).length">
+      <template v-for="media in publicMediaItems(item)" :key="media.url">
+        <img v-if="media.type === 'image'" :src="media.url" :alt="media.alt" loading="lazy">
+        <video v-else-if="media.type === 'video'" :src="media.url" controls playsinline preload="metadata"></video>
+        <a v-else :href="media.url" target="_blank" rel="noopener noreferrer">Ouvrir le document</a>
+      </template>
+    </div>
     <h3>{{ item.title || 'Formation GLD' }}</h3><p>{{ item.description || '' }}</p>
     <p class="gld-public-feed-meta">{{ [item.course_type, item.delivery_mode, item.language].filter(Boolean).join(' · ') }}</p>
   </article>
@@ -68,6 +109,13 @@ feeds = {
 </div>''',
     'missions': r'''<div class="gld-public-feed" aria-label="Missions publiées">
   <article class="gld-public-feed-card" v-for="item in publicMissions" :key="'mission-'+(item.id || item.reference)">
+    <div class="gld-public-media" v-if="publicMediaItems(item).length">
+      <template v-for="media in publicMediaItems(item)" :key="media.url">
+        <img v-if="media.type === 'image'" :src="media.url" :alt="media.alt" loading="lazy">
+        <video v-else-if="media.type === 'video'" :src="media.url" controls playsinline preload="metadata"></video>
+        <a v-else :href="media.url" target="_blank" rel="noopener noreferrer">Ouvrir le document</a>
+      </template>
+    </div>
     <h3>{{ item.title || 'Mission GLD' }}</h3><p>{{ item.summary || item.description || item.operational_description || item.objectives || '' }}</p>
     <p class="gld-public-feed-meta">{{ [item.country_name, item.province_or_region, item.locality].filter(Boolean).join(' · ') }}</p>
   </article>
@@ -75,6 +123,13 @@ feeds = {
 </div>''',
     'projets': r'''<div class="gld-public-feed" aria-label="Projets publiés">
   <article class="gld-public-feed-card" v-for="item in publicProjects" :key="'project-'+(item.id || item.reference)">
+    <div class="gld-public-media" v-if="publicMediaItems(item).length">
+      <template v-for="media in publicMediaItems(item)" :key="media.url">
+        <img v-if="media.type === 'image'" :src="media.url" :alt="media.alt" loading="lazy">
+        <video v-else-if="media.type === 'video'" :src="media.url" controls playsinline preload="metadata"></video>
+        <a v-else :href="media.url" target="_blank" rel="noopener noreferrer">Ouvrir le document</a>
+      </template>
+    </div>
     <h3>{{ item.title || item.name || 'Projet GLD' }}</h3><p>{{ item.public_summary || item.summary || item.description || item.objective || '' }}</p>
     <p class="gld-public-feed-meta">{{ [item.country_name, item.province_or_region, item.locality].filter(Boolean).join(' · ') }}</p>
   </article>
@@ -82,6 +137,13 @@ feeds = {
 </div>''',
     'ressources': r'''<div class="gld-public-feed" aria-label="Ressources publiées">
   <article class="gld-public-feed-card" v-for="item in publicResources" :key="'resource-'+(item.id || item.slug)">
+    <div class="gld-public-media" v-if="publicMediaItems(item).length">
+      <template v-for="media in publicMediaItems(item)" :key="media.url">
+        <img v-if="media.type === 'image'" :src="media.url" :alt="media.alt" loading="lazy">
+        <video v-else-if="media.type === 'video'" :src="media.url" controls playsinline preload="metadata"></video>
+        <a v-else :href="media.url" target="_blank" rel="noopener noreferrer">Ouvrir le document</a>
+      </template>
+    </div>
     <h3>{{ item.title || 'Ressource GLD' }}</h3><p>{{ item.description || '' }}</p>
     <p class="gld-public-feed-meta">{{ [item.resource_type, item.language, item.author_name].filter(Boolean).join(' · ') }}</p>
   </article>
@@ -89,6 +151,13 @@ feeds = {
 </div>''',
     'temoignages': r'''<div class="gld-public-feed" aria-label="Témoignages publiés avec autorisation">
   <article class="gld-public-feed-card" v-for="item in publicTestimonies" :key="'testimony-'+(item.id || item.slug)">
+    <div class="gld-public-media" v-if="publicMediaItems(item).length">
+      <template v-for="media in publicMediaItems(item)" :key="media.url">
+        <img v-if="media.type === 'image'" :src="media.url" :alt="media.alt" loading="lazy">
+        <video v-else-if="media.type === 'video'" :src="media.url" controls playsinline preload="metadata"></video>
+        <a v-else :href="media.url" target="_blank" rel="noopener noreferrer">Ouvrir le document</a>
+      </template>
+    </div>
     <h3>{{ item.title || 'Témoignage GLD' }}</h3><p>{{ item.summary || item.story || '' }}</p>
     <p class="gld-public-feed-meta">{{ item.use_pseudonym ? 'Témoignage partagé sous pseudonyme' : (item.person_display_name || '') }}</p>
   </article>
@@ -96,10 +165,24 @@ feeds = {
 </div>''',
     'actualites': r'''<div class="gld-public-feed" aria-label="Actualités publiées">
   <article class="gld-public-feed-card" v-for="item in publicNews" :key="'news-'+(item.id || item.slug)">
+    <div class="gld-public-media" v-if="publicMediaItems(item).length">
+      <template v-for="media in publicMediaItems(item)" :key="media.url">
+        <img v-if="media.type === 'image'" :src="media.url" :alt="media.alt" loading="lazy">
+        <video v-else-if="media.type === 'video'" :src="media.url" controls playsinline preload="metadata"></video>
+        <a v-else :href="media.url" target="_blank" rel="noopener noreferrer">Ouvrir le document</a>
+      </template>
+    </div>
     <h3>{{ item.title || 'Actualité GLD' }}</h3><p>{{ item.summary || item.description || '' }}</p>
     <p class="gld-public-feed-meta">{{ [item.country_name, item.published_at].filter(Boolean).join(' · ') }}</p>
   </article>
   <article class="gld-public-feed-card" v-for="item in publicEvents" :key="'event-'+(item.id || item.slug)">
+    <div class="gld-public-media" v-if="publicMediaItems(item).length">
+      <template v-for="media in publicMediaItems(item)" :key="media.url">
+        <img v-if="media.type === 'image'" :src="media.url" :alt="media.alt" loading="lazy">
+        <video v-else-if="media.type === 'video'" :src="media.url" controls playsinline preload="metadata"></video>
+        <a v-else :href="media.url" target="_blank" rel="noopener noreferrer">Ouvrir le document</a>
+      </template>
+    </div>
     <h3>{{ item.title || 'Événement GLD' }}</h3><p>{{ item.description || '' }}</p>
     <p class="gld-public-feed-meta">{{ [item.venue, item.starts_at].filter(Boolean).join(' · ') }}</p>
   </article>
@@ -129,6 +212,10 @@ source = source.replace(mounted, mounted + r'''
 style += r'''
 
 /* GLD_PUBLICATION_FEEDS_V1 */
+/* GLD_PUBLIC_MEDIA_RENDER_V1 */
+.gld-public-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:0 0 14px}
+.gld-public-media img,.gld-public-media video{display:block;width:100%;max-height:260px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#eef2f7}
+.gld-public-media a{display:inline-block;padding:9px 12px;border-radius:8px;background:#edf3fb;color:#234f85;font-weight:700}
 .gld-public-feed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:22px 0;min-width:0}
 .gld-public-feed-card{min-width:0;padding:18px;border:1px solid #dfe6ef;border-radius:13px;background:#fff;box-shadow:0 3px 14px rgba(16,43,85,.05)}
 .gld-public-feed-card h3{margin:0 0 8px;color:#102b55;font-size:1.05rem;line-height:1.35}
