@@ -69,13 +69,13 @@ style = """
 }
 </style>
 """
-head = re.search(r"</head\\s*>", source, flags=re.I)
+head = re.search(r"</head\s*>, source, flags=re.I)
 if head:
     source = source[:head.start()] + style + source[head.start():]
 else:
     source = style + source
 
-scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
+scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
 if len(scripts) != 1:
     raise SystemExit(f"Expected one inline dashboard script, found {len(scripts)}.")
 check = Path("/tmp/gld-list-first-dashboard.js")
