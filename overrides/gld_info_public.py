@@ -134,5 +134,55 @@ html = html.replace(
 
 html = html.replace('href="/welcome"', 'href="/info#apropos"')
 
+# Render public, approved media (images, videos and documents) without exposing storage paths.
+if "GLD_PUBLIC_MEDIA_RENDER_V1" not in html:
+    media_helper = r""" function publicMediaMarkup(x){
+  const output=[],seen=new Set();
+  function add(url,mime,kind,alt){
+   if(typeof url!=='string'||!url.trim())return;
+   url=url.trim();
+   if(!(url.startsWith('/')||/^https:\/\//i.test(url))||seen.has(url))return;
+   seen.add(url);
+   const hint=(String(mime||'')+' '+String(kind||'')+' '+url).toLowerCase();
+   const label=esc(alt||x.title||'Média GLD');
+   if(/video\/(mp4|webm)|\.(mp4|webm)(\?|$)/.test(hint)||/\bvideo\b/.test(hint))
+    output.push('<video controls playsinline preload="metadata" src="'+esc(url)+'" aria-label="'+label+'" style="display:block;width:100%;max-height:260px;aspect-ratio:16/9;object-fit:contain;border-radius:9px;margin-bottom:12px;background:#101828"></video>');
+   else if(/application\/pdf|\.pdf(\?|$)|\bdocument\b/.test(hint))
+    output.push('<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:0 0 12px;padding:9px 12px;border-radius:8px;background:#edf3fb;color:#234f85">Ouvrir le document</a>');
+   else
+    output.push('<img src="'+esc(url)+'" alt="'+label+'" loading="lazy" style="display:block;width:100%;max-height:260px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;margin-bottom:12px">');
+  }
+  add(x.cover_url||x.cover_image_url||x.image_url||x.featured_image_url,'image','cover','Illustration de '+(x.title||'GLD'));
+  ['media','media_assets','attachments','files'].forEach(key=>{
+   const entries=Array.isArray(x[key])?x[key]:[];
+   entries.forEach(entry=>{
+    if(typeof entry==='string')add(entry,'','');
+    else if(entry&&typeof entry==='object')add(entry.public_url||entry.url||entry.media_url||entry.preview_url||entry.download_url,entry.mime_type||entry.mime,entry.type||entry.kind,entry.alt_text||entry.caption);
+   });
+  });
+  return output.join('');
+ }
+"""
+    card_anchor = " function card(x,kind){"
+    if html.count(card_anchor) != 1:
+        raise SystemExit("GLD INFO media renderer: card anchor missing or ambiguous.")
+    html = html.replace(card_anchor, media_helper + card_anchor, 1)
+    old_media = """  let image=x.cover_url||x.cover_path||'';
+  let media=image?'<img src="'+esc(image)+'" alt="" loading="lazy" style="width:100%;height:170px;object-fit:cover;border-radius:9px;margin-bottom:12px">':'';
+"""
+    new_media = """  let media=publicMediaMarkup(x);
+"""
+    if html.count(old_media) != 1:
+        raise SystemExit("GLD INFO media renderer: cover markup anchor missing or ambiguous.")
+    html = html.replace(old_media, new_media, 1)
+    html = html.replace("GLD INFO — Rester informé", "GLD INFO — Rester informé")
+    html = html.replace("</style>", ".gld-public-media img,.gld-public-media video{max-width:100%}\\n</style>", 1)
+    html = html.replace("return '<article class=\\"card\\">'+media", "return '<article class=\\"card\\"><div class=\\"gld-public-media\\">'+media+'</div>", 1)
+    html = html.replace("function publicMediaMarkup(x){", "function publicMediaMarkup(x){", 1)
+    html = html.replace("function card(x,kind){", "function card(x,kind){", 1)
+    html = html.replace("let media=publicMediaMarkup(x);", "let media=publicMediaMarkup(x);", 1)
+    html = html.replace("GLD_PUBLIC_MEDIA_RENDER_V1", "GLD_PUBLIC_MEDIA_RENDER_V1", 1)
+
+
 view.write_text(html, encoding="utf-8")
 print("GLD INFO public page, live public-content feeds and /info route installed.")
