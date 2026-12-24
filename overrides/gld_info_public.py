@@ -176,7 +176,7 @@ if "GLD_PUBLIC_MEDIA_RENDER_V1" not in html:
         raise SystemExit("GLD INFO media renderer: cover markup anchor missing or ambiguous.")
     html = html.replace(old_media, new_media, 1)
     html = html.replace("GLD INFO — Rester informé", "GLD INFO — Rester informé")
-    html = html.replace("</style>", ".gld-public-media{display:grid;gap:10px}\\n.gld-public-media img,.gld-public-media video{max-width:100%}\\n</style>", 1)
+    html = html.replace("</style>", ".gld-public-media{display:grid;gap:10px}\n.gld-public-media img,.gld-public-media video{max-width:100%}\n</style>", 1)
     html = html.replace("""return '<article class="card">'+media""", """return '<article class="card"><div class="gld-public-media">'+media+'</div>""", 1)
     html = html.replace("function publicMediaMarkup(x){", "function publicMediaMarkup(x){", 1)
     html = html.replace("function card(x,kind){", "function card(x,kind){", 1)
