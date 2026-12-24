@@ -54,8 +54,7 @@ if imp not in s:
 a="    Route::get('/resources/{slug}', [PublicResourceController::class, 'show']);"
 if "'/public/resource-files/" not in s:
  if a not in s: raise SystemExit('public resource route anchor missing')
- s=s.replace(a,a+"\n    Route::get('/public/resource-files/{file}', [MediaUploadController::class, 'resourceFile'])->whereNumber('file');\n    Route::get('/public/gallery-media/{itemId}/{index}', [MediaUploadController::class, 'galleryFile'])->whereNumber('itemId')->whereNumber('index');
-    Route::get('/public/resources/{resourceId}/media', [MediaUploadController::class, 'publicResourceMedia'])->whereNumber('resourceId');",1)
+ s=s.replace(a,a+"\n    Route::get('/public/resource-files/{file}', [MediaUploadController::class, 'resourceFile'])->whereNumber('file');\n    Route::get('/public/gallery-media/{itemId}/{index}', [MediaUploadController::class, 'galleryFile'])->whereNumber('itemId')->whereNumber('index');\n    Route::get('/public/resources/{resourceId}/media', [MediaUploadController::class, 'publicResourceMedia'])->whereNumber('resourceId');",1)
 a="            Route::post('/', [ResourceController::class, 'store']);"
 if 'uploadResource' not in s:
  if a not in s: raise SystemExit('resource route anchor missing')
