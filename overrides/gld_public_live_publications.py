@@ -102,7 +102,7 @@ for view, fetch_old, fetch_new, load_anchor, load_new, label in [
      "search.addEventListener('input',render);country.addEventListener('change',render);load();window.setInterval(()=>{if(!document.hidden)load();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});",
      "projects"),
     ("resources/views/gld-resources.blade.php",
-     "Promise.all([fetch('/api/v1/resources',{cache:'no-store',headers:{Accept:'application/json'}}),fetch('/api/v1/resources/categories',{cache:'no-store',headers:{Accept:'application/json'}}).then(response=>response.ok?response:{ok:true,json:()=>Promise.resolve({data:[]})}).catch(()=>({ok:true,json:()=>Promise.resolve({data:[]})}))])",
+     "Promise.all([fetch('/api/v1/resources',{headers:{Accept:'application/json'}}),fetch('/api/v1/resources/categories',{headers:{Accept:'application/json'}})])",
      "Promise.all([fetch('/api/v1/resources',{cache:'no-store',headers:{Accept:'application/json'}}),fetch('/api/v1/resources/categories',{cache:'no-store',headers:{Accept:'application/json'}}).then(response=>response.ok?response:{ok:true,json:()=>Promise.resolve({data:[]})}).catch(()=>({ok:true,json:()=>Promise.resolve({data:[]})}))])",
      "search.addEventListener('input',render);category.addEventListener('change',render);type.addEventListener('change',render);load();",
      "search.addEventListener('input',render);category.addEventListener('change',render);type.addEventListener('change',render);load();window.setInterval(()=>{if(!document.hidden)load();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});",
