@@ -77,6 +77,21 @@ async function loadPublicFeed(endpoint, target) {
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const rows = publicFeedRows(await response.json());
       if (rows === null) throw new Error('Unexpected public feed response format');
+      if (endpoint === '/api/v1/resources') {
+        await Promise.all(rows.map(async item => {
+          if (!item || !item.id) return;
+          try {
+            const mediaResponse = await fetch('/api/v1/public/resources/' + encodeURIComponent(item.id) + '/media', {
+              cache: 'no-store', headers: { Accept: 'application/json' }
+            });
+            if (!mediaResponse.ok) return;
+            const mediaRows = publicFeedRows(await mediaResponse.json());
+            if (mediaRows !== null) item.media_assets = mediaRows;
+          } catch (mediaError) {
+            console.warn('GLD public resource media unavailable:', item.id, mediaError);
+          }
+        }));
+      }
       target.value = rows;
     } catch (error) {
       // Keep the last successful publication list visible during transient failures.
