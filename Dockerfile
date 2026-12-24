@@ -133,9 +133,9 @@ RUN set -eux; \
     python3 /tmp/gld_section_harmonization.py /src/app; \
     python3 /tmp/gld_home_navigation.py /src/app; \
     python3 /tmp/gld_single_section_home.py /src/app; \
-    python3 /tmp/gld_publication_feeds.py /src/app; \
     python3 /tmp/gld_home_overview.py /src/app; \
     python3 /tmp/gld_about_main_home.py /src/app; \
+    python3 /tmp/gld_publication_feeds.py /src/app; \
     python3 /tmp/gld_missions_public.py /src/app; \
     python3 /tmp/gld_projects_public.py /src/app; \
     python3 /tmp/gld_resources_public.py /src/app; \
