@@ -16,11 +16,11 @@ if marker in source:
 
 # Replace the renderer block inside selectModuleTab, preserving its surrounding logic.
 pattern = re.compile(
-    r"host\\.replaceChildren\\(\\);\\s*"
-    r"renderCreateForm\\(path,host\\);\\s*"
-    r"await installCountrySelect\\(path,host\\);\\s*"
-    r"if\\(path==='/api/v1/admin/testimonies'\\)\\{.*?\\}\\s*"
-    r"await loadModuleList\\(label,path,host,m\\.key\\);",
+    r"host\.replaceChildren\(\);\s*"
+    r"renderCreateForm\(path,host\);\s*"
+    r"await installCountrySelect\(path,host\);\s*"
+    r"if\(path==='/api/v1/admin/testimonies'\)\{.*?\}\s*"
+    r"await loadModuleList\(label,path,host,m\.key\);",
     flags=re.S,
 )
 match = pattern.search(source)
