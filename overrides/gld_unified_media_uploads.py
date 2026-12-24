@@ -153,8 +153,8 @@ fn=r'''function gldBindPreview(container){
   node.style.maxWidth='100%';node.style.maxHeight='180px';node.style.borderRadius='8px';preview.appendChild(node);
  });
 }
- async function gldUploadCover'''
-s=s[:start]+fn+s[end:]
+'''
+s=s[:start]+fn+'\n'+s[end:]
 s=once(s,
 "async function gldUploadCover(path,id,container){const cfg=gldMediaConfig[path],file=container.querySelector('[name=\"gld_cover_image\"]')?.files?.[0];if(!cfg||!file)return false;const rights=container.querySelector('[name=\"gld_rights_confirmed\"]');if(!rights?.checked)throw new Error('Confirmez les droits et autorisations avant de transférer l’image.');const fd=new FormData();fd.append('image',file);fd.append('alt_text',container.querySelector('[name=\"gld_alt_text\"]')?.value||'');fd.append('is_cover','1');fd.append('rights_confirmed','1');await gldMediaRequest(cfg.url(id),{method:'POST',body:fd});return true;}",
 "async function gldUploadCover(path,id,container){const cfg=gldMediaConfig[path],file=container.querySelector('[name=\"gld_cover_image\"]')?.files?.[0];if(!cfg||!file)return false;const rights=container.querySelector('[name=\"gld_rights_confirmed\"]');if(!rights?.checked)throw new Error('Confirmez les droits et autorisations avant de transférer ce média.');const fd=new FormData();fd.append('file',file);fd.append('alt_text',container.querySelector('[name=\"gld_alt_text\"]')?.value||'');fd.append('is_cover',file.type.startsWith('image/')?'1':'0');fd.append('rights_confirmed','1');await gldMediaRequest(cfg.url(id),{method:'POST',body:fd});return true;}",
