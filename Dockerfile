@@ -261,10 +261,22 @@ PY
 # GLD Contacts: searchable, paginated administration with preserved conversation history.
 RUN python3 /tmp/gld_contacts_management.py /src/app
 
-# GLD Finance: inspect the preserved overlay's expected anchors before applying it.
+# GLD Finance: adapt the preserved overlay to the current generic record-list refresh structure.
 RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_financial_management.py').write_bytes(gzip.decompress(Path('/tmp/gld_financial_management.py.gz').read_bytes()))"
-RUN grep -n -C 5 -E 'generic create-form refresh anchor|anchor|refresh' /tmp/gld_financial_management.py | head -160
-RUN grep -n -C 4 -E 'form\.reset\(\)|moduleLists|async function openModule' /src/app/resources/views/dashboard.blade.php | head -180
+RUN python3 - <<'PY'
+from pathlib import Path
+p = Path('/tmp/gld_financial_management.py')
+s = p.read_text(encoding='utf-8')
+old = "refresh_anchor = \"form.reset();const listHost=form.closest('.card').querySelector('#moduleLists');\""
+new = "refresh_anchor = \"form.reset();const listHost=form.closest('.card').querySelector('.gld-record-list')||form.closest('.card').querySelector('#moduleLists');\""
+old_replacement = "refresh_replacement = \"form.reset();if(path==='/api/v1/admin/finance/funds'&&window.gldRefreshFinanceFunds)await window.gldRefreshFinanceFunds();const listHost=form.closest('.card').querySelector('#moduleLists');\""
+new_replacement = "refresh_replacement = \"form.reset();if(path==='/api/v1/admin/finance/funds'&&window.gldRefreshFinanceFunds)await window.gldRefreshFinanceFunds();const listHost=form.closest('.card').querySelector('.gld-record-list')||form.closest('.card').querySelector('#moduleLists');\""
+if s.count(old) != 1 or s.count(old_replacement) != 1:
+    raise SystemExit('GLD Finance compatibility shim: expected anchors are not unique; refusing patch.')
+s = s.replace(old, new, 1).replace(old_replacement, new_replacement, 1)
+p.write_text(s, encoding='utf-8')
+print('GLD Finance compatibility shim applied to the current record-list host.')
+PY
 RUN python3 /tmp/gld_financial_management.py /src/app
 
 # Keep independent receipt and approval safeguards enabled.
