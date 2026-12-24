@@ -42,7 +42,7 @@ def edit(path, replacements, css=False):
     p.write_text(source, encoding="utf-8")
     print(f"Patched {path}")
 
-# Main public homepage: cache-bypass plus a lightweight 12-second refresh.
+# Main public homepage: cache-bypass plus a lightweight 60-second refresh.
 edit("resources/js/App.vue", [
     ("fetch(endpoint, { headers: { Accept: 'application/json' } })",
      "fetch(endpoint, { cache: 'no-store', headers: { Accept: 'application/json' } })", "homepage feed fetch"),
@@ -60,7 +60,7 @@ edit("resources/js/App.vue", [
     loadPublicFeed('/api/v1/public/testimonies', publicTestimonies);
     loadPublicFeed('/api/v1/public/news', publicNews);
     loadPublicFeed('/api/v1/public/events', publicEvents);
-  }, 12000);
+  }, 60000);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     loadGallery();
@@ -81,7 +81,7 @@ edit("resources/views/gld-info.blade.php", [
      "fetch(f.url,{cache:'no-store',headers:{'Accept':'application/json'}})", "GLD INFO feed fetch"),
     (" feeds.forEach(load);",
      """ feeds.forEach(load);
- window.setInterval(()=>{if(!document.hidden)feeds.forEach(load);},12000);
+ window.setInterval(()=>{if(!document.hidden)feeds.forEach(load);},60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)feeds.forEach(load);});""", "GLD INFO refresh scheduler"),
 ], css=True)
 
@@ -91,19 +91,19 @@ for view, fetch_old, fetch_new, load_anchor, load_new, label in [
      "fetch('/api/v1/public/missions',{headers:{Accept:'application/json'}})",
      "fetch('/api/v1/public/missions',{cache:'no-store',headers:{Accept:'application/json'}})",
      "search.addEventListener('input',render);country.addEventListener('change',render);load();",
-     "search.addEventListener('input',render);country.addEventListener('change',render);load();window.setInterval(()=>{if(!document.hidden)load();},12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});",
+     "search.addEventListener('input',render);country.addEventListener('change',render);load();window.setInterval(()=>{if(!document.hidden)load();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});",
      "missions"),
     ("resources/views/gld-projects.blade.php",
      "fetch('/api/v1/public/projects',{headers:{Accept:'application/json'}})",
      "fetch('/api/v1/public/projects',{cache:'no-store',headers:{Accept:'application/json'}})",
      "search.addEventListener('input',render);country.addEventListener('change',render);load();",
-     "search.addEventListener('input',render);country.addEventListener('change',render);load();window.setInterval(()=>{if(!document.hidden)load();},12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});",
+     "search.addEventListener('input',render);country.addEventListener('change',render);load();window.setInterval(()=>{if(!document.hidden)load();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});",
      "projects"),
     ("resources/views/gld-resources.blade.php",
      "Promise.all([fetch('/api/v1/resources',{headers:{Accept:'application/json'}}),fetch('/api/v1/resources/categories',{headers:{Accept:'application/json'}})])",
      "Promise.all([fetch('/api/v1/resources',{cache:'no-store',headers:{Accept:'application/json'}}),fetch('/api/v1/resources/categories',{cache:'no-store',headers:{Accept:'application/json'}})])",
      "search.addEventListener('input',render);category.addEventListener('change',render);type.addEventListener('change',render);load();",
-     "search.addEventListener('input',render);category.addEventListener('change',render);type.addEventListener('change',render);load();window.setInterval(()=>{if(!document.hidden)load();},12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});",
+     "search.addEventListener('input',render);category.addEventListener('change',render);type.addEventListener('change',render);load();window.setInterval(()=>{if(!document.hidden)load();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});",
      "resources"),
     ("resources/views/gld-training.blade.php",
      "fetch('/api/v1/public/courses',{headers:{Accept:'application/json'}})",
@@ -117,7 +117,7 @@ for view, fetch_old, fetch_new, load_anchor, load_new, label in [
         replacements.append((load_anchor, load_new, label + " refresh scheduler"))
     edit(view, replacements, css=True)
 
-print("GLD_PUBLIC_LIVE_PUBLICATIONS_V1 installed: no-store requests, 12-second visible-tab refresh on instrumented pages, focus refresh, and scoped GLD public card styling. Training currently receives cache bypass only.")
+print("GLD_PUBLIC_LIVE_PUBLICATIONS_V1 installed: no-store requests, 60-second visible-tab refresh on instrumented pages, focus refresh, and scoped GLD public card styling. Training currently receives cache bypass only.")
 
 
 # GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1 — dedicated pages use the same safe public media fields.
@@ -179,4 +179,4 @@ media_css = r"""
 """
 patch_catalog("resources/views/gld-missions.blade.php","GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1",[(" function render(){",media_helper+"\n function render(){","mission media renderer"),("return '<article class=\"card\"><div class=\"symbol\">🌍</div><span class=\"tag\">'+esc(category)+'</span>","return '<article class=\"card\">'+gldPublicMediaMarkup(x)+'<div class=\"symbol\">🌍</div><span class=\"tag\">'+esc(category)+'</span>","mission media card")],media_css)
 patch_catalog("resources/views/gld-projects.blade.php","GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1",[(" function render(){",media_helper+"\n function render(){","project media renderer"),("return '<article class=\"card\"><div class=\"symbol\">✦</div><span class=\"tag\">'+esc(category)+'</span>","return '<article class=\"card\">'+gldPublicMediaMarkup(x)+'<div class=\"symbol\">✦</div><span class=\"tag\">'+esc(category)+'</span>","project media card")],media_css)
-patch_catalog("resources/views/gld-training.blade.php","GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1",[(" function courseCard(c){",media_helper+"\n function courseCard(c){","training media renderer"),("function courseCard(c){return '<article class=\"course\"><span class=\"tag\">'+esc(labels[c.course_type]||c.course_type||'Formation')+'</span>","function courseCard(c){return '<article class=\"course\">'+gldPublicMediaMarkup(c)+'<span class=\"tag\">'+esc(labels[c.course_type]||c.course_type||'Formation')+'</span>","training media card"),(" load();\n})();"," load();\n window.setInterval(()=>{if(!document.hidden)load();},12000);\n document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});\n})();","training refresh scheduler")],media_css)
+patch_catalog("resources/views/gld-training.blade.php","GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1",[(" function courseCard(c){",media_helper+"\n function courseCard(c){","training media renderer"),("function courseCard(c){return '<article class=\"course\"><span class=\"tag\">'+esc(labels[c.course_type]||c.course_type||'Formation')+'</span>","function courseCard(c){return '<article class=\"course\">'+gldPublicMediaMarkup(c)+'<span class=\"tag\">'+esc(labels[c.course_type]||c.course_type||'Formation')+'</span>","training media card"),(" load();\n})();"," load();\n window.setInterval(()=>{if(!document.hidden)load();},60000);\n document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});\n})();","training refresh scheduler")],media_css)
