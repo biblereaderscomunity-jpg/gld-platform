@@ -36,7 +36,7 @@ function publicMediaItems(item) {
   const add = (url, mime = '', kind = '', alt = '') => {
     if (typeof url !== 'string' || !url.trim()) return;
     const value = url.trim();
-    if (!(value.startsWith('/') || /^https:\/\//i.test(value)) || seen.has(value)) return;
+    if (!((value.startsWith('/') && !value.startsWith('//')) || /^https:\/\//i.test(value)) || seen.has(value)) return;
     seen.add(value);
     const hint = (String(mime) + ' ' + String(kind) + ' ' + value).toLowerCase();
     const type = /video\/(mp4|webm)|\.(mp4|webm)(\?|$)/.test(hint) || /\bvideo\b/.test(hint)
@@ -49,7 +49,9 @@ function publicMediaItems(item) {
     for (const entry of entries) {
       if (typeof entry === 'string') add(entry);
       else if (entry && typeof entry === 'object') add(
-        entry.public_url || entry.url || entry.media_url || entry.preview_url || entry.download_url,
+        entry.public_url || entry.url || entry.media_url || entry.preview_url || entry.download_url ||
+          ((entry.id || entry.media_asset_id || entry.asset_id) && (entry.publicly_approved === true || entry.is_public === true)
+            ? '/api/v1/public/media/' + encodeURIComponent(entry.id || entry.media_asset_id || entry.asset_id) : ''),
         entry.mime_type || entry.mime || '', entry.type || entry.kind || '', entry.alt_text || entry.caption || ''
       );
     }
@@ -61,19 +63,45 @@ function publicFeedRows(payload) {
   if (Array.isArray(payload)) return payload;
   if (Array.isArray(payload?.data)) return payload.data;
   if (Array.isArray(payload?.data?.data)) return payload.data.data;
-  return [];
+  return null;
 }
 
+const publicFeedRequests = new Map();
+
 async function loadPublicFeed(endpoint, target) {
-  try {
-    const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    target.value = publicFeedRows(await response.json());
-  } catch (error) {
-    // Public sections remain usable when one optional feed is unavailable.
-    console.warn('GLD public feed unavailable:', endpoint, error);
-    target.value = [];
-  }
+  // Do not launch a second request for a feed that is still loading.
+  if (publicFeedRequests.has(endpoint)) return publicFeedRequests.get(endpoint);
+  const request = (async () => {
+    try {
+      const response = await fetch(endpoint, { cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const rows = publicFeedRows(await response.json());
+      if (rows === null) throw new Error('Unexpected public feed response format');
+      if (endpoint === '/api/v1/resources') {
+        await Promise.all(rows.map(async item => {
+          if (!item || !item.id) return;
+          try {
+            const mediaResponse = await fetch('/api/v1/public/resources/' + encodeURIComponent(item.id) + '/media', {
+              cache: 'no-store', headers: { Accept: 'application/json' }
+            });
+            if (!mediaResponse.ok) return;
+            const mediaRows = publicFeedRows(await mediaResponse.json());
+            if (mediaRows !== null) item.media_assets = mediaRows;
+          } catch (mediaError) {
+            console.warn('GLD public resource media unavailable:', item.id, mediaError);
+          }
+        }));
+      }
+      target.value = rows;
+    } catch (error) {
+      // Keep the last successful publication list visible during transient failures.
+      console.warn('GLD public feed unavailable; keeping last successful data:', endpoint, error);
+    } finally {
+      publicFeedRequests.delete(endpoint);
+    }
+  })();
+  publicFeedRequests.set(endpoint, request);
+  return request;
 }
 '''
 source = source.replace(api_anchor, api_anchor + '\n' + state, 1)

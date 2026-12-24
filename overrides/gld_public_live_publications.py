@@ -42,9 +42,9 @@ def edit(path, replacements, css=False):
     p.write_text(source, encoding="utf-8")
     print(f"Patched {path}")
 
-# Main public homepage: cache-bypass plus a lightweight 12-second refresh.
+# Main public homepage: cache-bypass plus a lightweight 60-second refresh.
 edit("resources/js/App.vue", [
-    ("fetch(endpoint, { headers: { Accept: 'application/json' } })",
+    ("fetch(endpoint, { cache: 'no-store', headers: { Accept: 'application/json' } })",
      "fetch(endpoint, { cache: 'no-store', headers: { Accept: 'application/json' } })", "homepage feed fetch"),
     ("  loadPublicFeed('/api/v1/public/events', publicEvents);",
      """  loadPublicFeed('/api/v1/public/events', publicEvents);
@@ -60,7 +60,7 @@ edit("resources/js/App.vue", [
     loadPublicFeed('/api/v1/public/testimonies', publicTestimonies);
     loadPublicFeed('/api/v1/public/news', publicNews);
     loadPublicFeed('/api/v1/public/events', publicEvents);
-  }, 12000);
+  }, 60000);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     loadGallery();
@@ -81,8 +81,10 @@ edit("resources/views/gld-info.blade.php", [
      "fetch(f.url,{cache:'no-store',headers:{'Accept':'application/json'}})", "GLD INFO feed fetch"),
     (" feeds.forEach(load);",
      """ feeds.forEach(load);
- window.setInterval(()=>{if(!document.hidden)feeds.forEach(load);},12000);
+ window.setInterval(()=>{if(!document.hidden)feeds.forEach(load);},60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)feeds.forEach(load);});""", "GLD INFO refresh scheduler"),
+    ("   el.innerHTML=items.length?items.slice(0,6).map(x=>card(x,f.kind)).join(''):'<div class=\"notice\">'+esc(f.empty)+'</div>';", "   el.dataset.gldLoaded='1';\n   el.innerHTML=items.length?items.slice(0,6).map(x=>card(x,f.kind)).join(''):'<div class=\"notice\">'+esc(f.empty)+'</div>';", "preserve GLD INFO feed after successful load"),
+    ("  }catch(e){el.innerHTML='<div class=\"notice\">Cette rubrique est momentanément indisponible. Merci de revenir plus tard.</div>';console.warn('GLD INFO feed '+f.kind,e);}", "  }catch(e){if(!el.dataset.gldLoaded){el.innerHTML='<div class=\"notice\">Cette rubrique est momentanément indisponible. Merci de revenir plus tard.</div>';}console.warn('GLD INFO feed '+f.kind,e);}", "preserve GLD INFO feed on refresh failure"),
 ], css=True)
 
 # Dedicated public catalogues.
@@ -91,19 +93,19 @@ for view, fetch_old, fetch_new, load_anchor, load_new, label in [
      "fetch('/api/v1/public/missions',{headers:{Accept:'application/json'}})",
      "fetch('/api/v1/public/missions',{cache:'no-store',headers:{Accept:'application/json'}})",
      "search.addEventListener('input',render);country.addEventListener('change',render);load();",
-     "search.addEventListener('input',render);country.addEventListener('change',render);load();window.setInterval(()=>{if(!document.hidden)load();},12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});",
+     "search.addEventListener('input',render);country.addEventListener('change',render);load();window.setInterval(()=>{if(!document.hidden)load();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});",
      "missions"),
     ("resources/views/gld-projects.blade.php",
      "fetch('/api/v1/public/projects',{headers:{Accept:'application/json'}})",
      "fetch('/api/v1/public/projects',{cache:'no-store',headers:{Accept:'application/json'}})",
      "search.addEventListener('input',render);country.addEventListener('change',render);load();",
-     "search.addEventListener('input',render);country.addEventListener('change',render);load();window.setInterval(()=>{if(!document.hidden)load();},12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});",
+     "search.addEventListener('input',render);country.addEventListener('change',render);load();window.setInterval(()=>{if(!document.hidden)load();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});",
      "projects"),
     ("resources/views/gld-resources.blade.php",
      "Promise.all([fetch('/api/v1/resources',{headers:{Accept:'application/json'}}),fetch('/api/v1/resources/categories',{headers:{Accept:'application/json'}})])",
-     "Promise.all([fetch('/api/v1/resources',{cache:'no-store',headers:{Accept:'application/json'}}),fetch('/api/v1/resources/categories',{cache:'no-store',headers:{Accept:'application/json'}})])",
+     "Promise.all([fetch('/api/v1/resources',{cache:'no-store',headers:{Accept:'application/json'}}),fetch('/api/v1/resources/categories',{cache:'no-store',headers:{Accept:'application/json'}}).then(response=>response.ok?response:{ok:true,json:()=>Promise.resolve({data:[]})}).catch(()=>({ok:true,json:()=>Promise.resolve({data:[]})}))])",
      "search.addEventListener('input',render);category.addEventListener('change',render);type.addEventListener('change',render);load();",
-     "search.addEventListener('input',render);category.addEventListener('change',render);type.addEventListener('change',render);load();window.setInterval(()=>{if(!document.hidden)load();},12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});",
+     "search.addEventListener('input',render);category.addEventListener('change',render);type.addEventListener('change',render);load();window.setInterval(()=>{if(!document.hidden)load();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});",
      "resources"),
     ("resources/views/gld-training.blade.php",
      "fetch('/api/v1/public/courses',{headers:{Accept:'application/json'}})",
@@ -117,7 +119,7 @@ for view, fetch_old, fetch_new, load_anchor, load_new, label in [
         replacements.append((load_anchor, load_new, label + " refresh scheduler"))
     edit(view, replacements, css=True)
 
-print("GLD_PUBLIC_LIVE_PUBLICATIONS_V1 installed: no-store requests, 12-second visible-tab refresh on instrumented pages, focus refresh, and scoped GLD public card styling. Training currently receives cache bypass only.")
+print("GLD_PUBLIC_LIVE_PUBLICATIONS_V1 installed: no-store requests, 60-second visible-tab refresh on instrumented pages, focus refresh, and scoped GLD public card styling. Training currently receives cache bypass only.")
 
 
 # GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1 — dedicated pages use the same safe public media fields.
@@ -166,7 +168,7 @@ media_helper = r'''
       const entries=Array.isArray(item[key])?item[key]:[];
       for(const entry of entries){
         if(typeof entry==='string')add(entry);
-        else if(entry&&typeof entry==='object')add(entry.public_url||entry.url||entry.media_url||entry.preview_url||entry.download_url,entry.mime_type||entry.mime||'',entry.type||entry.kind||'',entry.alt_text||entry.caption||entry.original_filename||'');
+        else if(entry&&typeof entry==='object')add(entry.public_url||entry.url||entry.media_url||entry.preview_url||entry.download_url||((entry.id||entry.media_asset_id||entry.asset_id)&&(entry.publicly_approved===true||entry.is_public===true)?'/api/v1/public/media/'+encodeURIComponent(entry.id||entry.media_asset_id||entry.asset_id):''),entry.mime_type||entry.mime||'',entry.type||entry.kind||'',entry.alt_text||entry.caption||entry.original_filename||'');
       }
     }
     return found.length?'<div class="media-preview">'+found.map(m=>m.type==='image'?'<img src="'+esc(m.url)+'" alt="'+esc(m.alt)+'" loading="lazy">':m.type==='video'?'<video src="'+esc(m.url)+'" controls playsinline preload="metadata" aria-label="'+esc(m.alt)+'"></video>':'<a href="'+esc(m.url)+'" target="_blank" rel="noopener noreferrer">Ouvrir le document</a>').join('')+'</div>':'';
@@ -177,6 +179,6 @@ media_css = r"""
 .media-preview img,.media-preview video{display:block;width:100%;max-height:230px;aspect-ratio:16/9;object-fit:contain;border-radius:9px;background:#101828}
 .media-preview a{display:inline-block;padding:9px 12px;border-radius:8px;background:#edf3fb;color:#234f85;font-weight:750}
 """
-patch_catalog("resources/views/gld-missions.blade.php","GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1",[(" function render(){",media_helper+"\n function render(){","mission media renderer"),("return '<article class=\"card\"><div class=\"symbol\">🌍</div><span class=\"tag\">'+esc(category)+'</span>","return '<article class=\"card\">'+gldPublicMediaMarkup(x)+'<div class=\"symbol\">🌍</div><span class=\"tag\">'+esc(category)+'</span>","mission media card")],media_css)
-patch_catalog("resources/views/gld-projects.blade.php","GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1",[(" function render(){",media_helper+"\n function render(){","project media renderer"),("return '<article class=\"card\"><div class=\"symbol\">✦</div><span class=\"tag\">'+esc(category)+'</span>","return '<article class=\"card\">'+gldPublicMediaMarkup(x)+'<div class=\"symbol\">✦</div><span class=\"tag\">'+esc(category)+'</span>","project media card")],media_css)
-patch_catalog("resources/views/gld-training.blade.php","GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1",[(" function courseCard(c){",media_helper+"\n function courseCard(c){","training media renderer"),("function courseCard(c){return '<article class=\"course\"><span class=\"tag\">'+esc(labels[c.course_type]||c.course_type||'Formation')+'</span>","function courseCard(c){return '<article class=\"course\">'+gldPublicMediaMarkup(c)+'<span class=\"tag\">'+esc(labels[c.course_type]||c.course_type||'Formation')+'</span>","training media card"),(" load();\n})();"," load();\n window.setInterval(()=>{if(!document.hidden)load();},12000);\n document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});\n})();","training refresh scheduler")],media_css)
+patch_catalog("resources/views/gld-missions.blade.php","GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1",[(" function render(){",media_helper+"\n function render(){","mission media renderer"),("return '<article class=\"card\"><div class=\"symbol\">🌍</div><span class=\"tag\">'+esc(category)+'</span>","return '<article class=\"card\">'+gldPublicMediaMarkup(x)+'<div class=\"symbol\">🌍</div><span class=\"tag\">'+esc(category)+'</span>","mission media card"),("catch(e){host.innerHTML='<div class=\"notice\">Le registre public des missions est momentanément indisponible. Consultez GLD INFO pour les autres informations de la mission.</div>';console.warn('GLD Missions',e);}}","catch(e){if(items.length){render();}else{host.innerHTML='<div class=\"notice\">Le registre public des missions est momentanément indisponible. Consultez GLD INFO pour les autres informations de la mission.</div>';}console.warn('GLD Missions',e);}}","preserve mission catalogue on refresh failure")],media_css)
+patch_catalog("resources/views/gld-projects.blade.php","GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1",[(" function render(){",media_helper+"\n function render(){","project media renderer"),("return '<article class=\"card\"><div class=\"symbol\">✦</div><span class=\"tag\">'+esc(category)+'</span>","return '<article class=\"card\">'+gldPublicMediaMarkup(x)+'<div class=\"symbol\">✦</div><span class=\"tag\">'+esc(category)+'</span>","project media card"),("catch(e){host.innerHTML='<div class=\"notice\">Le registre public des projets est momentanément indisponible. Consultez GLD INFO pour les actualités et informations de la mission.</div>';console.warn('GLD Projets',e);}}","catch(e){if(items.length){render();}else{host.innerHTML='<div class=\"notice\">Le registre public des projets est momentanément indisponible. Consultez GLD INFO pour les actualités et informations de la mission.</div>';}console.warn('GLD Projets',e);}}","preserve project catalogue on refresh failure")],media_css)
+patch_catalog("resources/views/gld-training.blade.php","GLD_PUBLIC_CATALOG_MEDIA_REFRESH_V1",[(" function courseCard(c){",media_helper+"\n function courseCard(c){","training media renderer"),("function courseCard(c){return '<article class=\"course\"><span class=\"tag\">'+esc(labels[c.course_type]||c.course_type||'Formation')+'</span>","function courseCard(c){return '<article class=\"course\">'+gldPublicMediaMarkup(c)+'<span class=\"tag\">'+esc(labels[c.course_type]||c.course_type||'Formation')+'</span>","training media card"),(" load();\n})();"," load();\n window.setInterval(()=>{if(!document.hidden)load();},60000);\n document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});\n})();","training refresh scheduler"),("catch(e){list.innerHTML='<div class=\"notice\">Le catalogue est momentanément indisponible. Merci de réessayer plus tard.</div>';console.warn('GLD Formation catalogue',e);}}","catch(e){if(list.querySelector('[data-course]')){}else{list.innerHTML='<div class=\"notice\">Le catalogue est momentanément indisponible. Merci de réessayer plus tard.</div>';}console.warn('GLD Formation catalogue',e);}}","preserve training catalogue on refresh failure")],media_css)
