@@ -7,6 +7,8 @@ on:
     paths:
       - 'overrides/gld_publication_feeds.py'
       - 'overrides/gld_public_live_publications.py'
+      - 'overrides/gld_persistent_media.py'
+      - 'overrides/gld_resources_public.py'
       - '.github/workflows/gld-public-feed-check.yml'
   workflow_dispatch:
 
@@ -22,7 +24,7 @@ jobs:
           python-version: '3.12'
       - name: Compile GLD public feed overlays
         run: |
-          python -m py_compile overrides/gld_publication_feeds.py overrides/gld_public_live_publications.py
+          python -m py_compile overrides/gld_publication_feeds.py overrides/gld_public_live_publications.py overrides/gld_persistent_media.py overrides/gld_resources_public.py
           echo "GLD_PUBLIC_FEED_PYTHON_SYNTAX_OK"
 
   docker-build:
