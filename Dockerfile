@@ -150,8 +150,22 @@ RUN set -eux; \
     python3 /tmp/gld_brand_identity.py /src/app
 
 RUN python3 /tmp/gld_dashboard_application_stats.py /src/app
-# Build-time inspection: confirm the dashboard includes editable content-create mappings.
-RUN grep -n -C 2 -E 'api/v1/admin/news|api/v1/admin/testimonies' /src/app/resources/views/dashboard.blade.php | head -80
+# Fail the build if the public-content admin create forms disappear from the dashboard.
+RUN python3 - <<'PY'
+from pathlib import Path
+source = Path('/src/app/resources/views/dashboard.blade.php').read_text(encoding='utf-8')
+required = {
+    '/api/v1/admin/news': ['title', 'summary', 'body', 'language', 'visibility'],
+    '/api/v1/admin/testimonies': ['title', 'story', 'language', 'category', 'use_pseudonym', 'is_minor'],
+}
+for endpoint, fields in required.items():
+    if endpoint not in source:
+        raise SystemExit(f'Missing admin create form mapping: {endpoint}')
+    for field in fields:
+        if f"['{field}'" not in source and f'"{field}"' not in source:
+            raise SystemExit(f'Missing {field} field in admin create form {endpoint}')
+print('GLD news and testimony create forms and required fields verified.')
+PY
 
 # Applications et outils numériques : interface construite sur les API GLD existantes.
 RUN python3 - <<'PY'
@@ -280,6 +294,15 @@ p.write_text(s, encoding='utf-8')
 print('GLD Finance compatibility shim applied to the current record-list host.')
 PY
 RUN python3 /tmp/gld_financial_management.py /src/app
+RUN python3 - <<'PY'
+from pathlib import Path
+source = Path('/src/app/resources/views/dashboard.blade.php').read_text(encoding='utf-8')
+required = ['gldContributionForm', 'Enregistrer une contribution reçue', 'gldContributionList', 'Justificatif privé']
+missing = [item for item in required if item not in source]
+if missing:
+    raise SystemExit('Missing GLD finance admin UI elements: ' + ', '.join(missing))
+print('GLD finance contribution entry form, registry and private receipt controls verified.')
+PY
 
 # Keep independent receipt and approval safeguards enabled.
 RUN python3 /tmp/gld_financial_safeguards.py /src/app
