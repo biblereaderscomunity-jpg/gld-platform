@@ -67,7 +67,7 @@ class MediaUploadController extends Controller {
   ])->values()]);
  }
  public function publicApprovedAsset(int $assetId):StreamedResponse{
-  $asset=\\Illuminate\\Support\\Facades\\DB::table('gld_media_assets')->where('id',$assetId)->where('publicly_approved',true)->first();
+  $asset=\Illuminate\Support\\Facades\\DB::table('gld_media_assets')->where('id',$assetId)->where('publicly_approved',true)->first();
   abort_unless($asset,404);
   $owners=[
    'mission'=>['missions','published',null],
@@ -79,7 +79,7 @@ class MediaUploadController extends Controller {
   ];
   abort_unless(isset($owners[$asset->owner_type]),404);
   [$table,$status,$publicColumn]=$owners[$asset->owner_type];
-  $owner=\\Illuminate\\Support\\Facades\\DB::table($table)->where('id',$asset->owner_id)->where('status',$status);
+  $owner=\Illuminate\Support\\Facades\\DB::table($table)->where('id',$asset->owner_id)->where('status',$status);
   if($publicColumn==='is_public')$owner->where('is_public',true);
   if($publicColumn==='visibility')$owner->where('visibility','public');
   abort_unless($owner->exists(),404);
