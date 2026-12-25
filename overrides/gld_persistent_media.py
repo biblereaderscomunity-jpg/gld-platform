@@ -75,6 +75,49 @@ class MediaUploadController extends Controller {
    'download_url'=>url('/api/v1/public/media/'.$asset->id)
   ])->values()]);
  }
+ public function publicMediaAsset(int $assetId):StreamedResponse{
+  $asset=\Illuminate\Support\Facades\DB::table('gld_media_assets')->where('id',$assetId)->where('publicly_approved',true)->first();
+  abort_unless($asset,404);
+  $map=[
+   'mission'=>['missions','published',false],
+   'project'=>['projects','published',true],
+   'gallery'=>['gallery_items','published',false],
+   'youth'=>['youth_activities','published',false],
+   'course'=>['courses','published',false],
+   'news'=>['news_articles','published',false],
+   'testimony'=>['testimonies','published',false],
+   'resource'=>['resources','published',false],
+  ];
+  abort_unless(isset($map[$asset->owner_type]),404);
+  [$table,$status,$publicFlag]=$map[$asset->owner_type];
+  $owner=\Illuminate\Support\Facades\DB::table($table)->where('id',$asset->owner_id)->where('status',$status);
+  if($publicFlag)$owner->where('is_public',true);
+  if($asset->owner_type==='resource')$owner->where('visibility','public');
+  if(in_array($asset->owner_type,['news','testimony'],true))$owner->where('visibility','public');
+  if($asset->owner_type==='testimony'){
+   $owner->where('consent_status','approved')->whereNotNull('consent_document_path')
+    ->where(function($q){$q->where('is_minor',false)->orWhere(function($minor){$minor->where('is_minor',true)->whereNotNull('guardian_consent_path');});});
+  }
+  if($asset->owner_type==='youth'){
+   $owner->where(function($q) use ($asset){
+    $q->where('minors_expected',false)->orWhereExists(function($s) use ($asset){
+     $s->selectRaw('1')->from('youth_activity_safeguards as ys')->where('ys.youth_activity_id',$asset->owner_id)
+      ->where('ys.guardian_consent_process','completed')->where('ys.photo_video_consent','approved')
+      ->where('ys.risk_assessment_completed',true)->where('ys.supervision_plan_confirmed',true);
+    });
+   });
+  }
+  abort_unless($owner->exists(),404);
+  abort_unless(!empty($asset->disk)&&!empty($asset->file_path),404);
+  $disk=Storage::disk($asset->disk);
+  abort_unless($disk->exists($asset->file_path),404);
+  $mime=$asset->mime_type?:'application/octet-stream';
+  $filename=basename($asset->original_filename?:'gld-media');
+  return $disk->response($asset->file_path,$filename,[
+   'Content-Type'=>$mime,'Content-Disposition'=>'inline; filename="'.addslashes($filename).'"',
+   'X-Content-Type-Options'=>'nosniff','Cache-Control'=>'public, max-age=300'
+  ]);
+ }
  public function publicResourceMedia(int $resourceId){
   $resource=Resource::query()->whereKey($resourceId)->where('status','published')->where('visibility','public')->firstOrFail();
   $assets=\Illuminate\Support\Facades\DB::table('gld_media_assets')->where('owner_type','resource')->where('owner_id',$resource->id)->where('publicly_approved',true)->orderByDesc('is_cover')->orderBy('id')->get(['id','mime_type','file_size','original_filename','alt_text','is_cover']);
@@ -96,6 +139,7 @@ if "'/public/resource-files/" not in s:
  if a not in s: raise SystemExit('public resource route anchor missing')
  routes_to_add = (
   "\n    Route::get('/public/resource-files/{file}', [MediaUploadController::class, 'resourceFile'])->whereNumber('file');"
+  "\n    Route::get('/public/media/{assetId}', [MediaUploadController::class, 'publicMediaAsset'])->whereNumber('assetId');"
   "\n    Route::get('/public/gallery-media/{itemId}/{index}', [MediaUploadController::class, 'galleryFile'])->whereNumber('itemId')->whereNumber('index');"
   "\n    Route::get('/public/resources/{resourceId}/media', [MediaUploadController::class, 'publicResourceMedia'])->whereNumber('resourceId');"
   "\n    Route::get('/public/{ownerType}/{ownerId}/media', [MediaUploadController::class, 'publicOwnerMedia'])->where('ownerType', 'mission|project|gallery|youth|course|news|testimony')->whereNumber('ownerId');"
