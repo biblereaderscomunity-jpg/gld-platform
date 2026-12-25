@@ -20,7 +20,6 @@ navigation = """<nav class="gld-global-nav" aria-label="Navigation générale GL
 <a href="/formation" data-gld-nav="training">Formations</a>
 <a href="/missions" data-gld-nav="missions">Missions</a>
 <a href="/projets" data-gld-nav="projects">Projets</a>
-<a href="/portail" data-gld-nav="portal">Applications</a>
 <a href="/ressources" data-gld-nav="resources">Ressources</a>
 <a href="/#temoignages" data-gld-nav="testimonials">Témoignages</a>
 <a href="/info" data-gld-nav="news">Actualités</a>
@@ -69,6 +68,16 @@ for relative in views:
     if not path.is_file():
         continue
     source = path.read_text(encoding="utf-8")
+    # Remove legacy public links to the portal and internal-only destinations.
+    def remove_internal_link(match):
+        tag = match.group(0)
+        href = re.search(r"""href=["']([^"']+)["']""", tag, flags=re.I)
+        label = re.sub(r"<[^>]+>", " ", tag).lower()
+        target = href.group(1).lower() if href else ""
+        internal_target = any(token in target for token in ("/dashboard", "/admin", "/collaboration", "/international-reports", "/portail"))
+        internal_label = any(token in label for token in ("tableau de bord", "espace sécurisé", "gld collaboration", "rapports internationaux"))
+        return "" if internal_target or internal_label else tag
+    source = re.sub(r"<a\b[^>]*>.*?</a>", remove_internal_link, source, flags=re.S | re.I)
     if "gld-global-nav" not in source:
         header_end = re.search(r"</header\s*>", source, flags=re.I)
         if not header_end:
@@ -122,6 +131,22 @@ if "gld-global-nav" not in about_source:
         raise SystemExit("GLD about page has no safe navigation insertion point.")
     about_source = about_source[:about_header.end()] + "\n" + navigation + "\n" + patch + about_source[about_header.end():]
     about_view.write_text(about_source, encoding="utf-8")
+
+# Final public-page link guard. Internal collaboration, dashboard and reporting
+# remain available in the authenticated dashboard, never in public links.
+public_pages = list((root / "resources/views").glob("gld-*.blade.php"))
+home_page = root / "resources/views/welcome.blade.php"
+if home_page.is_file():
+    public_pages.append(home_page)
+for page in public_pages:
+    html = page.read_text(encoding="utf-8")
+    cleaned = re.sub(r"<a\b[^>]*>.*?</a>", remove_internal_link, html, flags=re.S | re.I)
+    if cleaned != html:
+        page.write_text(cleaned, encoding="utf-8")
+    for match in re.finditer(r"<a\b[^>]*>.*?</a>", cleaned, flags=re.S | re.I):
+        tag = match.group(0).lower()
+        if any(token in tag for token in ("/dashboard", "/admin", "/collaboration", "/international-reports", "/portail", "tableau de bord", "espace sécurisé", "gld collaboration", "rapports internationaux")):
+            raise SystemExit("GLD public-link guard failed in " + str(page))
 
 print("Installed GLD about page and unified participation navigation.")
 
