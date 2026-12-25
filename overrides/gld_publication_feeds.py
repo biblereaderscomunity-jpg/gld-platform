@@ -103,11 +103,11 @@ async function loadPublicFeed(endpoint, target) {
         }));
         target.value = rows.slice();
       }
-      if (endpoint === '/api/v1/public/resources') {
+      if (endpoint === '/api/v1/resources') {
         await Promise.all(rows.map(async item => {
           if (!item || !item.id) return;
           try {
-            const mediaResponse = await fetch('/api/v1/public/resources/' + encodeURIComponent(item.id) + '/media', {
+            const mediaResponse = await fetch('/api/v1/resources/' + encodeURIComponent(item.id) + '/media', {
               cache: 'no-store', signal: AbortSignal.timeout(8000), headers: { Accept: 'application/json' }
             });
             if (!mediaResponse.ok) return;
@@ -259,7 +259,7 @@ source = source.replace(mounted, mounted + r'''
   loadPublicFeed('/api/v1/public/courses', publicCourses);
   loadPublicFeed('/api/v1/public/missions', publicMissions);
   loadPublicFeed('/api/v1/public/projects', publicProjects);
-  loadPublicFeed('/api/v1/public/resources', publicResources);
+  loadPublicFeed('/api/v1/resources', publicResources);
   loadPublicFeed('/api/v1/public/testimonies', publicTestimonies);
   loadPublicFeed('/api/v1/public/news', publicNews);
   loadPublicFeed('/api/v1/public/events', publicEvents);''', 1)
