@@ -103,7 +103,7 @@ async function loadPublicFeed(endpoint, target) {
         }));
         target.value = rows.slice();
       }
-      if (endpoint === '/api/v1/resources') {
+      if (endpoint === '/api/v1/public/resources') {
         await Promise.all(rows.map(async item => {
           if (!item || !item.id) return;
           try {
@@ -259,7 +259,7 @@ source = source.replace(mounted, mounted + r'''
   loadPublicFeed('/api/v1/public/courses', publicCourses);
   loadPublicFeed('/api/v1/public/missions', publicMissions);
   loadPublicFeed('/api/v1/public/projects', publicProjects);
-  loadPublicFeed('/api/v1/resources', publicResources);
+  loadPublicFeed('/api/v1/public/resources', publicResources);
   loadPublicFeed('/api/v1/public/testimonies', publicTestimonies);
   loadPublicFeed('/api/v1/public/news', publicNews);
   loadPublicFeed('/api/v1/public/events', publicEvents);''', 1)
