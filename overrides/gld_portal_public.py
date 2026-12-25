@@ -13,7 +13,7 @@ source = re.sub(r"(?m)^\s*Route::redirect\('/applications',\s*'/'\)->name\('gld\
 source = re.sub(r"(?m)^\s*Route::redirect\('/applications',\s*'/portail'\)->name\('gld\.applications\.portal'\);\s*\n?", "", source)
 source = re.sub(r"(?s)Route::get\('/api/v1/public/digital-applications', function \(\) \{.*?\n\}\);\s*", "", source)
 
-routes = "\nRoute::view('/espaces-gld', 'gld-spaces')->name('gld.spaces.public');\nRoute::view('/tableau-de-bord-public', 'gld-spaces')->name('gld.dashboard.public');\nRoute::redirect('/tableau-de-bord', '/tableau-de-bord-public')->name('gld.dashboard.public_alias');\nRoute::redirect('/portail', '/espaces-gld')->name('gld.portal.legacy_redirect');\nRoute::redirect('/applications', '/espaces-gld')->name('gld.applications.spaces');\n"
+routes = "\nRoute::view('/espaces-gld', 'gld-spaces')->name('gld.spaces.public');\nRoute::redirect('/tableau-de-bord-public', '/dashboard')->name('gld.dashboard.public_disabled');\nRoute::redirect('/tableau-de-bord', '/dashboard')->name('gld.dashboard.protected_alias');\nRoute::redirect('/portail', '/espaces-gld')->name('gld.portal.legacy_redirect');\nRoute::redirect('/applications', '/espaces-gld')->name('gld.applications.spaces');\n"
 anchor = re.search(r"(?m)^\s*Route::fallback\s*\(", source)
 if anchor:
     source = source[:anchor.start()] + routes + source[anchor.start():]
@@ -132,10 +132,10 @@ footer a:hover{text-decoration:underline}
 </div>
 </section>
 <section class="group" aria-labelledby="access-title">
-<div class="section-head"><h2 id="access-title">Tableau de bord public GLD</h2><p>Tout visiteur peut accéder à cet espace et parcourir librement les rubriques, informations et activités rendues publiques par GLD.</p></div>
+<div class="section-head"><h2 id="access-title">Protection des informations GLD</h2><p>Les outils de coordination, les espaces de travail, les rapports internes et les fonctions d’administration sont réservés aux collaborateurs autorisés.</p></div>
 <div class="access">
-<div class="access-card"><h3>Explorer le tableau de bord</h3><p>Accès public aux actualités, missions, projets, formations, ressources, événements et informations institutionnelles publiées.</p><a href="/tableau-de-bord-public">Ouvrir le tableau de bord public →</a></div>
-<div class="access-card"><h3>Confidentialité et sécurité</h3><p>Les données personnelles, dossiers internes, informations financières détaillées et commandes d’administration restent protégés et ne sont jamais exposés dans l’espace public.</p><a href="/info">Consulter les informations publiques GLD →</a></div>
+<div class="access-card"><h3>Informations publiques</h3><p>Les visiteurs peuvent consulter les actualités, missions, projets, formations et ressources publiés sur le site.</p><a href="/info">Consulter les informations publiques GLD →</a></div>
+<div class="access-card"><h3>Espaces de travail internes</h3><p>Les accès internes ne sont pas proposés depuis le portail public. Les collaborateurs autorisés utilisent leur accès sécurisé.</p><span class="label">Accès non public</span></div>
 </div>
 </section>
 <section class="group" aria-labelledby="principles-title">
@@ -174,7 +174,7 @@ if fallback and spaces_route > fallback.start():
     raise SystemExit("GLD spaces verification failed: public route is placed after the fallback.")
 if not view.is_file() or "<title>Espaces GLD" not in generated_view:
     raise SystemExit("GLD spaces verification failed: generated public view is missing or invalid.")
-for destination in ["/", "/info", "/formation", "/missions", "/projets", "/ressources", "/contribuer", "/transfer", "/tableau-de-bord-public"]:
+for destination in ["/", "/info", "/formation", "/missions", "/projets", "/ressources", "/contribuer", "/transfer"]:
     if f'href="{destination}"' not in generated_view:
         raise SystemExit("GLD spaces verification failed: missing internal destination " + destination)
 if re.search(r'''href=["']https?://''', generated_view, flags=re.I):
