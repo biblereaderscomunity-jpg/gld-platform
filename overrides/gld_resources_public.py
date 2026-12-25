@@ -52,4 +52,166 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:24px 0;font-size:.9rem}footer a{
 })();
 </script></body></html>
 """, encoding="utf-8")
+
+# GLD_RESOURCES_DOM_RENDER_V2
+# Render resource cards with DOM APIs; isolate optional media failures from catalogue rendering.
+html = view.read_text(encoding="utf-8")
+script_start = html.find("<script>")
+script_end = html.find("</script>", script_start)
+if script_start < 0 or script_end < 0:
+    raise SystemExit("GLD resources page script block missing.")
+script_end += len("</script>")
+replacement = r"""<script>
+(function () {
+  'use strict';
+  const host = document.getElementById('resources');
+  const search = document.getElementById('search');
+  const category = document.getElementById('category');
+  const type = document.getElementById('type');
+  let items = [];
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  function rows(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload && payload.data)) return payload.data;
+    if (payload && payload.data && Array.isArray(payload.data.data)) return payload.data.data;
+    if (payload && payload.resources && Array.isArray(payload.resources)) return payload.resources;
+    throw new Error('Format de réponse des ressources non reconnu.');
+  }
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+  function safeUrl(value) {
+    if (typeof value !== 'string') return '';
+    const url = value.trim();
+    return (url.startsWith('/') && !url.startsWith('//')) || /^https:\/\//i.test(url) ? url : '';
+  }
+  function mediaList(item) {
+    const list = [];
+    const seen = new Set();
+    const add = (url, mime, label) => {
+      const valid = safeUrl(url);
+      if (!valid || seen.has(valid)) return;
+      seen.add(valid);
+      list.push({ url: valid, mime: String(mime || '').toLowerCase(), label: label || item.title || 'Média GLD' });
+    };
+    add(item.cover_url || item.cover_image_url || item.image_url, 'image/png');
+    for (const key of ['files', 'media', 'media_assets', 'attachments']) {
+      if (!Array.isArray(item[key])) continue;
+      for (const file of item[key]) {
+        if (typeof file === 'string') add(file, '', '');
+        else if (file && typeof file === 'object') {
+          add(file.download_url || file.public_url || file.url || file.media_url || file.preview_url, file.mime_type || file.mime, file.original_filename || file.alt_text || file.caption);
+        }
+      }
+    }
+    return list;
+  }
+  function render() {
+    const query = search.value.trim().toLocaleLowerCase('fr');
+    const selectedCategory = category.value;
+    const selectedType = type.value;
+    const filtered = items.filter(item => {
+      const cat = (item.category && item.category.name) || item.category_name || '';
+      const searchable = [item.title, item.description, item.author_name, item.publisher_name, item.language, cat].map(v => String(v || '')).join(' ').toLocaleLowerCase('fr');
+      return (!query || searchable.includes(query)) &&
+        (!selectedCategory || String(cat) === selectedCategory) &&
+        (!selectedType || String(item.resource_type || '').toLowerCase() === selectedType);
+    });
+    host.replaceChildren();
+    if (!filtered.length) {
+      host.append(el('div', 'notice', items.length ? 'Aucune ressource ne correspond à cette recherche.' : 'Aucune ressource publique n’est disponible pour le moment.'));
+      return;
+    }
+    for (const item of filtered) {
+      const card = el('article', 'card');
+      const media = mediaList(item);
+      if (media.length) {
+        const previews = el('div', 'media-preview');
+        for (const file of media) {
+          if (file.mime.startsWith('image/')) {
+            const img = el('img');
+            img.src = file.url; img.alt = file.label; img.loading = 'lazy';
+            previews.append(img);
+          } else if (file.mime.startsWith('video/')) {
+            const video = el('video');
+            video.src = file.url; video.controls = true; video.playsInline = true; video.preload = 'metadata';
+            previews.append(video);
+          }
+        }
+        if (previews.childNodes.length) card.append(previews);
+      }
+      card.append(el('div', 'symbol', '▤'));
+      card.append(el('span', 'tag', item.resource_type || 'Ressource'));
+      card.append(el('h3', '', item.title || 'Ressource GLD'));
+      const cat = (item.category && item.category.name) || item.category_name || 'Ressource GLD';
+      card.append(el('p', 'meta', [cat, item.language, item.author_name].filter(Boolean).join(' · ')));
+      card.append(el('p', '', item.description || 'Ressource officielle de God’s Life Demonstration.'));
+      const links = el('div', 'downloads');
+      for (const file of media) {
+        const link = el('a', 'download', 'Ouvrir le fichier');
+        link.href = file.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        links.append(link);
+      }
+      if (!links.childNodes.length) links.append(el('span', 'none', 'Aucun fichier téléchargeable associé.'));
+      card.append(links);
+      host.append(card);
+    }
+  }
+  async function loadMedia() {
+    await Promise.all(items.map(async item => {
+      if (!item || !item.id) return;
+      try {
+        const response = await fetch('/api/v1/public/resources/' + encodeURIComponent(item.id) + '/media', {
+          cache: 'no-store', headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) return;
+        const payload = await response.json();
+        const files = rows(payload);
+        item.files = files.map(file => Object.assign({}, file, {
+          download_url: file.download_url || file.public_url || file.url || ('/api/v1/public/media/' + encodeURIComponent(file.id))
+        }));
+      } catch (error) {
+        console.warn('GLD resource media unavailable', item.id, error);
+      }
+    }));
+    render();
+  }
+  async function load() {
+    host.replaceChildren(el('div', 'notice', 'Chargement des ressources publiques…'));
+    try {
+      const response = await fetch('/api/v1/resources', {
+        cache: 'no-store', headers: { Accept: 'application/json' }
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      items = rows(await response.json());
+      render();
+      loadMedia();
+    } catch (error) {
+      console.error('GLD public resources catalogue:', error);
+      host.replaceChildren(el('div', 'notice', 'La bibliothèque publique est momentanément indisponible. Réessayez dans quelques instants.'));
+    }
+    try {
+      const response = await fetch('/api/v1/resources/categories', { cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (response.ok) {
+        const names = [...new Set(rows(await response.json()).map(item => item && item.name).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'fr'));
+        category.replaceChildren(new Option('Toutes les catégories', ''));
+        for (const name of names) category.add(new Option(name, name));
+      }
+    } catch (error) {
+      console.warn('GLD resource categories unavailable; catalogue remains visible.', error);
+    }
+  }
+  search.addEventListener('input', render);
+  category.addEventListener('change', render);
+  type.addEventListener('change', render);
+  load();
+})();
+</script>"""
+html = html[:script_start] + replacement + html[script_end:]
+view.write_text(html, encoding="utf-8")
+
 print("GLD Ressources public library installed using the existing public resource API and guarded file downloads.")
