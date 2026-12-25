@@ -40,6 +40,33 @@ script = r"""
  window.__gldDashboardInteractionsV1=true;
  function ready(){
   if(!document.body) return;
+  // Keep file selection local to its field and preserve the mobile scroll.
+  if(!window.__gldFilePickerIsolationV1){
+   window.__gldFilePickerIsolationV1=true;
+   var pickerScroll={x:0,y:0};
+   function rememberPickerScroll(){pickerScroll={x:window.scrollX||0,y:window.scrollY||0};}
+   function restorePickerScroll(){requestAnimationFrame(function(){window.scrollTo({left:pickerScroll.x,top:pickerScroll.y,behavior:'auto'});});}
+   function bindFilePicker(input){
+    if(input.dataset.gldPickerIsolated==='1')return;
+    input.dataset.gldPickerIsolated='1';
+    input.addEventListener('pointerdown',rememberPickerScroll,{passive:true});
+    input.addEventListener('click',function(event){rememberPickerScroll();event.stopPropagation();},false);
+    // Stops delegated parent handlers without suppressing listeners on this input.
+    input.addEventListener('change',function(event){event.stopPropagation();restorePickerScroll();},true);
+    input.addEventListener('cancel',restorePickerScroll);
+   }
+   function scanFilePickers(scope){
+    if(scope.matches&&scope.matches('#moduleView input[type="file"]'))bindFilePicker(scope);
+    if(scope.querySelectorAll)scope.querySelectorAll('#moduleView input[type="file"]').forEach(bindFilePicker);
+   }
+   scanFilePickers(document);
+   if(window.MutationObserver){
+    var pickerObserver=new MutationObserver(function(records){
+     records.forEach(function(record){record.addedNodes.forEach(function(node){if(node.nodeType===1)scanFilePickers(node);});});
+    });
+    pickerObserver.observe(document.documentElement,{childList:true,subtree:true});
+   }
+  }
   var toast=document.createElement('div');
   toast.id='gldInteractionToast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
   document.body.appendChild(toast);
