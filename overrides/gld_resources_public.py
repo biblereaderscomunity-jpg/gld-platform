@@ -39,7 +39,7 @@ footer{background:#0b1f3d;color:#d8e3f2;padding:24px 0;font-size:.9rem}footer a{
   await Promise.all(items.map(async item=>{
    if(!item||!item.id)return;
    try{
-    const response=await fetch('/api/v1/resources/'+encodeURIComponent(item.id)+'/media',{cache:'no-store',signal:AbortSignal.timeout(7000),headers:{Accept:'application/json'}});
+    const response=await fetch('/api/v1/public/resources/'+encodeURIComponent(item.id)+'/media',{cache:'no-store',signal:AbortSignal.timeout(7000),headers:{Accept:'application/json'}});
     if(!response.ok)return;
     const payload=await response.json();
     item.files=list(payload).map(file=>({...file,download_url:file.download_url||('/api/v1/public/media/'+encodeURIComponent(file.id))}));
