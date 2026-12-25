@@ -66,28 +66,6 @@ class MediaUploadController extends Controller {
    'download_url'=>url('/api/v1/public/media/'.$asset->id)
   ])->values()]);
  }
- public function publicApprovedAsset(int $assetId):StreamedResponse{
-  $asset=\Illuminate\Support\Facades\DB::table('gld_media_assets')->where('id',$assetId)->where('publicly_approved',true)->first();
-  abort_unless($asset,404);
-  $owners=[
-   'mission'=>['missions','published',null],
-   'project'=>['projects','published','is_public'],
-   'gallery'=>['gallery_items','published',null],
-   'course'=>['courses','published',null],
-   'news'=>['news_articles','published','visibility'],
-   'resource'=>['resources','published','visibility'],
-  ];
-  abort_unless(isset($owners[$asset->owner_type]),404);
-  [$table,$status,$publicColumn]=$owners[$asset->owner_type];
-  $owner=\Illuminate\Support\Facades\DB::table($table)->where('id',$asset->owner_id)->where('status',$status);
-  if($publicColumn==='is_public')$owner->where('is_public',true);
-  if($publicColumn==='visibility')$owner->where('visibility','public');
-  abort_unless($owner->exists(),404);
-  abort_unless(in_array($asset->mime_type,['image/jpeg','image/png','image/webp','image/gif','application/pdf','audio/mpeg','audio/mp4','audio/ogg','video/mp4','video/webm'],true),404);
-  $disk=$asset->disk?:'gld_media';
-  abort_unless(Storage::disk($disk)->exists($asset->file_path),404);
-  return Storage::disk($disk)->response($asset->file_path,$asset->original_filename?:'gld-media',['Content-Type'=>$asset->mime_type,'Content-Disposition'=>'inline; filename="'.addslashes($asset->original_filename?:'gld-media').'"','X-Content-Type-Options'=>'nosniff','Cache-Control'=>'public, max-age=300']);
- }
  public function publicResourceMedia(int $resourceId){
   $resource=Resource::query()->whereKey($resourceId)->where('status','published')->where('visibility','public')->firstOrFail();
   $assets=\Illuminate\Support\Facades\DB::table('gld_media_assets')->where('owner_type','resource')->where('owner_id',$resource->id)->where('publicly_approved',true)->orderByDesc('is_cover')->orderBy('id')->get(['id','mime_type','file_size','original_filename','alt_text','is_cover']);
@@ -110,7 +88,6 @@ if "'/public/resource-files/" not in s:
  routes_to_add = (
   "\n    Route::get('/public/resource-files/{file}', [MediaUploadController::class, 'resourceFile'])->whereNumber('file');"
   "\n    Route::get('/public/gallery-media/{itemId}/{index}', [MediaUploadController::class, 'galleryFile'])->whereNumber('itemId')->whereNumber('index');"
-  "\n    Route::get('/public/media/{assetId}', [MediaUploadController::class, 'publicApprovedAsset'])->whereNumber('assetId');"
   "\n    Route::get('/public/resources/{resourceId}/media', [MediaUploadController::class, 'publicResourceMedia'])->whereNumber('resourceId');"
   "\n    Route::get('/public/{ownerType}/{ownerId}/media', [MediaUploadController::class, 'publicOwnerMedia'])->where('ownerType', 'mission|project|gallery|youth|course|news|testimony')->whereNumber('ownerId');"
  )
