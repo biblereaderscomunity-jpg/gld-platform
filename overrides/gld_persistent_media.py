@@ -54,6 +54,15 @@ class MediaUploadController extends Controller {
    $owner->where('consent_status','approved')->whereNotNull('consent_document_path')
     ->where(function($q){$q->where('is_minor',false)->orWhere(function($minor){$minor->where('is_minor',true)->whereNotNull('guardian_consent_path');});});
   }
+  if($ownerType==='youth'){
+   $owner->where(function($q) use ($ownerId){
+    $q->where('minors_expected',false)->orWhereExists(function($s) use ($ownerId){
+     $s->selectRaw('1')->from('youth_activity_safeguards as ys')->where('ys.youth_activity_id',$ownerId)
+      ->where('ys.guardian_consent_process','completed')->where('ys.photo_video_consent','approved')
+      ->where('ys.risk_assessment_completed',true)->where('ys.supervision_plan_confirmed',true);
+    });
+   });
+  }
   abort_unless($owner->exists(),404);
   $assets=\Illuminate\Support\Facades\DB::table('gld_media_assets')
    ->where('owner_type',$ownerType)->where('owner_id',$ownerId)->where('publicly_approved',true)
