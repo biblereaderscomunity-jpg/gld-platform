@@ -85,16 +85,21 @@ if imp not in s:
 a="    Route::get('/resources/{slug}', [PublicResourceController::class, 'show']);"
 if "'/public/resource-files/" not in s:
  if a not in s: raise SystemExit('public resource route anchor missing')
- s=s.replace(a,a+"\n    Route::get('/public/resource-files/{file}', [MediaUploadController::class, 'resourceFile'])->whereNumber('file');\n    Route::get('/public/gallery-media/{itemId}/{index}', [MediaUploadController::class, 'galleryFile'])->whereNumber('itemId')->whereNumber('index');\n    Route::get('/public/resources/{resourceId}/media', [MediaUploadController::class, 'publicResourceMedia'])->whereNumber('resourceId');
-    Route::get('/public/{ownerType}/{ownerId}/media', [MediaUploadController::class, 'publicOwnerMedia'])->where('ownerType', 'mission|project|gallery|youth|course|news|testimony')->whereNumber('ownerId');",1)
+ routes_to_add = (
+  "\\n    Route::get('/public/resource-files/{file}', [MediaUploadController::class, 'resourceFile'])->whereNumber('file');"
+  "\\n    Route::get('/public/gallery-media/{itemId}/{index}', [MediaUploadController::class, 'galleryFile'])->whereNumber('itemId')->whereNumber('index');"
+  "\\n    Route::get('/public/resources/{resourceId}/media', [MediaUploadController::class, 'publicResourceMedia'])->whereNumber('resourceId');"
+  "\\n    Route::get('/public/{ownerType}/{ownerId}/media', [MediaUploadController::class, 'publicOwnerMedia'])->where('ownerType', 'mission|project|gallery|youth|course|news|testimony')->whereNumber('ownerId');"
+ )
+ s=s.replace(a, a + routes_to_add, 1)
 a="            Route::post('/', [ResourceController::class, 'store']);"
 if 'uploadResource' not in s:
  if a not in s: raise SystemExit('resource route anchor missing')
- s=s.replace(a,a+"\n            Route::post('/{resource}/files', [MediaUploadController::class, 'uploadResource']);",1)
+ s=s.replace(a, a + "\\n            Route::post('/{resource}/files', [MediaUploadController::class, 'uploadResource']);", 1)
 a="            Route::post('/gallery', [GalleryManagementController::class, 'store']);"
 if 'uploadGallery' not in s:
  if a not in s: raise SystemExit('gallery route anchor missing')
- s=s.replace(a,a+"\n            Route::post('/gallery/{item}/media', [MediaUploadController::class, 'uploadGallery']);",1)
+ s=s.replace(a, a + "\\n            Route::post('/gallery/{item}/media', [MediaUploadController::class, 'uploadGallery']);", 1)
 routes.write_text(s)
 
 view=root/'resources/views/dashboard.blade.php'; s=view.read_text()
