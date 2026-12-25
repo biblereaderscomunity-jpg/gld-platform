@@ -107,7 +107,7 @@ async function loadPublicFeed(endpoint, target) {
         await Promise.all(rows.map(async item => {
           if (!item || !item.id) return;
           try {
-            const mediaResponse = await fetch('/api/v1/resources/' + encodeURIComponent(item.id) + '/media', {
+            const mediaResponse = await fetch('/api/v1/public/resources/' + encodeURIComponent(item.id) + '/media', {
               cache: 'no-store', signal: AbortSignal.timeout(8000), headers: { Accept: 'application/json' }
             });
             if (!mediaResponse.ok) return;
