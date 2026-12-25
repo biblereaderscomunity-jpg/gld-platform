@@ -33,10 +33,10 @@ class MediaUploadController extends Controller {
   }return response()->json(['message'=>'Fichiers enregistrés.','files'=>$saved],201);
  }
  public function uploadGallery(Request $request,GalleryItem $item){
-  $this->assertRecord($request,$item);abort_unless(in_array($item->status,['draft','submitted'],true),422,'Cette réalisation n’accepte plus de médias.');
+  $this->assertRecord($request,$item);
   $request->validate(['files'=>['required','array','min:1','max:10'],'files.*'=>['required','file','max:15360']]);$media=$item->media??[];
   abort_if(count($media)+count($request->file('files'))>20,422,'Maximum de 20 médias par réalisation.');
-  foreach($request->file('files') as $file){$mime=$file->getMimeType();abort_unless(in_array($mime,['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','application/pdf'],true),422,'Format de média non autorisé.');$type=str_starts_with($mime,'image/')?'image':(str_starts_with($mime,'video/')?'video':'document');$path=$file->store('gld/gallery/'.$item->id,'gld_media');$media[]=['type'=>$type,'url'=>url('/api/v1/public/gallery-media/'.$item->id.'/'.count($media)),'storage_path'=>$path,'disk'=>'gld_media','mime_type'=>$mime,'caption'=>Str::limit(basename($file->getClientOriginalName()),200,'')];}
+  foreach($request->file('files') as $file){$mime=$file->getMimeType();abort_unless(in_array($mime,['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','application/pdf'],true),422,'Format de média non autorisé.');$type=str_starts_with($mime,'image/')?'image':(str_starts_with($mime,'video/')?'video':'document');$path=$file->store('gld/gallery/'.$item->id,'gld_media');$caption=Str::limit(basename($file->getClientOriginalName()),200,'');$isCover=$type==='image' && !\\Illuminate\\Support\\Facades\\DB::table('gld_media_assets')->where('owner_type','gallery')->where('owner_id',$item->id)->where('is_cover',true)->exists();$assetId=\\Illuminate\\Support\\Facades\\DB::table('gld_media_assets')->insertGetId(['owner_type'=>'gallery','owner_id'=>$item->id,'disk'=>'gld_media','file_path'=>$path,'mime_type'=>$mime,'file_size'=>$file->getSize(),'original_filename'=>$caption,'alt_text'=>$item->title,'is_cover'=>$isCover,'publicly_approved'=>true,'uploaded_by'=>$request->user()->id,'approved_by'=>$request->user()->id,'approved_at'=>now(),'created_at'=>now(),'updated_at'=>now()]);$media[]=['type'=>$type,'url'=>url('/api/v1/public/media/'.$assetId),'asset_id'=>$assetId,'storage_path'=>$path,'disk'=>'gld_media','mime_type'=>$mime,'caption'=>$caption];}
   $item->update(['media'=>$media]);if(!$item->cover_url){$cover=collect($media)->first(fn($m)=>($m['type']??null)==='image');if($cover)$item->update(['cover_url'=>$cover['url']]);}return response()->json(['message'=>'Médias enregistrés.','media'=>array_map(fn($m)=>['type'=>$m['type'],'url'=>$m['url'],'caption'=>$m['caption']??''],$media)],201);
  }
  public function publicOwnerMedia(string $ownerType,int $ownerId){
@@ -73,12 +73,24 @@ class MediaUploadController extends Controller {
    ->where('owner_type',$ownerType)->where('owner_id',$ownerId)->where('publicly_approved',true)
    ->orderByDesc('is_cover')->orderBy('id')
    ->get(['id','mime_type','file_size','original_filename','alt_text','is_cover']);
-  return response()->json(['data'=>$assets->map(fn($asset)=>[
+  $rows=$assets->map(fn($asset)=>[
    'id'=>$asset->id,'mime_type'=>$asset->mime_type,'file_size'=>$asset->file_size,
    'original_filename'=>$asset->original_filename,'alt_text'=>$asset->alt_text,
    'is_cover'=>(bool)$asset->is_cover,'publicly_approved'=>true,
    'download_url'=>url('/api/v1/public/media/'.$asset->id)
-  ])->values()]);
+  ])->values();
+  // Compatibilité avec les anciennes photos/vidéos conservées dans gallery_items.media.
+  if($ownerType==='gallery'){
+   $gallery=$owner->first(['media']);$entries=$gallery->media??[];
+   if(is_string($entries))$entries=json_decode($entries,true)?:[];
+   foreach((array)$entries as $index=>$entry){
+    if(!is_array($entry)||empty($entry['type']))continue;
+    $url=$entry['url']??url('/api/v1/public/gallery-media/'.$ownerId.'/'.$index);
+    if($rows->contains(fn($row)=>($row['download_url']??null)===$url))continue;
+    $rows->push(['id'=>$entry['asset_id']??null,'mime_type'=>$entry['mime_type']??null,'file_size'=>null,'original_filename'=>$entry['caption']??'Média GLD','alt_text'=>$entry['caption']??'Média GLD','is_cover'=>false,'publicly_approved'=>true,'type'=>$entry['type'],'download_url'=>$url]);
+   }
+  }
+  return response()->json(['data'=>$rows->values()])->header('Cache-Control','public, max-age=60, stale-while-revalidate=300');
  }
  public function publicMediaAsset(int $assetId):StreamedResponse{
   $asset=\Illuminate\Support\Facades\DB::table('gld_media_assets')->where('id',$assetId)->where('publicly_approved',true)->first();
@@ -119,10 +131,23 @@ class MediaUploadController extends Controller {
   abort_unless($disk->exists($asset->file_path),404);
   $mime=$asset->mime_type?:'application/octet-stream';
   $filename=basename($asset->original_filename?:'gld-media');
-  return $disk->response($asset->file_path,$filename,[
-   'Content-Type'=>$mime,'Content-Disposition'=>'inline; filename="'.addslashes($filename).'"',
-   'X-Content-Type-Options'=>'nosniff','Cache-Control'=>'public, max-age=300'
-  ]);
+  $servePath=$asset->file_path;
+  // Generate and cache a WebP preview once; keep the original object untouched.
+  if(str_starts_with($mime,'image/')&&function_exists('imagecreatefromstring')&&function_exists('imagewebp')){
+   $previewPath=$asset->file_path.'.gld-preview.webp';
+   if(!$disk->exists($previewPath)){
+    $source=@imagecreatefromstring($disk->get($asset->file_path));
+    if($source){$width=imagesx($source);$height=imagesy($source);$scale=min(1,1280/max(1,$width));$targetWidth=max(1,(int)round($width*$scale));$targetHeight=max(1,(int)round($height*$scale));$preview=imagecreatetruecolor($targetWidth,$targetHeight);imagealphablending($preview,true);imagecopyresampled($preview,$source,0,0,0,0,$targetWidth,$targetHeight,$width,$height);ob_start();imagewebp($preview,null,78);$bytes=ob_get_clean();imagedestroy($preview);imagedestroy($source);if($bytes!==false&&strlen($bytes)>0)$disk->put($previewPath,$bytes);}
+   }
+   if($disk->exists($previewPath)){$servePath=$previewPath;$mime='image/webp';}
+  }
+  $headers=['Content-Type'=>$mime,'Content-Disposition'=>'inline; filename="'.addslashes($filename).'"','X-Content-Type-Options'=>'nosniff','Cache-Control'=>'public, max-age=31536000, immutable','Accept-Ranges'=>'bytes'];
+  if(str_starts_with($mime,'video/')&&preg_match('/bytes=(\d*)-(\d*)/',(string)request()->header('Range'),$match)){
+   $content=$disk->get($servePath);$size=strlen($content);$start=$match[1]===''?0:(int)$match[1];$end=$match[2]===''?$size-1:min((int)$match[2],$size-1);
+   if($start>=$size||$start>$end)return response('',416,['Content-Range'=>'bytes */'.$size]);
+   $chunk=substr($content,$start,$end-$start+1);$headers['Content-Range']='bytes '.$start.'-'.$end.'/'.$size;$headers['Content-Length']=(string)strlen($chunk);return response($chunk,206,$headers);
+  }
+  return $disk->response($servePath,$filename,$headers);
  }
  public function publicResourceMedia(int $resourceId){
   $resource=Resource::query()->whereKey($resourceId)->where('status','published')->where('visibility','public')->firstOrFail();
