@@ -28,7 +28,7 @@ class MediaUploadController extends Controller {
     // Associer aussi le média au flux public : ResourceFile seul n'est pas lu par l'API publique des médias.
     $isCover=str_starts_with($file->getMimeType(),'image/') && !\Illuminate\Support\Facades\DB::table('gld_media_assets')->where('owner_type','resource')->where('owner_id',$resource->id)->where('is_cover',true)->exists();
     $assetId=\Illuminate\Support\Facades\DB::table('gld_media_assets')->insertGetId(['owner_type'=>'resource','owner_id'=>$resource->id,'disk'=>'gld_media','file_path'=>$path,'mime_type'=>$file->getMimeType(),'file_size'=>$file->getSize(),'original_filename'=>Str::limit(basename($file->getClientOriginalName()),240,''),'alt_text'=>$resource->title,'is_cover'=>$isCover,'publicly_approved'=>true,'uploaded_by'=>$request->user()->id,'approved_by'=>$request->user()->id,'approved_at'=>now(),'created_at'=>now(),'updated_at'=>now()]);
-    $saved[]=['id'=>$record->id,'name'=>$record->original_filename,'mime_type'=>$record->mime_type,'size'=>$record->file_size];}
+    $saved[]=['id'=>$record->id,'media_asset_id'=>$assetId,'name'=>$record->original_filename,'mime_type'=>$record->mime_type,'size'=>$record->file_size,'url'=>url('/api/v1/public/media/'.$assetId),'cover_url'=>$isCover?url('/api/v1/public/media/'.$assetId):null];}
    catch(\Throwable $e){Storage::disk('gld_media')->delete($path);throw $e;}
   }return response()->json(['message'=>'Fichiers enregistrés.','files'=>$saved],201);
  }
