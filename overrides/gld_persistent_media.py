@@ -35,6 +35,37 @@ class MediaUploadController extends Controller {
   foreach($request->file('files') as $file){$mime=$file->getMimeType();abort_unless(in_array($mime,['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','application/pdf'],true),422,'Format de média non autorisé.');$type=str_starts_with($mime,'image/')?'image':(str_starts_with($mime,'video/')?'video':'document');$path=$file->store('gld/gallery/'.$item->id,'gld_media');$media[]=['type'=>$type,'url'=>url('/api/v1/public/gallery-media/'.$item->id.'/'.count($media)),'storage_path'=>$path,'disk'=>'gld_media','mime_type'=>$mime,'caption'=>Str::limit(basename($file->getClientOriginalName()),200,'')];}
   $item->update(['media'=>$media]);if(!$item->cover_url){$cover=collect($media)->first(fn($m)=>($m['type']??null)==='image');if($cover)$item->update(['cover_url'=>$cover['url']]);}return response()->json(['message'=>'Médias enregistrés.','media'=>array_map(fn($m)=>['type'=>$m['type'],'url'=>$m['url'],'caption'=>$m['caption']??''],$media)],201);
  }
+ public function publicOwnerMedia(string $ownerType,int $ownerId){
+  $map=[
+   'mission'=>['missions','published',false],
+   'project'=>['projects','published',true],
+   'gallery'=>['gallery_items','published',false],
+   'youth'=>['youth_activities','published',false],
+   'course'=>['courses','published',false],
+   'news'=>['news_articles','published',false],
+   'testimony'=>['testimonies','published',false],
+  ];
+  abort_unless(isset($map[$ownerType]),404);
+  [$table,$status,$publicFlag]=$map[$ownerType];
+  $owner=\Illuminate\Support\Facades\DB::table($table)->where('id',$ownerId)->where('status',$status);
+  if($publicFlag)$owner->where('is_public',true);
+  if(in_array($ownerType,['news','testimony'],true))$owner->where('visibility','public');
+  if($ownerType==='testimony'){
+   $owner->where('consent_status','approved')->whereNotNull('consent_document_path')
+    ->where(function($q){$q->where('is_minor',false)->orWhere(function($minor){$minor->where('is_minor',true)->whereNotNull('guardian_consent_path');});});
+  }
+  abort_unless($owner->exists(),404);
+  $assets=\Illuminate\Support\Facades\DB::table('gld_media_assets')
+   ->where('owner_type',$ownerType)->where('owner_id',$ownerId)->where('publicly_approved',true)
+   ->orderByDesc('is_cover')->orderBy('id')
+   ->get(['id','mime_type','file_size','original_filename','alt_text','is_cover']);
+  return response()->json(['data'=>$assets->map(fn($asset)=>[
+   'id'=>$asset->id,'mime_type'=>$asset->mime_type,'file_size'=>$asset->file_size,
+   'original_filename'=>$asset->original_filename,'alt_text'=>$asset->alt_text,
+   'is_cover'=>(bool)$asset->is_cover,'publicly_approved'=>true,
+   'download_url'=>url('/api/v1/public/media/'.$asset->id)
+  ])->values()]);
+ }
  public function publicResourceMedia(int $resourceId){
   $resource=Resource::query()->whereKey($resourceId)->where('status','published')->where('visibility','public')->firstOrFail();
   $assets=\Illuminate\Support\Facades\DB::table('gld_media_assets')->where('owner_type','resource')->where('owner_id',$resource->id)->where('publicly_approved',true)->orderByDesc('is_cover')->orderBy('id')->get(['id','mime_type','file_size','original_filename','alt_text','is_cover']);
@@ -54,7 +85,8 @@ if imp not in s:
 a="    Route::get('/resources/{slug}', [PublicResourceController::class, 'show']);"
 if "'/public/resource-files/" not in s:
  if a not in s: raise SystemExit('public resource route anchor missing')
- s=s.replace(a,a+"\n    Route::get('/public/resource-files/{file}', [MediaUploadController::class, 'resourceFile'])->whereNumber('file');\n    Route::get('/public/gallery-media/{itemId}/{index}', [MediaUploadController::class, 'galleryFile'])->whereNumber('itemId')->whereNumber('index');\n    Route::get('/public/resources/{resourceId}/media', [MediaUploadController::class, 'publicResourceMedia'])->whereNumber('resourceId');",1)
+ s=s.replace(a,a+"\n    Route::get('/public/resource-files/{file}', [MediaUploadController::class, 'resourceFile'])->whereNumber('file');\n    Route::get('/public/gallery-media/{itemId}/{index}', [MediaUploadController::class, 'galleryFile'])->whereNumber('itemId')->whereNumber('index');\n    Route::get('/public/resources/{resourceId}/media', [MediaUploadController::class, 'publicResourceMedia'])->whereNumber('resourceId');
+    Route::get('/public/{ownerType}/{ownerId}/media', [MediaUploadController::class, 'publicOwnerMedia'])->where('ownerType', 'mission|project|gallery|youth|course|news|testimony')->whereNumber('ownerId');",1)
 a="            Route::post('/', [ResourceController::class, 'store']);"
 if 'uploadResource' not in s:
  if a not in s: raise SystemExit('resource route anchor missing')
