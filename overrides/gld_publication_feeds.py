@@ -85,7 +85,8 @@ async function loadPublicFeed(endpoint, target) {
         '/api/v1/public/missions': 'mission',
         '/api/v1/public/projects': 'project',
         '/api/v1/public/testimonies': 'testimony',
-        '/api/v1/public/news': 'news'
+        '/api/v1/public/news': 'news',
+        '/api/v1/public/events': 'event'
       })[endpoint];
       if (publicOwnerType) {
         await Promise.all(rows.map(async item => {
