@@ -79,6 +79,30 @@ async function loadPublicFeed(endpoint, target) {
       if (rows === null) throw new Error('Unexpected public feed response format');
       // Publish the catalogue immediately; optional media must never block text resources.
       target.value = rows;
+      const publicOwnerType = ({
+        '/api/v1/public/youth-activities': 'youth',
+        '/api/v1/public/courses': 'course',
+        '/api/v1/public/missions': 'mission',
+        '/api/v1/public/projects': 'project',
+        '/api/v1/public/testimonies': 'testimony',
+        '/api/v1/public/news': 'news'
+      })[endpoint];
+      if (publicOwnerType) {
+        await Promise.all(rows.map(async item => {
+          if (!item || !item.id) return;
+          try {
+            const mediaResponse = await fetch('/api/v1/public/' + publicOwnerType + '/' + encodeURIComponent(item.id) + '/media', {
+              cache: 'no-store', signal: AbortSignal.timeout(8000), headers: { Accept: 'application/json' }
+            });
+            if (!mediaResponse.ok) return;
+            const mediaRows = publicFeedRows(await mediaResponse.json());
+            if (mediaRows !== null) item.media_assets = mediaRows;
+          } catch (mediaError) {
+            console.warn('GLD public media unavailable:', publicOwnerType, item.id, mediaError);
+          }
+        }));
+        target.value = rows.slice();
+      }
       if (endpoint === '/api/v1/resources') {
         await Promise.all(rows.map(async item => {
           if (!item || !item.id) return;
