@@ -46,6 +46,7 @@ class MediaUploadController extends Controller {
    'gallery'=>['gallery_items','published',false],
    'youth'=>['youth_activities','published',false],
    'course'=>['courses','published',false],
+   'event'=>['gld_events','published',false],
    'news'=>['news_articles','published',false],
    'testimony'=>['testimonies','published',false],
   ];
@@ -88,6 +89,7 @@ class MediaUploadController extends Controller {
    'gallery'=>['gallery_items','published',false],
    'youth'=>['youth_activities','published',false],
    'course'=>['courses','published',false],
+   'event'=>['gld_events','published',false],
    'news'=>['news_articles','published',false],
    'testimony'=>['testimonies','published',false],
    'resource'=>['resources','published',false],
@@ -146,7 +148,7 @@ if "'/public/resource-files/" not in s:
   "\n    Route::get('/public/media/{assetId}', [MediaUploadController::class, 'publicMediaAsset'])->whereNumber('assetId');"
   "\n    Route::get('/public/gallery-media/{itemId}/{index}', [MediaUploadController::class, 'galleryFile'])->whereNumber('itemId')->whereNumber('index');"
   "\n    Route::get('/public/resources/{resourceId}/media', [MediaUploadController::class, 'publicResourceMedia'])->whereNumber('resourceId');"
-  "\n    Route::get('/public/{ownerType}/{ownerId}/media', [MediaUploadController::class, 'publicOwnerMedia'])->where('ownerType', 'mission|project|gallery|youth|course|news|testimony')->whereNumber('ownerId');"
+  "\n    Route::get('/public/{ownerType}/{ownerId}/media', [MediaUploadController::class, 'publicOwnerMedia'])->where('ownerType', 'mission|project|gallery|youth|course|event|news|testimony')->whereNumber('ownerId');"
  )
  s=s.replace(a, a + routes_to_add, 1)
 a="            Route::post('/', [ResourceController::class, 'store']);"
