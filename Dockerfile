@@ -144,7 +144,7 @@ RUN set -eux; \
     python3 /tmp/gld_dashboard_interaction_uniformity.py /src/app; \
     python3 /tmp/gld_section_harmonization.py /src/app; \
     python3 /tmp/gld_list_first_workspace.py /src/app; \
-    python3 /tmp/gld_dashboard_content_registry.py /src/app;
+    python3 /tmp/gld_dashboard_content_registry.py /src/app; \
     python3 /tmp/gld_dashboard_fundamental_alignment.py /src/app; \
     python3 /tmp/gld_home_navigation.py /src/app; \
     python3 /tmp/gld_single_section_home.py /src/app; \
