@@ -36,22 +36,17 @@ for page in sorted(views.rglob("*.blade.php")):
         source, flags=re.I | re.S
     )
     removed_count += count
-    # Remove navigation buttons that point to internal admin/collaboration routes.
-    updated, button_count = re.subn(
-        r"<button\b(?=[^>]*(?:onclick|data-href)\s*=\s*["'][^"']*(?:/dashboard|/admin|/collaboration|/international-reports|/portail)[^"']*["'])[^>]*>.*?</button\s*>",
-        "", updated, flags=re.I | re.S
-    )
+    button_pattern = r"""<button\b(?=[^>]*(?:onclick|data-href)\s*=\s*["'][^"']*(?:/dashboard|/admin|/collaboration|/international-reports|/portail)[^"']*["'])[^>]*>.*?</button\s*>"""
+    updated, button_count = re.subn(button_pattern, "", updated, flags=re.I | re.S)
     removed_count += button_count
-    # Block public forms whose action targets administrative endpoints.
     updated = re.sub(
-        r'(<form\b[^>]*\baction\s*=\s*["\'])(?:[^"\']*/)?(?:dashboard|admin|collaboration|international-reports)(?:/[^"\']*)?(["\'])',
-        r'\1#\2', updated, flags=re.I
+        r"""(<form\b[^>]*\baction\s*=\s*["'])[^"']*(?:/dashboard|/admin|/collaboration|/international-reports|/portail)[^"']*(["'])""",
+        r"\1#\2", updated, flags=re.I
     )
     if updated != source:
         page.write_text(updated, encoding="utf-8")
     checked.append(page)
 
-# A hard build-time guard: no public Blade template may retain these links.
 violations = []
 for page in checked:
     source = page.read_text(encoding="utf-8")
