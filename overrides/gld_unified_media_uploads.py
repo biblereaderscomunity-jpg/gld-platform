@@ -135,7 +135,7 @@ s=once(s,"function gldInstallCreateMedia(path,box){if(!gldMediaConfig[path])retu
          "function gldInstallCreateMedia(path,box){if(!gldMediaConfig[path]||['/api/v1/admin/resources','/api/v1/admin/gallery'].includes(path))return;",
          'Resource/Gallery create-form handler')
 s=s.replace("Image de couverture (JPG, PNG ou WebP · 8 Mo maximum)","Média (JPG, PNG, WebP, MP4, WebM ou PDF · 15 Mo maximum)")
-s=re.sub(r'<label[^>]*>\\s*<input type=\"checkbox\" name=\"gld_rights_confirmed\".*?</label>', '', s, count=1, flags=re.S)
+s=re.sub(r'<label[^>]*>\s*<input type=\"checkbox\" name=\"gld_rights_confirmed\".*?</label>', '', s, count=1, flags=re.S)
 s=s.replace('accept="image/jpeg,image/png,image/webp"','accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,application/pdf"')
 start=s.find("function gldBindPreview(container){")
 end=s.find("async function gldUploadCover",start)
