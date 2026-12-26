@@ -13,6 +13,7 @@ on:
       - 'overrides/secure_gallery_publication.py'
       - 'overrides/gld_financial_safeguards.py'
       - 'overrides/gld_persistent_media.py'
+      - 'overrides/gld_public_member_auth.py'
       - 'overrides/gld_neon_s3.py'
       - 'Dockerfile'
       - 'overrides/gld_contacts_management.py'
@@ -77,6 +78,9 @@ jobs:
           cp tests/Feature/GLDAuthTokenLifecycleTest.php \
             "$RUNNER_TEMP/gld-project/tests/Feature/GLDAuthTokenLifecycleTest.php"
 
+          cp tests/Feature/GLDPublicMemberRegistrationTest.php \
+            "$RUNNER_TEMP/gld-project/tests/Feature/GLDPublicMemberRegistrationTest.php"
+
           cp tests/Feature/GLDLifecycleRestoreTest.php \
             "$RUNNER_TEMP/gld-project/tests/Feature/GLDLifecycleRestoreTest.php"
 
@@ -88,6 +92,7 @@ jobs:
 
           python3 overrides/secure_gallery_publication.py "$RUNNER_TEMP/gld-project"
           python3 overrides/restore_archives.py "$RUNNER_TEMP/gld-project"
+          python3 overrides/gld_public_member_auth.py "$RUNNER_TEMP/gld-project"
           python3 overrides/gld_lifecycle_management.py "$RUNNER_TEMP/gld-project"
           python3 overrides/gld_contacts_management.py "$RUNNER_TEMP/gld-project"
           python3 overrides/gld_financial_safeguards.py "$RUNNER_TEMP/gld-project"
