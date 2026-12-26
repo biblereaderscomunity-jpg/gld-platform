@@ -16,7 +16,7 @@ if p.exists():
             'image'=>['required','image','mimes:jpg,jpeg,png,webp','max:8192'],
             'alt_text'=>['nullable','string','max:240'],
             'is_cover'=>['sometimes','boolean'],
-            'rights_confirmed'=>['required','accepted'],
+            'rights_confirmed'=>[$type==='youth'?'required':'sometimes','accepted'],
         ]);
         $file=$request->file('image');
         $path=$file->store('gld/media/'.$type.'/'.$id,'gld_media');"""
@@ -156,8 +156,8 @@ fn=r'''function gldBindPreview(container){
 '''
 s=s[:start]+fn+'\n'+s[end:]
 s=once(s,
-"async function gldUploadCover(path,id,container){const cfg=gldMediaConfig[path],file=container.querySelector('[name=\"gld_cover_image\"]')?.files?.[0];if(!cfg||!file)return false;const rights=container.querySelector('[name=\"gld_rights_confirmed\"]');if(!rights?.checked)throw new Error('Confirmez les droits et autorisations avant de transférer l’image.');const fd=new FormData();fd.append('image',file);fd.append('alt_text',container.querySelector('[name=\"gld_alt_text\"]')?.value||'');fd.append('is_cover','1');fd.append('rights_confirmed','1');await gldMediaRequest(cfg.url(id),{method:'POST',body:fd});return true;}",
-"async function gldUploadCover(path,id,container){const cfg=gldMediaConfig[path],file=container.querySelector('[name=\"gld_cover_image\"]')?.files?.[0];if(!cfg||!file)return false;const rights=container.querySelector('[name=\"gld_rights_confirmed\"]');if(!rights?.checked)throw new Error('Confirmez les droits et autorisations avant de transférer ce média.');const fd=new FormData();fd.append('file',file);fd.append('alt_text',container.querySelector('[name=\"gld_alt_text\"]')?.value||'');fd.append('is_cover',file.type.startsWith('image/')?'1':'0');fd.append('rights_confirmed','1');await gldMediaRequest(cfg.url(id),{method:'POST',body:fd});return true;}",
+"async function gldUploadCover(path,id,container){const cfg=gldMediaConfig[path],file=container.querySelector('[name=\"gld_cover_image\"]')?.files?.[0];if(!cfg||!file)return false;const fd=new FormData();fd.append('image',file);fd.append('alt_text',container.querySelector('[name=\"gld_alt_text\"]')?.value||'');fd.append('is_cover','1');fd.append('rights_confirmed','1');await gldMediaRequest(cfg.url(id),{method:'POST',body:fd});return true;}",
+"async function gldUploadCover(path,id,container){const cfg=gldMediaConfig[path],file=container.querySelector('[name=\"gld_cover_image\"]')?.files?.[0];if(!cfg||!file)return false;const fd=new FormData();fd.append('file',file);fd.append('alt_text',container.querySelector('[name=\"gld_alt_text\"]')?.value||'');fd.append('is_cover',file.type.startsWith('image/')?'1':'0');fd.append('rights_confirmed','1');await gldMediaRequest(cfg.url(id),{method:'POST',body:fd});return true;}",
 'Dashboard media upload payload')
 
 # Generic manager uses authenticated preview for image, video and PDF.
@@ -170,13 +170,13 @@ manager=r''' async function gldOpenMediaManager(path,id){
  panel=document.createElement('section');panel.className='admin-form gld-media-manager';
  panel.innerHTML='<div class="toolbar"><h3>Médias du dossier #'+Number(id)+'</h3><button type="button" class="gld-media-close" style="width:auto;background:#667085">Fermer</button></div><form class="gld-media-upload"><div class="form-grid">'+gldMediaPickerMarkup('edit')+'</div><div class="form-actions"><button type="submit">Transférer le média</button></div><div class="form-feedback" aria-live="polite"></div></form><div class="gld-media-list status">Chargement des médias…</div>';
  host.prepend(panel);panel.querySelector('.gld-media-close').onclick=()=>panel.remove();
- const form=panel.querySelector('form');gldBindPreview(form);const list=panel.querySelector('.gld-media-list');
+ const form=panel.querySelector('form');const rights=form.querySelector('[name="gld_rights_confirmed"]');if(rights){const wrap=rights.closest('label')||rights.parentElement;wrap?.remove();}gldBindPreview(form);const list=panel.querySelector('.gld-media-list');
  async function refresh(){
   const d=await gldMediaRequest('/api/v1/admin/media/'+cfg.type+'/'+Number(id));const assets=d.data||[];
   list.innerHTML=assets.length?assets.map(a=>{
    const aid=Number(a.id),url='/api/v1/admin/media/assets/'+aid+'/preview';
    const preview=a.mime_type?.startsWith('video/')?'<video controls preload="metadata" data-gld-preview="'+aid+'" style="max-width:100%;max-height:180px"></video>':a.mime_type==='application/pdf'?'<a data-gld-preview="'+aid+'" href="#" target="_blank" rel="noopener">Ouvrir le PDF</a>':'<img data-gld-preview="'+aid+'" alt="'+escapeHtml(a.alt_text||'Aperçu du média')+'" style="max-width:100%;max-height:160px;object-fit:contain">';
-   return '<article class="card" style="margin:10px 0">'+preview+'<p>'+escapeHtml(a.original_filename||'Média')+' · '+Math.ceil(Number(a.file_size||0)/1024)+' Ko</p><p>'+(a.is_cover?'Couverture':'Média')+' · '+(a.publicly_approved?'Autorisation de diffusion accordée':'En attente d’autorisation')+'</p>'+(a.publicly_approved?'':'<button type="button" data-gld-media-approve="'+aid+'">Autoriser la diffusion</button>')+'</article>';
+   return '<article class="card" style="margin:10px 0">'+preview+'<p>'+escapeHtml(a.original_filename||'Média')+' · '+Math.ceil(Number(a.file_size||0)/1024)+' Ko</p><p>'+(a.is_cover?'Couverture':'Média')+' · '+(a.publicly_approved?'Média publié':'En attente de publication')+'</p>'+(a.publicly_approved?'':'<button type="button" data-gld-media-approve="'+aid+'">Publier</button>')+'</article>';
   }).join(''):'<p>Aucun média associé à ce dossier.</p>';
   for(const a of assets){const el=list.querySelector('[data-gld-preview="'+Number(a.id)+'"]');if(!el)continue;try{const headers={'Accept':'application/json',...(localStorage.getItem(tokenKey)?{'Authorization':'Bearer '+localStorage.getItem(tokenKey)}:{})};const response=await fetch('/api/v1/admin/media/assets/'+Number(a.id)+'/preview',{headers});if(!response.ok)throw new Error('Aperçu indisponible');const blobUrl=URL.createObjectURL(await response.blob());if(el.tagName==='A')el.href=blobUrl;else el.src=blobUrl;}catch(_){if(el.tagName==='IMG')el.alt='Aperçu indisponible';else if(el.tagName==='A')el.textContent='PDF indisponible';}}
   list.querySelectorAll('[data-gld-media-approve]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await gldMediaRequest('/api/v1/admin/media/'+Number(b.dataset.gldMediaApprove)+'/approve',{method:'POST'});await refresh();}catch(e){alert(e.message);b.disabled=false;}});
