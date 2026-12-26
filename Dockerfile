@@ -81,6 +81,7 @@ COPY overrides/gld_applications_module_upgrade.py.gz.b64 /tmp/gld_applications_m
 COPY overrides/gld_applications_compat.py /tmp/gld_applications_compat.py
 COPY overrides/gld_public_navigation_cleanup.py /tmp/gld_public_navigation_cleanup.py
 COPY overrides/gld_public_member_auth.py /tmp/gld_public_member_auth.py
+COPY overrides/gld_final_public_link_guard.py /tmp/gld_final_public_link_guard.py
 
 RUN set -eux; \
     test -s /tmp/composer.lock; \
@@ -340,6 +341,9 @@ RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_dashboard_
 RUN python3 -c "import base64,gzip; from pathlib import Path; Path('/tmp/gld_applications_module_upgrade.py').write_bytes(gzip.decompress(base64.b64decode(Path('/tmp/gld_applications_module_upgrade.py.gz.b64').read_bytes())))" \
     && python3 /tmp/gld_applications_compat.py \
     && python3 /tmp/gld_applications_module_upgrade.py /src/app
+
+# Final pass after every public-page overlay: remove dashboard/internal links.
+RUN python3 /tmp/gld_final_public_link_guard.py /src/app
 
 FROM node:22-bookworm-slim AS assets
 
