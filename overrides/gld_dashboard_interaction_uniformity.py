@@ -46,12 +46,19 @@ script = r"""
    var pickerScroll={x:0,y:0};
    function rememberPickerScroll(){pickerScroll={x:window.scrollX||0,y:window.scrollY||0};}
    function restorePickerScroll(){requestAnimationFrame(function(){window.scrollTo({left:pickerScroll.x,top:pickerScroll.y,behavior:'auto'});});}
+   // Intercept before document-level capture handlers can reset the active module/form.
+   // stopPropagation does not cancel the browser's native file-picker action.
+   window.addEventListener('click',function(event){
+    var target=event.target;
+    if(!target||!target.matches||!target.matches('#moduleView input[type="file"]'))return;
+    rememberPickerScroll();
+    event.stopPropagation();
+   },true);
    function bindFilePicker(input){
     if(input.dataset.gldPickerIsolated==='1')return;
     input.dataset.gldPickerIsolated='1';
     input.addEventListener('pointerdown',rememberPickerScroll,{passive:true});
-    input.addEventListener('click',function(event){rememberPickerScroll();event.stopPropagation();},false);
-    // Stops delegated parent handlers without suppressing listeners on this input.
+    // Keep change handlers on the input (they perform the actual upload/preview).
     input.addEventListener('change',function(event){event.stopPropagation();restorePickerScroll();},true);
     input.addEventListener('cancel',restorePickerScroll);
    }
