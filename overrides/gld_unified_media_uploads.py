@@ -16,7 +16,7 @@ if p.exists():
             'image'=>['required','image','mimes:jpg,jpeg,png,webp','max:8192'],
             'alt_text'=>['nullable','string','max:240'],
             'is_cover'=>['sometimes','boolean'],
-            'rights_confirmed'=>[$type==='youth'?'required':'sometimes','accepted'],
+            'rights_confirmed'=>['required','accepted'],
         ]);
         $file=$request->file('image');
         $path=$file->store('gld/media/'.$type.'/'.$id,'gld_media');"""
@@ -24,7 +24,7 @@ if p.exists():
             'file'=>['required','file','max:15360','mimetypes:image/jpeg,image/png,image/webp,video/mp4,video/webm,application/pdf'],
             'alt_text'=>['nullable','string','max:240'],
             'is_cover'=>['sometimes','boolean'],
-            'rights_confirmed'=>['required','accepted'],
+            'rights_confirmed'=>['sometimes','accepted'],
         ]);
         $file=$request->file('file');
         $mime=$file->getMimeType();
@@ -157,7 +157,7 @@ fn=r'''function gldBindPreview(container){
 s=s[:start]+fn+'\n'+s[end:]
 s=once(s,
 "async function gldUploadCover(path,id,container){const cfg=gldMediaConfig[path],file=container.querySelector('[name=\"gld_cover_image\"]')?.files?.[0];if(!cfg||!file)return false;const fd=new FormData();fd.append('image',file);fd.append('alt_text',container.querySelector('[name=\"gld_alt_text\"]')?.value||'');fd.append('is_cover','1');await gldMediaRequest(cfg.url(id),{method:'POST',body:fd});return true;}",
-"async function gldUploadCover(path,id,container){const cfg=gldMediaConfig[path],file=container.querySelector('[name=\"gld_cover_image\"]')?.files?.[0];if(!cfg||!file)return false;const fd=new FormData();fd.append('file',file);fd.append('alt_text',container.querySelector('[name=\"gld_alt_text\"]')?.value||'');fd.append('is_cover',file.type.startsWith('image/')?'1':'0');fd.append('rights_confirmed','1');await gldMediaRequest(cfg.url(id),{method:'POST',body:fd});return true;}",
+"async function gldUploadCover(path,id,container){const cfg=gldMediaConfig[path],file=container.querySelector('[name=\"gld_cover_image\"]')?.files?.[0];if(!cfg||!file)return false;const fd=new FormData();fd.append('file',file);fd.append('alt_text',container.querySelector('[name=\"gld_alt_text\"]')?.value||'');fd.append('is_cover',file.type.startsWith('image/')?'1':'0');await gldMediaRequest(cfg.url(id),{method:'POST',body:fd});return true;}",
 'Dashboard media upload payload')
 
 # Generic manager uses authenticated preview for image, video and PDF.
