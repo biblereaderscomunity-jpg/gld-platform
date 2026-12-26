@@ -9,11 +9,10 @@ root = Path(sys.argv[1])
 controller = root / "app/Http/Controllers/Api/V1/AuthController.php"
 source = controller.read_text(encoding="utf-8")
 if "public function register(" not in source:
-    anchor = "class AuthController\n{\n"
-    if source.count(anchor) != 1:
-        raise SystemExit("AuthController class anchor not found; refusing to patch.")
-    method = r"""class AuthController
-{
+    match = re.search(r"(?m)^(?:final\\s+)?class\\s+AuthController(?:\\s+extends\\s+[^\\{\\n]+)?\\s*\\{\\s*", source)
+    if not match:
+        raise SystemExit("AuthController class declaration not found; refusing to patch.")
+    method = r"""{
     public function register(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -63,9 +62,8 @@ if "public function register(" not in source:
             ],
         ], 201);
     }
-
 """
-    source = source.replace(anchor, method, 1)
+    source = source[:match.end()] + method + source[match.end():]
     controller.write_text(source, encoding="utf-8")
 
 # 2) Add only the public registration endpoint. Existing login/logout endpoints stay intact.
