@@ -58,6 +58,7 @@ COPY overrides/gld_single_section_home.py /tmp/gld_single_section_home.py
 COPY overrides/gld_publication_feeds.py /tmp/gld_publication_feeds.py
 COPY overrides/gld_about_main_home.py /tmp/gld_about_main_home.py
 COPY overrides/gld_fundamental_texts_completion.py /tmp/gld_fundamental_texts_completion.py
+COPY overrides/gld_about_fundamental_alignment.py /tmp/gld_about_fundamental_alignment.py
 COPY overrides/gld_home_overview.py /tmp/gld_home_overview.py
 COPY overrides/gld_missions_public.py /tmp/gld_missions_public.py
 COPY overrides/gld_projects_public.py /tmp/gld_projects_public.py
@@ -148,6 +149,7 @@ RUN set -eux; \
     python3 /tmp/gld_home_overview.py /src/app; \
     python3 /tmp/gld_about_main_home.py /src/app; \
     python3 /tmp/gld_fundamental_texts_completion.py /src/app; \
+    python3 /tmp/gld_about_fundamental_alignment.py /src/app; \
     python3 /tmp/gld_publication_feeds.py /src/app; \
     python3 /tmp/gld_missions_public.py /src/app; \
     python3 /tmp/gld_projects_public.py /src/app; \
