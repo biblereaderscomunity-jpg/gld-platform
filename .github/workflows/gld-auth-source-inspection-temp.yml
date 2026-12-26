@@ -1,0 +1,45 @@
+name: GLD Temporary Auth Source Inspection
+on:
+  push:
+    branches:
+      - gld-auth-inspection-temp
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source archive and collect auth files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gld-source inspection
+          unzip -q GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip -d /tmp/gld-source
+          ROOT="$(find /tmp/gld-source -type f -name artisan -printf '%h\n' | head -n 1)"
+          test -n "$ROOT"
+          for rel in routes/api.php routes/web.php app/Models/User.php app/Http/Kernel.php bootstrap/app.php config/auth.php config/sanctum.php resources/views/welcome.blade.php resources/views/home.blade.php resources/views/layouts/app.blade.php; do
+            if [ -f "$ROOT/$rel" ]; then mkdir -p "inspection/$(dirname "$rel")"; cp "$ROOT/$rel" "inspection/$rel"; fi
+          done
+          find "$ROOT/app/Http/Controllers" -type f -maxdepth 8 -print0 | while IFS= read -r -d '' f; do
+            if grep -qE "auth/login|function login|Auth::attempt|createToken|auth/me" "$f"; then
+              rel="${f#"$ROOT"/}"
+              mkdir -p "inspection/$(dirname "$rel")"
+              cp "$f" "inspection/$rel"
+            fi
+          done
+          find "$ROOT/resources/views" -maxdepth 2 -type f -name '*.blade.php' -print0 | while IFS= read -r -d '' f; do
+            if grep -qE "GOD.S LIFE|GOD'S LIFE|Accueil GLD|Participer|Connexion|dashboard" "$f"; then
+              rel="${f#"$ROOT"/}"
+              mkdir -p "inspection/$(dirname "$rel")"
+              cp "$f" "inspection/$rel"
+            fi
+          done
+          echo "Laravel root: $ROOT" > inspection/SOURCE-ROOT.txt
+          find inspection -type f | sort >> inspection/SOURCE-ROOT.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gld-auth-source-inspection
+          path: inspection/
+          retention-days: 3
