@@ -9,7 +9,7 @@ root = Path(sys.argv[1])
 controller = root / "app/Http/Controllers/Api/V1/AuthController.php"
 source = controller.read_text(encoding="utf-8")
 if "public function register(" not in source:
-    match = re.search(r"(?m)^(?:final\\s+)?class\\s+AuthController(?:\\s+extends\\s+[^\\{\\n]+)?\\s*\\{\\s*", source)
+    match = re.search(r"(?m)^(?:final\s+)?class\s+AuthController(?:\s+extends\s+[^\{\n]+)?\s*\{\s*", source)
     if not match:
         raise SystemExit("AuthController class declaration not found; refusing to patch.")
     method = r"""{
