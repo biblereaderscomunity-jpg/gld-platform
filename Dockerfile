@@ -25,6 +25,7 @@ COPY overrides/lazy_module_tabs.py /tmp/lazy_module_tabs.py
 COPY overrides/gld_list_first_workspace.py /tmp/gld_list_first_workspace.py
 COPY overrides/gld_dashboard_content_registry.py /tmp/gld_dashboard_content_registry.py
 COPY overrides/gld_dashboard_fundamental_alignment.py /tmp/gld_dashboard_fundamental_alignment.py
+COPY overrides/gld_dashboard_form_audit.py /tmp/gld_dashboard_form_audit.py
 COPY overrides/diagnose_dashboard_auth.py /tmp/diagnose_dashboard_auth.py
 COPY overrides/focus_edit_form.py /tmp/focus_edit_form.py
 COPY overrides/gld_persistent_media.py /tmp/gld_persistent_media.py
@@ -352,6 +353,7 @@ RUN python3 -c "import base64,gzip; from pathlib import Path; Path('/tmp/gld_app
 
 # Final pass after every public-page overlay: remove dashboard/internal links.
 RUN python3 /tmp/gld_final_public_link_guard.py /src/app
+RUN python3 /tmp/gld_dashboard_form_audit.py /src/app
 
 FROM node:22-bookworm-slim AS assets
 
