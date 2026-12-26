@@ -57,7 +57,7 @@ for endpoint in endpoints:
     if endpoint not in source:
         missing.append("Registre des contenus: " + endpoint)
 
-scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
+scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
 if len(scripts) != 1:
     missing.append(f"Script dashboard inline attendu une fois, trouvé {len(scripts)}")
 else:
@@ -69,7 +69,7 @@ else:
         missing.append("Syntaxe JavaScript du tableau de bord")
 
 if missing:
-    raise SystemExit("GLD dashboard form audit failed:\\n- " + "\\n- ".join(missing))
+    raise SystemExit("GLD dashboard form audit failed:\n- " + "\n- ".join(missing))
 
 print("GLD dashboard form audit passed:")
 for group in checks:
