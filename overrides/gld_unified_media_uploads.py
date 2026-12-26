@@ -135,6 +135,7 @@ s=once(s,"function gldInstallCreateMedia(path,box){if(!gldMediaConfig[path])retu
          "function gldInstallCreateMedia(path,box){if(!gldMediaConfig[path]||['/api/v1/admin/resources','/api/v1/admin/gallery'].includes(path))return;",
          'Resource/Gallery create-form handler')
 s=s.replace("Image de couverture (JPG, PNG ou WebP · 8 Mo maximum)","Média (JPG, PNG, WebP, MP4, WebM ou PDF · 15 Mo maximum)")
+s=re.sub(r'<label[^>]*>\\s*<input type=\"checkbox\" name=\"gld_rights_confirmed\".*?</label>', '', s, count=1, flags=re.S)
 s=s.replace('accept="image/jpeg,image/png,image/webp"','accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,application/pdf"')
 start=s.find("function gldBindPreview(container){")
 end=s.find("async function gldUploadCover",start)
@@ -156,7 +157,7 @@ fn=r'''function gldBindPreview(container){
 '''
 s=s[:start]+fn+'\n'+s[end:]
 s=once(s,
-"async function gldUploadCover(path,id,container){const cfg=gldMediaConfig[path],file=container.querySelector('[name=\"gld_cover_image\"]')?.files?.[0];if(!cfg||!file)return false;const fd=new FormData();fd.append('image',file);fd.append('alt_text',container.querySelector('[name=\"gld_alt_text\"]')?.value||'');fd.append('is_cover','1');await gldMediaRequest(cfg.url(id),{method:'POST',body:fd});return true;}",
+"async function gldUploadCover(path,id,container){const cfg=gldMediaConfig[path],file=container.querySelector('[name=\"gld_cover_image\"]')?.files?.[0];if(!cfg||!file)return false;const rights=container.querySelector('[name=\"gld_rights_confirmed\"]');if(!rights?.checked)throw new Error('Confirmez les droits et autorisations avant de transférer l’image.');const fd=new FormData();fd.append('image',file);fd.append('alt_text',container.querySelector('[name=\"gld_alt_text\"]')?.value||'');fd.append('is_cover','1');fd.append('rights_confirmed','1');await gldMediaRequest(cfg.url(id),{method:'POST',body:fd});return true;}",
 "async function gldUploadCover(path,id,container){const cfg=gldMediaConfig[path],file=container.querySelector('[name=\"gld_cover_image\"]')?.files?.[0];if(!cfg||!file)return false;const fd=new FormData();fd.append('file',file);fd.append('alt_text',container.querySelector('[name=\"gld_alt_text\"]')?.value||'');fd.append('is_cover',file.type.startsWith('image/')?'1':'0');await gldMediaRequest(cfg.url(id),{method:'POST',body:fd});return true;}",
 'Dashboard media upload payload')
 
