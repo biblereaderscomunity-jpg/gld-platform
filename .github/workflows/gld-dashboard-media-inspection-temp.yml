@@ -1,0 +1,35 @@
+name: GLD Temporary Dashboard Media Inspection
+on:
+  push:
+    branches:
+      - gld-auth-inspection-temp
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce dashboard media pipeline
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /src/app
+          sudo chown "$USER":"$USER" /src/app
+          mkdir -p inspection
+          unzip -q GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip -d /src/app
+          python3 overrides/add_events_and_international_reports.py /src/app
+          python3 overrides/gld_info_public.py /src/app
+          python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_media_assets.py').write_bytes(gzip.decompress(Path('overrides/gld_media_assets.py.gz').read_bytes()))"
+          python3 /tmp/gld_media_assets.py /src/app
+          python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_testimony_media_normalize.py').write_bytes(gzip.decompress(Path('overrides/gld_testimony_media_normalize.py.gz').read_bytes()))"
+          python3 /tmp/gld_testimony_media_normalize.py /src/app
+          python3 overrides/gld_media_workflow_compat.py
+          python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_content_media_workflow.py').write_bytes(gzip.decompress(Path('overrides/gld_content_media_workflow.py.gz').read_bytes()))"
+          python3 /tmp/gld_content_media_workflow.py /src/app
+          cp /src/app/resources/views/dashboard.blade.php inspection/dashboard.blade.php
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gld-dashboard-media-inspection
+          path: inspection/
+          retention-days: 3
