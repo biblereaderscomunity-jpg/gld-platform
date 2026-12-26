@@ -71,24 +71,24 @@ if "public function register(" not in source:
 # 2) Add only the public registration endpoint. Existing login/logout endpoints stay intact.
 api = root / "routes/api.php"
 source = api.read_text(encoding="utf-8")
-route = "    Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:login');"
-if route not in source:
+api_route = "    Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:login');"
+if api_route not in source:
     anchor = "    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');"
     if source.count(anchor) != 1:
         raise SystemExit("Auth login route anchor not found; refusing to patch.")
-    source = source.replace(anchor, route + "\n" + anchor, 1)
+    source = source.replace(anchor, api_route + "\n" + anchor, 1)
     api.write_text(source, encoding="utf-8")
 
 # 3) Serve a standalone member portal. It uses a separate browser token key from the
 #    administrator dashboard and never links to or loads dashboard management screens.
 web = root / "routes/web.php"
 source = web.read_text(encoding="utf-8")
-route = "Route::view('/connexion', 'member-auth')->name('member.auth');"
-if route not in source:
+web_route = "Route::view('/connexion', 'member-auth')->name('member.auth');"
+if web_route not in source:
     anchor = "Route::view('/', 'welcome');"
     if source.count(anchor) != 1:
         raise SystemExit("Public homepage route anchor not found; refusing to patch.")
-    source = source.replace(anchor, anchor + "\n" + route, 1)
+    source = source.replace(anchor, anchor + "\n" + web_route, 1)
     web.write_text(source, encoding="utf-8")
 
 view = root / "resources/views/member-auth.blade.php"
@@ -316,8 +316,8 @@ return new class extends Migration {
 # Fail the image build if any expected surface is missing.
 checks = [
     "public function register(" in controller.read_text(encoding="utf-8"),
-    route in api.read_text(encoding="utf-8"),
-    route in web.read_text(encoding="utf-8"),
+    api_route in api.read_text(encoding="utf-8"),
+    web_route in web.read_text(encoding="utf-8"),
     link in app.read_text(encoding="utf-8"),
     view.exists() and "gld_member_token" in view.read_text(encoding="utf-8"),
 ]
