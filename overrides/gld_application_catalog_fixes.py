@@ -57,12 +57,14 @@ if not public_controller.is_file():
 source = public_controller.read_text(encoding="utf-8")
 public_filter = "->where('access_type', 'public')"
 staff_filter = "->whereIn('access_type', ['public', 'staff'])"
+# Both public catalogue and public detail endpoints must exclude staff-only tools.
+# Repair the earlier widening regression if it is present in the source archive.
 if source.count(public_filter) == 2 and staff_filter not in source:
-    source = source.replace(public_filter, staff_filter, 1)
-elif source.count(public_filter) == 1 and staff_filter in source:
     pass
+elif source.count(public_filter) == 1 and source.count(staff_filter) == 1:
+    source = source.replace(staff_filter, public_filter, 1)
 else:
-    raise SystemExit("GLD applications: expected public and detail access filters.")
+    raise SystemExit("GLD applications: expected two public-only access filters; refusing an unsafe patch.")
 access_field = "'access_type' => $app->access_type,"
 if access_field not in source:
     anchor = "'launch_mode' => $app->launch_mode,"
