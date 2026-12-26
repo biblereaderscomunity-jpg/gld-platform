@@ -1,0 +1,34 @@
+name: GLD Temporary Media Overlay Inspection
+on:
+  push:
+    branches:
+      - gld-auth-inspection-temp
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate media controllers and collect source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gld-source inspection
+          unzip -q GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip -d /tmp/gld-source
+          ROOT="$(find /tmp/gld-source -type f -name artisan -printf '%h\n' | head -n 1)"
+          python3 overrides/restore_archives.py "$ROOT"
+          python3 overrides/gld_persistent_media.py "$ROOT"
+          python3 overrides/gld_neon_s3.py "$ROOT"
+          find "$ROOT/app/Http/Controllers" -type f | grep -Ei 'media|auth' | sort > inspection/controller-paths.txt
+          while IFS= read -r f; do
+            rel="${f#"$ROOT"/}"
+            mkdir -p "inspection/$(dirname "$rel")"
+            cp "$f" "inspection/$rel"
+          done < inspection/controller-paths.txt
+          cat inspection/controller-paths.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gld-media-overlay-inspection
+          path: inspection/
+          retention-days: 3
