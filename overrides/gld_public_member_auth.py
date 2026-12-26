@@ -12,7 +12,7 @@ if "public function register(" not in source:
     match = re.search(r"(?m)^(?:final\s+)?class\s+AuthController(?:\s+extends\s+[^\{\n]+)?\s*\{\s*", source)
     if not match:
         raise SystemExit("AuthController class declaration not found; refusing to patch.")
-    method = r"""{
+    method = r"""
     public function register(Request $request): JsonResponse
     {
         $data = $request->validate([
