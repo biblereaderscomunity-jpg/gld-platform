@@ -278,10 +278,14 @@ app = root / "resources/js/App.vue"
 source = app.read_text(encoding="utf-8")
 link = '<a href="/connexion" class="nav-cta">Espace membre</a>'
 if link not in source:
-    anchor = '<a href="#participer" class="nav-cta">Participer</a>'
-    if source.count(anchor) != 1:
-        raise SystemExit("Public navigation CTA anchor not found; refusing to patch.")
-    source = source.replace(anchor, anchor + link, 1)
+    nav = re.search(r'(<nav\\b[^>]*>.*?)(</nav>)', source, flags=re.S | re.I)
+    if nav:
+        source = source[:nav.end(1)] + link + source[nav.start(2):]
+    else:
+        header = re.search(r'</header>', source, flags=re.I)
+        if not header:
+            raise SystemExit("Public homepage navigation container not found; refusing to patch.")
+        source = source[:header.start()] + link + source[header.start():]
     app.write_text(source, encoding="utf-8")
 
 # 5) Make the migration idempotent: production already has is_active, but clean test
