@@ -47,24 +47,27 @@ injection = r"""
 """
 source = source.replace(anchor, injection + "\n   " + anchor, 1)
 
-style = `
+style = r"""
 <style id="gld-dashboard-fundamental-alignment">
-/* GLD_DASHBOARD_FUNDAMENTAL_ALIGNMENT_V1 — guidance only; existing forms, APIs and permissions are unchanged */
+/* GLD_DASHBOARD_FUNDAMENTAL_ALIGNMENT_V1 - guidance only; existing forms, APIs and permissions are unchanged */
 #moduleView .gld-fundamental-module-guide{margin:12px 0 16px;padding:14px 16px;border:1px solid #d9e3f0;border-left:4px solid #d6a63a;border-radius:11px;background:#f7f9fc;color:#263b56}
 #moduleView .gld-fundamental-module-guide strong{display:block;margin-bottom:5px;color:#102b55;font-size:1rem}
 #moduleView .gld-fundamental-module-guide p{margin:0 0 6px;line-height:1.5}
 #moduleView .gld-fundamental-module-guide small{color:#52647b;font-weight:600}
 @media(max-width:640px){#moduleView .gld-fundamental-module-guide{padding:12px}}
 </style>
-`;
-const head = source.search(/<\\/head\\s*>/i);
-if (head >= 0) source = source.slice(0, head) + style + source.slice(head);
-else source = style + source;
+"""
+head = re.search(r"</head\s*>", source, flags=re.I)
+if head:
+    source = source[:head.start()] + style + source[head.start():]
+else:
+    source = style + source
 
-const scripts = [...source.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
-if (scripts.length !== 1) throw new Error(`Expected one inline dashboard script, found ${scripts.length}.`);
-const check = Path("/tmp/gld-dashboard-fundamental-alignment.js");
-check.write_text(scripts[0][1], encoding="utf-8");
-subprocess.run(["node", "--check", str(check)], check=True);
-view.write_text(source, encoding="utf-8");
-print("GLD dashboard mission-purpose guide installed; JavaScript syntax OK.");
+scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
+if len(scripts) != 1:
+    raise SystemExit(f"Expected one inline dashboard script, found {len(scripts)}.")
+check = Path("/tmp/gld-dashboard-fundamental-alignment.js")
+check.write_text(scripts[0], encoding="utf-8")
+subprocess.run(["node", "--check", str(check)], check=True)
+view.write_text(source, encoding="utf-8")
+print("GLD dashboard mission-purpose guide installed; JavaScript syntax OK.")
