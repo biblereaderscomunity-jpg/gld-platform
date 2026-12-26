@@ -1,0 +1,30 @@
+name: GLD Temporary Media Assets Overlay Inspection
+on:
+  push:
+    branches:
+      - gld-auth-inspection-temp
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate exact media asset controller
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gld-source inspection
+          unzip -q GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip -d /tmp/gld-source
+          ROOT="$(find /tmp/gld-source -type f -name artisan -printf '%h\n' | head -n 1)"
+          python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_media_assets.py').write_bytes(gzip.decompress(Path('overrides/gld_media_assets.py.gz').read_bytes()))"
+          python3 /tmp/gld_media_assets.py "$ROOT"
+          for rel in app/Http/Controllers/Api/V1/Admin/MediaAssetController.php app/Http/Controllers/Api/V1/Admin/MediaUploadController.php app/Http/Controllers/Api/V1/Admin/ContentMediaController.php; do
+            if [ -f "$ROOT/$rel" ]; then mkdir -p "inspection/$(dirname "$rel")"; cp "$ROOT/$rel" "inspection/$rel"; fi
+          done
+          find "$ROOT/app/Http/Controllers" -type f | grep -Ei 'media|auth' | sort > inspection/controller-paths.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gld-media-assets-inspection
+          path: inspection/
+          retention-days: 3
