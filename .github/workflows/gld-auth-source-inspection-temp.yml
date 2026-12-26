@@ -22,8 +22,8 @@ jobs:
           for rel in routes/api.php routes/web.php app/Models/User.php app/Http/Kernel.php bootstrap/app.php config/auth.php config/sanctum.php resources/views/welcome.blade.php resources/views/home.blade.php resources/views/layouts/app.blade.php; do
             if [ -f "$ROOT/$rel" ]; then mkdir -p "inspection/$(dirname "$rel")"; cp "$ROOT/$rel" "inspection/$rel"; fi
           done
-          find "$ROOT/app/Http/Controllers" -type f -maxdepth 8 -print0 | while IFS= read -r -d '' f; do
-            if grep -qE "auth/login|function login|Auth::attempt|createToken|auth/me" "$f"; then
+          find "$ROOT/app/Http/Controllers" "$ROOT/app/Models" "$ROOT/database/migrations" "$ROOT/resources/js" -type f -maxdepth 10 -print0 | while IFS= read -r -d '' f; do
+            if [[ "$f" == *"/resources/js/"* ]] || grep -qE "auth/login|function login|Auth::attempt|createToken|auth/me|Schema::create|class UserProfile|class UserAssignment" "$f"; then
               rel="${f#"$ROOT"/}"
               mkdir -p "inspection/$(dirname "$rel")"
               cp "$f" "inspection/$rel"
