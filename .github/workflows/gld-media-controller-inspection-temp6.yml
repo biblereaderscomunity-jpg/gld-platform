@@ -1,0 +1,33 @@
+name: GLD Temporary Media Controller Inspection 6
+on:
+  push:
+    branches:
+      - gld-auth-inspection-temp
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduce Docker media overlays
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /src/app
+          sudo chown "$USER":"$USER" /src/app
+          mkdir -p inspection
+          unzip -q GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip -d /src/app
+          python3 overrides/add_events_and_international_reports.py /src/app
+          python3 overrides/gld_info_public.py /src/app
+          python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_media_assets.py').write_bytes(gzip.decompress(Path('overrides/gld_media_assets.py.gz').read_bytes()))"
+          python3 /tmp/gld_media_assets.py /src/app
+          find /src/app/app/Http/Controllers -type f | grep -Ei 'media|auth' | sort > inspection/controller-paths.txt
+          while IFS= read -r f; do
+            rel="${f#/src/app/}"; mkdir -p "inspection/$(dirname "$rel")"; cp "$f" "inspection/$rel"
+          done < inspection/controller-paths.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gld-media-controller-inspection-6
+          path: inspection/
+          retention-days: 3
