@@ -1,0 +1,29 @@
+name: GLD Temporary Media Source Inspection
+on:
+  push:
+    branches:
+      - gld-auth-inspection-temp
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source archive and collect media files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gld-source inspection
+          unzip -q GLD-STEP54-LOT1-FUSION-RAILWAY-CORRIGE-FINAL.zip -d /tmp/gld-source
+          ROOT="$(find /tmp/gld-source -type f -name artisan -printf '%h\n' | head -n 1)"
+          for rel in app/Http/Controllers/Api/V1/Admin/MediaAssetController.php app/Http/Controllers/Api/V1/Admin/ContentMediaController.php; do
+            test -f "$ROOT/$rel"
+            mkdir -p "inspection/$(dirname "$rel")"
+            cp "$ROOT/$rel" "inspection/$rel"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gld-media-source-inspection
+          path: inspection/
+          retention-days: 3
