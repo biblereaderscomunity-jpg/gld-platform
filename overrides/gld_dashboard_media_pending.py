@@ -40,7 +40,7 @@ if(typeof gldMediaConfig!=='undefined'){
 """
 source = source.replace(manager_anchor, config + manager_anchor, 1)
 
-scripts = re.findall(r'<script\\b[^>]*>(.*?)</script>', source, re.S | re.I)
+scripts = re.findall(r'<script\b[^>]*>(.*?)</script>', source, re.S | re.I)
 if len(scripts) != 1:
     raise SystemExit(f'Expected one dashboard inline script, found {len(scripts)}.')
 check = Path('/tmp/gld-dashboard-pending-media.js')
