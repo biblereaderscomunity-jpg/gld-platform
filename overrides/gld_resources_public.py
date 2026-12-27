@@ -152,11 +152,18 @@ replacement = r"""<script>
       card.append(el('p', '', item.description || 'Ressource officielle de God’s Life Demonstration.'));
       const links = el('div', 'downloads');
       for (const file of media) {
-        const link = el('a', 'download', 'Ouvrir le fichier');
+        const isDownloadable = file.mime.startsWith('video/') || file.mime === 'application/pdf' || file.mime.startsWith('audio/');
+        if (!isDownloadable) continue;
+        const link = el('a', 'download', file.mime.startsWith('video/') ? 'Regarder la vidéo' : file.mime.startsWith('audio/') ? 'Écouter le fichier' : 'Ouvrir le document');
         link.href = file.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
         links.append(link);
       }
-      if (!links.childNodes.length) links.append(el('span', 'none', 'Aucun fichier téléchargeable associé.'));
+      if (!links.childNodes.length) {
+        const message = String(item.resource_type || '').toLowerCase() === 'video'
+          ? 'La vidéo n’est pas encore associée à cette ressource.'
+          : 'Aucun fichier téléchargeable associé.';
+        links.append(el('span', 'none', message));
+      }
       card.append(links);
       host.append(card);
     }
