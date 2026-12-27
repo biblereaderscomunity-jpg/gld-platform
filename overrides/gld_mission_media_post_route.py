@@ -22,10 +22,10 @@ if not candidates:
     raise SystemExit("No public controller method owns the media upload handler.")
 upload_method = candidates[-1].group(1)
 
-pattern = re.compile(r"Route::get\(\s*(['\"])\/media/\{type\}/\{id\}\1\s*,\s*\[[^\]]*MediaAssetController::class[^\]]*\]\s*\)\s*;")
+pattern = re.compile(r"Route::get\(\s*[^;]*media/\{type\}/\{id\}[^;]*;")
 matches = list(pattern.finditer(source))
 if len(matches) != 1:
-    raise SystemExit(f"Expected one authenticated GET media listing route; found {len(matches)}.")
+    raise SystemExit(f"Expected one GET media listing route; found {len(matches)}.")
 
 addition = f"\n    Route::post('/media/{{type}}/{{id}}', [MediaAssetController::class, '{upload_method}']); // GLD_MISSION_MEDIA_POST_ROUTE_V1"
 match = matches[0]
