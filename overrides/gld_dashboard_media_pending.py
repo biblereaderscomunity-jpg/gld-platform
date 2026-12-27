@@ -29,6 +29,11 @@ if source.count(click_old) != 1:
     raise SystemExit('Dashboard media selector action missing or ambiguous.')
 source = source.replace(click_old, click_new, 1)
 
+source = source.replace('Choisir un élément pour gérer les photos', 'Choisir une fiche pour consulter les médias en attente')
+source = source.replace('Gérer les photos', 'Médias en attente')
+if 'gldMediaConfig' not in source:
+    raise SystemExit('MediaAsset configuration missing from dashboard; refusing to add a nonfunctional button.')
+
 manager_anchor = 'async function gldOpenMediaManager(path,id){'
 if source.count(manager_anchor) != 1:
     raise SystemExit('Unified media manager function missing or ambiguous.')
