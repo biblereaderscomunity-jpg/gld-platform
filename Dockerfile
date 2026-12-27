@@ -79,6 +79,7 @@ COPY overrides/gld_content_media_workflow.py.gz /tmp/gld_content_media_workflow.
 COPY overrides/gld_media_workflow_compat.py /tmp/gld_media_workflow_compat.py
 COPY overrides/gld_testimony_media_normalize.py.gz /tmp/gld_testimony_media_normalize.py.gz
 COPY overrides/gld_dashboard_media_selector.py.gz /tmp/gld_dashboard_media_selector.py.gz
+COPY overrides/gld_dashboard_media_pending.py /tmp/gld_dashboard_media_pending.py
 COPY overrides/gld_unified_media_uploads.py /tmp/gld_unified_media_uploads.py
 COPY overrides/gld_resource_media_endpoint_fix.py /tmp/gld_resource_media_endpoint_fix.py
 COPY overrides/gld_application_catalog_fixes.py /tmp/gld_application_catalog_fixes.py
@@ -346,6 +347,7 @@ RUN python3 /tmp/gld_resource_media_endpoint_fix.py /src/app
 
 RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_dashboard_media_selector.py').write_bytes(gzip.decompress(Path('/tmp/gld_dashboard_media_selector.py.gz').read_bytes()))" \
     && python3 /tmp/gld_dashboard_media_selector.py /src/app
+RUN python3 /tmp/gld_dashboard_media_pending.py /src/app
 
 RUN python3 -c "import base64,gzip; from pathlib import Path; Path('/tmp/gld_applications_module_upgrade.py').write_bytes(gzip.decompress(base64.b64decode(Path('/tmp/gld_applications_module_upgrade.py.gz.b64').read_bytes())))" \
     && python3 /tmp/gld_applications_compat.py \
