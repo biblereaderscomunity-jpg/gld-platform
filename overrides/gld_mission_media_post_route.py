@@ -37,7 +37,7 @@ if method_marker not in php:
     end = php.rfind('}')
     if end < 0:
         raise SystemExit("MediaUploadController class closing brace not found.")
-    php = php[:end] + method_marker + "\n" + method + php[end:]
+    php = php[:end] + "\n // " + method_marker + "\n" + method + "\n" + php[end:]
     controller.write_text(php, encoding="utf-8")
     print("Mission media upload handler installed with permission and territorial checks.")
 else:
