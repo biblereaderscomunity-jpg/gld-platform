@@ -67,6 +67,7 @@ COPY overrides/gld_missions_public.py /tmp/gld_missions_public.py
 COPY overrides/gld_projects_public.py /tmp/gld_projects_public.py
 COPY overrides/gld_resources_public.py /tmp/gld_resources_public.py
 COPY overrides/gld_public_live_publications.py /tmp/gld_public_live_publications.py
+COPY overrides/gld_public_media_endpoint_loading.py /tmp/gld_public_media_endpoint_loading.py
 COPY overrides/gld_media_assets.py.gz /tmp/gld_media_assets.py.gz
 COPY overrides/gld_contacts_management.py /tmp/gld_contacts_management.py
 COPY overrides/gld_financial_management.py.gz /tmp/gld_financial_management.py.gz
@@ -163,6 +164,7 @@ RUN set -eux; \
     python3 /tmp/gld_projects_public.py /src/app; \
     python3 /tmp/gld_resources_public.py /src/app; \
     python3 /tmp/gld_public_live_publications.py /src/app; \
+    python3 /tmp/gld_public_media_endpoint_loading.py /src/app; \
     python3 /tmp/gld_brand_identity.py /src/app; \
     python3 /tmp/gld_public_member_auth.py /src/app; \
     python3 /tmp/gld_public_navigation_cleanup.py
