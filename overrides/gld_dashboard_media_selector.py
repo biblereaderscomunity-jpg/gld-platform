@@ -34,7 +34,7 @@ if assignment not in source:
     helper_end = source.find(anchor)
     if helper_end < 0:
         raise SystemExit("renderRecords anchor disappeared before helper assignment.")
-    source = source[:helper_end] + assignment + "\\n" + source[helper_end:]
+    source = source[:helper_end] + assignment + "\n" + source[helper_end:]
 
 start = source.index(anchor)
 tail = source[start + len(anchor):]
