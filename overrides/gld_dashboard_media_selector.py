@@ -63,5 +63,34 @@ check = Path("/tmp/gld-dashboard-media-selector-v2.js")
 check.write_text(scripts[0], encoding="utf-8")
 subprocess.run(["node", "--check", str(check)], check=True)
 
+# Disable stale GET responses across dashboard lists after create/update operations.
+api_old = "const api=async(path,opts={})=>fetch(path,{...opts,headers:"
+api_new = "const api=async(path,opts={})=>fetch(path,{cache:'no-store',...opts,headers:"
+if api_old in source and api_new not in source:
+    source = source.replace(api_old, api_new, 1)
+
+# Normalize Laravel paginator and common API collection envelopes.
+rows_pattern = re.compile(r"function rowsFrom\(payload\)\s*\{.*?\n\}", re.S)
+rows_replacement = """function rowsFrom(payload){
+ if(Array.isArray(payload)) return payload;
+ const candidates=[payload?.data,payload?.items,payload?.records,payload?.results,payload?.projects,payload?.activities];
+ for(const value of candidates){
+  if(Array.isArray(value)) return value;
+  if(value&&typeof value==='object'){
+   for(const nested of [value.data,value.items,value.records,value.results]){
+    if(Array.isArray(nested)) return nested;
+   }
+  }
+ }
+ if(payload?.data&&typeof payload.data==='object') return [payload.data];
+ if(payload&&typeof payload==='object'&&!('current_page' in payload)&&!('total' in payload)) return [payload];
+ return [];
+}"""
+if rows_pattern.search(source):
+    source, count = rows_pattern.subn(rows_replacement, source, count=1)
+    if count != 1: raise SystemExit("Could not safely normalize dashboard list responses.")
+else:
+    raise SystemExit("rowsFrom function missing; refusing list normalization.")
+
 view.write_text(source, encoding="utf-8")
 print("GLD media selector v2: function definition and renderRecords call verified; JavaScript syntax OK.")
