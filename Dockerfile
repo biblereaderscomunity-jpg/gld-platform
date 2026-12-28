@@ -78,7 +78,6 @@ COPY overrides/gld_public_content_cms.py.gz.b64 /tmp/gld_public_content_cms.py.g
 COPY overrides/gld_cms_all_sections.py /tmp/gld_cms_all_sections.py
 COPY overrides/gld_international_dashboard_controls.py.gz /tmp/gld_international_dashboard_controls.py.gz
 COPY overrides/gld_content_media_workflow.py.gz /tmp/gld_content_media_workflow.py.gz
-COPY overrides/gld_project_content_media_route.py /tmp/gld_project_content_media_route.py
 COPY overrides/gld_media_workflow_compat.py /tmp/gld_media_workflow_compat.py
 COPY overrides/gld_testimony_media_normalize.py.gz /tmp/gld_testimony_media_normalize.py.gz
 COPY overrides/gld_dashboard_media_selector.py /tmp/gld_dashboard_media_selector.py
@@ -349,7 +348,6 @@ RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_testimony_
 RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_content_media_workflow.py').write_bytes(gzip.decompress(Path('/tmp/gld_content_media_workflow.py.gz').read_bytes()))" \
     && python3 /tmp/gld_media_workflow_compat.py \
     && python3 /tmp/gld_content_media_workflow.py /src/app
-RUN python3 /tmp/gld_project_content_media_route.py /src/app
 
 # Unified media compatibility: images, videos and PDFs across GLD modules.
 RUN python3 /tmp/gld_unified_media_uploads.py /src/app
