@@ -65,7 +65,7 @@ if "gldMediaConfig['/api/v1/admin/projects']" not in source:
         raise SystemExit("Unified media config anchor missing or ambiguous.")
     source = source.replace(config_anchor, config_new, 1)
 
-pattern = re.compile(r"openContentMediaManager\\(section,\\s*Number\\(record\\.id\\),\\s*record\\.title\\|\\|record\\.name\\|\\|section,\\s*!!record\\.is_minor\\);")
+pattern = re.compile(r"openContentMediaManager\(section,\s*Number\(record\.id\),\s*record\.title\|\|record\.name\|\|section,\s*!!record\.is_minor\);")
 replacement = "if(section==='projects'){if(typeof gldOpenMediaManager!=='function'){alert('Le gestionnaire central des médias n’est pas disponible.');return;}gldOpenMediaManager('/api/v1/admin/projects',Number(record.id));}else openContentMediaManager(section,Number(record.id),record.title||record.name||section,!!record.is_minor);"
 source, count = pattern.subn(lambda m: replacement, source, count=1)
 if count != 1 and "gldOpenMediaManager('/api/v1/admin/projects'" not in source:
