@@ -14,7 +14,7 @@ if method_marker not in php:
  public function uploadMissionMedia(Request $request, int $id) {
   $user=$request->user();
   abort_unless($user && $user->can('missions.manage'),403,'Permission de gestion des missions requise.');
-  $mission=\\App\\Models\\Mission::query()->findOrFail($id);
+  $mission=\App\Models\Mission::query()->findOrFail($id);
   $this->assertRecord($request,$mission);
   $request->validate(['file'=>['required','file','max:15360','mimetypes:image/jpeg,image/png,image/webp,video/mp4,video/webm,application/pdf'],'alt_text'=>['nullable','string','max:240']]);
   $file=$request->file('file');
@@ -46,7 +46,7 @@ if route_marker not in source:
     anchor = "    Route::get('/resources/{slug}', [PublicResourceController::class, 'show']);"
     if source.count(anchor) != 1:
         raise SystemExit("Could not locate the API v1 route insertion anchor.")
-    route = r"    Route::post('/admin/media/mission/{id}', [\\App\\Http\\Controllers\\Api\\V1\\Admin\\MediaUploadController::class, 'uploadMissionMedia'])->middleware('auth:sanctum'); // " + route_marker
+    route = r"    Route::post('/admin/media/mission/{id}', [\App\Http\Controllers\Api\V1\Admin\MediaUploadController::class, 'uploadMissionMedia'])->middleware('auth:sanctum'); // " + route_marker
     source = source.replace(anchor, anchor + "\\n" + route, 1)
     routes.write_text(source, encoding="utf-8")
     print("Authenticated mission-only POST route registered.")
