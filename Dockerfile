@@ -380,6 +380,7 @@ RUN python3 /tmp/gld_dashboard_media_selector.py /src/app
 RUN python3 /tmp/gld_project_media_post_route.py /src/app
 # Align dashboard, Laravel, PHP-FPM and Nginx limits for video uploads.
 RUN python3 /tmp/gld_video_upload_limits.py /src/app
+RUN python3 /tmp/gld_youth_media_simple_publication.py /src/app
 
 FROM node:22-bookworm-slim AS assets
 
