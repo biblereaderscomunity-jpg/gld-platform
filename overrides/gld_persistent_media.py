@@ -62,7 +62,8 @@ class MediaUploadController extends Controller {
    $owner->where('consent_status','approved')->whereNotNull('consent_document_path')
     ->where(function($q){$q->where('is_minor',false)->orWhere(function($minor){$minor->where('is_minor',true)->whereNotNull('guardian_consent_path');});});
   }
-  // GLD publication uses the content status and the media publication flag; no separate youth guarantee workflow.\n  abort_unless($owner->exists(),404);
+  // GLD publication uses the content status and the media publication flag; no separate youth guarantee workflow.
+  abort_unless($owner->exists(),404);
   $assets=\Illuminate\Support\Facades\DB::table('gld_media_assets')
    ->where('owner_type',$ownerType)->where('owner_id',$ownerId)->where('publicly_approved',true)
    ->orderByDesc('is_cover')->orderBy('id')
@@ -122,7 +123,8 @@ class MediaUploadController extends Controller {
    $owner->where('consent_status','approved')->whereNotNull('consent_document_path')
     ->where(function($q){$q->where('is_minor',false)->orWhere(function($minor){$minor->where('is_minor',true)->whereNotNull('guardian_consent_path');});});
   }
-  // Public media follows the published activity and its media publication flag; no additional youth guarantee gate.\n  abort_unless($owner->exists(),404);
+  // Public media follows the published activity and its media publication flag; no additional youth guarantee gate.
+  abort_unless($owner->exists(),404);
   abort_unless(!empty($asset->disk)&&!empty($asset->file_path),404);
   $disk=Storage::disk($asset->disk);
   abort_unless($disk->exists($asset->file_path),404);
