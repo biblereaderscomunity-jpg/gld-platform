@@ -10,8 +10,8 @@ if marker in source:
     print('GLD pending-media manager already installed.')
     raise SystemExit(0)
 
-sections_old = "const sections={'/api/v1/admin/gallery':'gallery','/api/v1/admin/news':'news','/api/v1/admin/projects':'projects','/api/v1/admin/events':'events','/api/v1/admin/testimonies':'testimonies'};"
-sections_new = "const sections={'/api/v1/admin/gallery':'gallery','/api/v1/admin/news':'news','/api/v1/admin/projects':'projects','/api/v1/admin/events':'events','/api/v1/admin/testimonies':'testimonies','/api/v1/admin/missions':'mission','/api/v1/admin/youth-activities':'youth'};"
+sections_old = "const sections={'/api/v1/admin/gallery':'gallery','/api/v1/admin/news':'news','/api/v1/admin/projects':'projects','/api/v1/admin/events':'events','/api/v1/admin/testimonies':'testimonies','/api/v1/admin/training/courses':'course'};"
+sections_new = "const sections={'/api/v1/admin/gallery':'gallery','/api/v1/admin/news':'news','/api/v1/admin/projects':'projects','/api/v1/admin/events':'events','/api/v1/admin/testimonies':'testimonies','/api/v1/admin/training/courses':'course','/api/v1/admin/missions':'mission','/api/v1/admin/youth-activities':'youth'};"
 if source.count(sections_old) != 1:
     raise SystemExit('Dashboard media selector section map missing or ambiguous.')
 source = source.replace(sections_old, sections_new, 1)
@@ -19,9 +19,9 @@ source = source.replace(sections_old, sections_new, 1)
 click_old = "button.addEventListener('click',()=>{const record=records.find(item=>String(item.id)===select.value);if(record)openContentMediaManager(section,Number(record.id),record.title||record.name||section,!!record.is_minor);});"
 click_new = """button.addEventListener('click',()=>{
  const record=records.find(item=>String(item.id)===select.value);if(!record)return;
- if(section==='mission'||section==='youth'){
+ if(section==='mission'||section==='youth'||section==='course'){
   if(typeof gldOpenMediaManager!=='function'){alert('Le gestionnaire des médias n’est pas disponible.');return;}
-  const path=section==='mission'?'/api/v1/admin/missions':'/api/v1/admin/youth-activities';
+  const path=section==='mission'?'/api/v1/admin/missions':section==='youth'?'/api/v1/admin/youth-activities':'/api/v1/admin/training/courses';
   gldOpenMediaManager(path,Number(record.id));
  }else openContentMediaManager(section,Number(record.id),record.title||record.name||section,!!record.is_minor);
 });"""
@@ -41,6 +41,7 @@ config = """// GLD_DASHBOARD_PENDING_MEDIA_V1
 if(typeof gldMediaConfig!=='undefined'){
  gldMediaConfig['/api/v1/admin/missions']={type:'mission',url:id=>'/api/v1/admin/media/mission/'+Number(id)};
  gldMediaConfig['/api/v1/admin/youth-activities']={type:'youth',url:id=>'/api/v1/admin/media/youth/'+Number(id)};
+ gldMediaConfig['/api/v1/admin/training/courses']={type:'course',url:id=>'/api/v1/admin/media/course/'+Number(id)};
 }
 """
 source = source.replace(manager_anchor, config + manager_anchor, 1)
@@ -52,6 +53,6 @@ check = Path('/tmp/gld-dashboard-pending-media.js')
 check.write_text(scripts[0], encoding='utf-8')
 subprocess.run(['node', '--check', str(check)], check=True)
 view.write_text(source, encoding='utf-8')
-print('Pending media manager now covers Missions and Youth using the existing authenticated preview and approval workflow.')
+print('Pending media manager now covers Missions, Youth and Formation using the existing authenticated preview and approval workflow.')
 print('Existing media records are preserved; youth public delivery remains subject to existing safeguards.')
 print('Dashboard JavaScript syntax OK.')
