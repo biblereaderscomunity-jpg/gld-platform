@@ -15,7 +15,7 @@ if "gldResourceEditMediaUpload" not in source:
     mediaTools.id='gldResourceEditMediaUpload';
     mediaTools.className='field';
     mediaTools.style.gridColumn='1/-1';
-    mediaTools.innerHTML='<label>Ajouter des fichiers à cette ressource</label><input id="gldResourceEditMediaFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,audio/mpeg,audio/mp4,audio/ogg,video/mp4,video/webm"><small>Images, vidéos, audio et PDF · 10 fichiers maximum · 15 Mo par fichier.</small><div class="form-actions"><button type="button" id="gldResourceEditMediaSend">Transférer les fichiers</button></div><p id="gldResourceEditMediaStatus" class="status" role="status" aria-live="polite"></p>';
+    mediaTools.innerHTML='<label>Ajouter des fichiers à cette ressource</label><input id="gldResourceEditMediaFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,audio/mpeg,audio/mp4,audio/ogg,video/mp4,video/webm"><small>Images, vidéos, audio et PDF · 10 fichiers maximum · 100 Mo par fichier.</small><div class="form-actions"><button type="button" id="gldResourceEditMediaSend">Transférer les fichiers</button></div><p id="gldResourceEditMediaStatus" class="status" role="status" aria-live="polite"></p>';
     form.querySelector('.form-grid').appendChild(mediaTools);
     const mediaSend=document.getElementById('gldResourceEditMediaSend');
     mediaSend.addEventListener('click',async()=>{
@@ -24,7 +24,7 @@ if "gldResourceEditMediaUpload" not in source:
       const files=picker.files;
       if(!files||!files.length){status.textContent='Sélectionnez au moins un fichier.';return;}
       if(files.length>10){status.textContent='Maximum 10 fichiers par transfert.';return;}
-      if(Array.from(files).some(file=>file.size>15*1024*1024)){status.textContent='Chaque fichier doit faire 15 Mo maximum.';return;}
+      if(Array.from(files).some(file=>file.size>100*1024*1024)){status.textContent='Chaque fichier doit faire 100 Mo maximum.';return;}
       mediaSend.disabled=true;status.textContent='Transfert en cours…';
       try{
         const data=new FormData();Array.from(files).forEach(file=>data.append('files[]',file));
