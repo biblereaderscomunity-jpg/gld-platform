@@ -13,7 +13,7 @@ if method_marker not in php:
  public function uploadYouthMedia(Request $request, int $id) {
   $user=$request->user();
   abort_unless($user && $user->can('youth_activities.manage'),403,'Permission de gestion des activités jeunesse requise.');
-  $activity=\\App\\Models\\YouthActivity::query()->findOrFail($id);
+  $activity=\App\Models\YouthActivity::query()->findOrFail($id);
   $this->assertRecord($request,$activity);
   $request->validate([
    'file'=>['required','file','max:15360','mimetypes:image/jpeg,image/png,image/webp,video/mp4,video/webm,application/pdf'],
@@ -48,7 +48,7 @@ if route_marker not in source:
     if source.count(anchor) != 1:
         raise SystemExit("Authenticated mission media route anchor missing or ambiguous; refusing youth route insertion.")
     route = "Route::post('/admin/media/youth/{id}', [\\App\\Http\\Controllers\\Api\\V1\\Admin\\MediaUploadController::class, 'uploadYouthMedia'])->middleware('auth:sanctum'); // " + route_marker
-    source = source.replace(anchor, anchor + "\\n    " + route, 1)
+    source = source.replace(anchor, anchor + "\n    " + route, 1)
     routes.write_text(source, encoding="utf-8")
 
 print("Authenticated youth media upload route installed; files remain private pending approval.")
