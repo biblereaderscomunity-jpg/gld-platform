@@ -73,7 +73,7 @@ if "gldOpenMediaManager('/api/v1/admin/projects'" not in source:
         raise SystemExit("Project media selector action missing or ambiguous.")
     source = source.replace(old_click, new_click, 1)
 
-scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
+scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
 if len(scripts) != 1:
     raise SystemExit(f"Expected one dashboard inline script, found {len(scripts)}.")
 check = Path("/tmp/gld-project-media-dashboard.js")
