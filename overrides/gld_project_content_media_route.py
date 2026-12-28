@@ -27,6 +27,6 @@ project_route=route.replace('/admin/media/events/{contentId}','/admin/media/proj
 project_route=project_route.replace("'events'","'projects'").replace('"events"','"projects"')
 if project_route==route:
     raise SystemExit('Project route clone did not change its URI.')
-source=source[:method_end+1]+"\\n    "+project_route+" // "+marker+source[method_end+1:]
+source=source[:method_end+1]+"\n    "+project_route+" // "+marker+source[method_end+1:]
 route_file.write_text(source,encoding='utf-8')
 print('Generic project media upload route installed using the same secured content-media workflow as events.')
