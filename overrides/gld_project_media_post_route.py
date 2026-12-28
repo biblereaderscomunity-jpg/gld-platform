@@ -65,9 +65,8 @@ if "gldMediaConfig['/api/v1/admin/projects']" not in source:
         raise SystemExit("Unified media config anchor missing or ambiguous.")
     source = source.replace(config_anchor, config_new, 1)
 
-old_click = "else openContentMediaManager(section,Number(record.id),record.title||record.name||section,!!record.is_minor);"
-new_click = """else if(section==='projects'){if(typeof gldOpenMediaManager!=='function'){alert('Le gestionnaire central des médias n’est pas disponible.');return;}gldOpenMediaManager('/api/v1/admin/projects',Number(record.id));}
- else openContentMediaManager(section,Number(record.id),record.title||record.name||section,!!record.is_minor);"""
+old_click = "}else openContentMediaManager(section,Number(record.id),record.title||record.name||section,!!record.is_minor);"
+new_click = """}else if(section==='projects'){if(typeof gldOpenMediaManager!=='function'){alert('Le gestionnaire central des médias n’est pas disponible.');return;}gldOpenMediaManager('/api/v1/admin/projects',Number(record.id));}else openContentMediaManager(section,Number(record.id),record.title||record.name||section,!!record.is_minor);"""
 if "gldOpenMediaManager('/api/v1/admin/projects'" not in source:
     if source.count(old_click) != 1:
         raise SystemExit("Project media selector action missing or ambiguous.")
