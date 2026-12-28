@@ -349,7 +349,7 @@ RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_testimony_
 RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_content_media_workflow.py').write_bytes(gzip.decompress(Path('/tmp/gld_content_media_workflow.py.gz').read_bytes()))" \
     && python3 /tmp/gld_media_workflow_compat.py \
     && python3 /tmp/gld_content_media_workflow.py /src/app
-    && python3 /tmp/gld_project_content_media_route.py /src/app
+RUN python3 /tmp/gld_project_content_media_route.py /src/app
 
 # Unified media compatibility: images, videos and PDFs across GLD modules.
 RUN python3 /tmp/gld_unified_media_uploads.py /src/app
