@@ -42,6 +42,26 @@ if method_marker not in php:
     php = php[:end] + "\n // " + method_marker + "\n" + method + "\n" + php[end:]
     controller.write_text(php, encoding="utf-8")
 
+
+# Resolve the permission using GLD's actual role-assignment schema.
+# User::can() does not resolve the dot-coded permissions in this installation.
+old_guard = "$user && $user->can('youth_activities.manage')"
+new_guard = """$user && DB::table('user_assignments as ua')
+   ->join('roles as r','r.id','=','ua.role_id')
+   ->join('permission_role as pr','pr.role_id','=','r.id')
+   ->join('permissions as p','p.id','=','pr.permission_id')
+   ->where('ua.user_id',$user->id)->where('ua.is_active',true)
+   ->where('p.code','youth_activities.manage')
+   ->where(function($q){$q->whereNull('ua.starts_at')->orWhereDate('ua.starts_at','<=',today());})
+   ->where(function($q){$q->whereNull('ua.ends_at')->orWhereDate('ua.ends_at','>=',today());})
+   ->exists()"""
+if old_guard in php:
+    php = php.replace(old_guard, new_guard, 1)
+    controller.write_text(php, encoding="utf-8")
+    print("Youth permission check now follows active GLD role assignments.")
+elif "where('p.code','youth_activities.manage')" not in php:
+    raise SystemExit("Could not locate youth permission guard; refusing an unsafe patch.")
+
 route_marker = "GLD_YOUTH_MEDIA_POST_ROUTE_V1"
 if route_marker not in source:
     anchor = "Route::post('/admin/media/mission/{id}', [\\App\\Http\\Controllers\\Api\\V1\\Admin\\MediaUploadController::class, 'uploadMissionMedia'])->middleware('auth:sanctum');"
