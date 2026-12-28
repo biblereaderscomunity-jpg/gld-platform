@@ -9,7 +9,7 @@ source = view.read_text(encoding="utf-8")
 
 helper = r'''// GLD_MEDIA_MANAGER_SELECTOR_V2
 function attachMediaManagerSelector(target,records,path){
- const sections={'/api/v1/admin/gallery':'gallery','/api/v1/admin/news':'news','/api/v1/admin/projects':'projects','/api/v1/admin/events':'events','/api/v1/admin/testimonies':'testimonies'};
+ const sections={'/api/v1/admin/gallery':'gallery','/api/v1/admin/news':'news','/api/v1/admin/projects':'projects','/api/v1/admin/events':'events','/api/v1/admin/testimonies':'testimonies','/api/v1/admin/training/courses':'course'};
  const section=sections[path];if(!section||!Array.isArray(records)||!records.length)return;
  const panel=document.createElement('div');panel.className='admin-form';panel.dataset.mediaManage='selector';
  const label=document.createElement('label');label.textContent='Choisir un élément pour gérer les photos';
