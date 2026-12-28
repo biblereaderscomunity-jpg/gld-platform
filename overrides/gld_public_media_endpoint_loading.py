@@ -107,7 +107,7 @@ info_loader = r"""
 """
 patch("resources/views/gld-info.blade.php", [
     (" function card(x,kind){", info_loader + "\n function card(x,kind){"),
-    ("  let media=image?'<img src=\"'+esc(image)+'\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:170px;object-fit:cover;border-radius:9px;margin-bottom:12px\">':'';",
+    ("  return '<article class="card">'+media+'<div class="symbol">'", "  return '<article class="card">'+gldInfoMediaMarkup(x)+media+'<div class="symbol">'", "GLD INFO media markup"),
      "  let media=gldInfoMediaMarkup(x)+(image&&!gldInfoMediaMarkup(x)?'<img src=\"'+esc(image)+'\" alt=\"\" loading=\"lazy\" style=\"width:100%;height:170px;object-fit:cover;border-radius:9px;margin-bottom:12px\">':'');"),
     ("   el.innerHTML=items.length?items.slice(0,6).map(x=>card(x,f.kind)).join(''):'<div class=\"notice\">'+esc(f.empty)+'</div>';",
      "   el.innerHTML=items.length?items.slice(0,6).map(x=>card(x,f.kind)).join(''):'<div class=\"notice\">'+esc(f.empty)+'</div>';\n   if(items.length)loadGldInfoMedia(items.slice(0,6),f.kind).then(()=>{el.innerHTML=items.slice(0,6).map(x=>card(x,f.kind)).join('');});"),
