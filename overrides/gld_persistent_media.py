@@ -82,6 +82,18 @@ class MediaUploadController extends Controller {
    'is_cover'=>(bool)$asset->is_cover,'publicly_approved'=>true,
    'download_url'=>url('/api/v1/public/media/'.$asset->id)
   ])->values();
+  // Merge approved files stored by the generic content-media workflow.
+  $sectionMap=['project'=>'projects','gallery'=>'gallery','event'=>'events','news'=>'news','testimony'=>'testimonies'];
+  $mediaSection=$sectionMap[$ownerType]??null;
+  if($mediaSection){
+   $isMinor=false;
+   if($ownerType==='testimony')$isMinor=(bool)($owner->first(['is_minor'])->is_minor??false);
+   $genericMedia=\\Illuminate\\Support\\Facades\\DB::table('gld_content_media')->where('section',$mediaSection)->where('content_id',$ownerId)->where('status','approved')->orderByDesc('is_cover')->orderBy('id')->get(['id','mime_type','file_size','original_filename','caption','is_cover','photo_consent_confirmed','guardian_photo_consent_confirmed']);
+   foreach($genericMedia as $media){
+    if($ownerType==='testimony'&&(!(bool)$media->photo_consent_confirmed||($isMinor&&!(bool)$media->guardian_photo_consent_confirmed)))continue;
+    $rows->push(['id'=>$media->id,'mime_type'=>$media->mime_type,'file_size'=>$media->file_size,'original_filename'=>$media->original_filename,'alt_text'=>$media->caption,'is_cover'=>(bool)$media->is_cover,'publicly_approved'=>true,'download_url'=>url('/api/v1/public/media/'.$mediaSection.'/'.$ownerId.'/'.$media->id)]);
+   }
+  }
   // Compatibilité avec les anciennes photos/vidéos conservées dans gallery_items.media.
   if($ownerType==='gallery'){
    $gallery=$owner->first(['media']);$entries=$gallery->media??[];
