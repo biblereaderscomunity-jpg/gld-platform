@@ -19,7 +19,8 @@ def patch(path, replacements):
         if count != 1:
             raise SystemExit(f"{path}: expected exactly one anchor for {label}; found {count}")
         source = source.replace(old, new, 1)
-    source = source.replace("</body>", f"<!-- {marker} -->\n</body>", 1)
+    media_css = "<style>\n.gld-info-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:0 0 14px}.gld-info-media img,.gld-info-media video{display:block;width:100%;max-height:260px;aspect-ratio:16/9;object-fit:contain;border-radius:9px;background:#101828}.gld-info-media a{display:inline-block;padding:9px 12px;border-radius:8px;background:#edf3fb;color:#234f85;font-weight:750}\n</style>\n" if path.endswith("gld-info.blade.php") else ""
+    source = source.replace("</body>", media_css + f"<!-- {marker} -->\n</body>", 1)
     file.write_text(source, encoding="utf-8")
     scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", source, re.S | re.I)
     if scripts:
