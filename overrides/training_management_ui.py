@@ -16,6 +16,7 @@ workspace = r"""
      b.addEventListener('click',()=>showTrainingPanel(key,b));tabs.appendChild(b);
    };
    trainingTab('Modifier un cours','edit-course');
+   trainingTab('Médias des formations','media');
    trainingTab('Séances','sessions');
    trainingTab('Inscriptions','enrollments');
    trainingTab('Présences, évaluations et certificats','tracking');
@@ -108,6 +109,15 @@ workspace = r"""
          trainingCourses=rowsFrom(updated);
          trainingOptions(choice,trainingCourses,x=>(x.title||'Formation')+' · '+(x.code||''));
          choice.value=id;
+       });
+     }else if(kind==='media'){
+       host.innerHTML='<div class="admin-form"><h3>Gérer les médias d’une formation</h3><div class="form-grid"><div class="field" style="grid-column:1/-1"><label>Choisir une formation</label><select id="gldTrainingMediaCourse" data-training-courses required></select></div></div><div class="form-actions"><button type="button" id="gldTrainingMediaOpen">Ouvrir le gestionnaire des médias</button></div><p class="status">Images, vidéos MP4/WebM et PDF. Les fichiers restent privés jusqu’à validation.</p></div>';
+       await trainingCatalogOptions();
+       document.getElementById('gldTrainingMediaOpen').addEventListener('click',()=>{
+         const id=Number(document.getElementById('gldTrainingMediaCourse').value);
+         if(!id){alert('Choisissez une formation.');return;}
+         if(typeof gldOpenMediaManager!=='function'){alert('Le gestionnaire des médias n’est pas disponible.');return;}
+         gldOpenMediaManager('/api/v1/admin/training/courses',id);
        });
      }else if(kind==='sessions'){
        host.innerHTML='<div class="admin-form"><h3>Planifier une séance de formation</h3><form id="gldTrainingSessionForm"><div class="form-grid">'+
@@ -205,4 +215,4 @@ tmp.write_text(scripts[0], encoding="utf-8")
 import subprocess
 subprocess.run(["node", "--check", str(tmp)], check=True)
 view.write_text(source, encoding="utf-8")
-print("GLD training administration tabs and learner form installed; dashboard JavaScript syntax is valid.")
+print("GLD training administration now includes a media manager tab; dashboard JavaScript syntax is valid.")
