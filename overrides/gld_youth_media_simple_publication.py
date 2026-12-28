@@ -7,8 +7,11 @@ source = controller.read_text(encoding="utf-8")
 
 def remove_block(source, start, end, label):
     a = source.find(start)
-    if a < 0 or source.find(start, a + 1) >= 0:
-        raise SystemExit(f"{label}: expected one block start.")
+    if a < 0:
+        # Earlier overlay may already have removed this redundant gate.
+        return source
+    if source.find(start, a + 1) >= 0:
+        raise SystemExit(f"{label}: duplicate block start.")
     b = source.find(end, a)
     if b < 0:
         raise SystemExit(f"{label}: end anchor missing.")
