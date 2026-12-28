@@ -21,6 +21,11 @@ def patch(path, replacements):
             raise SystemExit(f"{path}: expected exactly one anchor for {label}; found {count}")
         source = source.replace(old, new, 1)
     media_css = "<style>\n.gld-info-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:0 0 14px}.gld-info-media img,.gld-info-media video{display:block;width:100%;max-height:260px;aspect-ratio:16/9;object-fit:contain;border-radius:9px;background:#101828}.gld-info-media a{display:inline-block;padding:9px 12px;border-radius:8px;background:#edf3fb;color:#234f85;font-weight:750}\n</style>\n" if path.endswith("gld-info.blade.php") else ""
+    if path.endswith("gld-info.blade.php"):
+        needle = "'+media+'"
+        if source.count(needle) != 1:
+            raise SystemExit(f"{path}: expected one media insertion point; found {source.count(needle)}")
+        source = source.replace(needle, "'+gldInfoMediaMarkup(x)+media+'", 1)
     source = source.replace("</body>", media_css + f"<!-- {marker} -->\n</body>", 1)
     file.write_text(source, encoding="utf-8")
     print(f"Installed public media loading: {path}")
@@ -107,7 +112,6 @@ info_loader = r"""
 """
 patch("resources/views/gld-info.blade.php", [
     (" function card(x,kind){", info_loader + "\n function card(x,kind){"),
-    (r"""  return '<article class="card">'+media+'<div class="symbol">'""", r"""  return '<article class="card">'+gldInfoMediaMarkup(x)+media+'<div class="symbol">'""", "GLD INFO media markup"),
     ("   el.innerHTML=items.length?items.slice(0,6).map(x=>card(x,f.kind)).join(''):'<div class=\"notice\">'+esc(f.empty)+'</div>';",
      "   el.innerHTML=items.length?items.slice(0,6).map(x=>card(x,f.kind)).join(''):'<div class=\"notice\">'+esc(f.empty)+'</div>';\n   if(items.length)loadGldInfoMedia(items.slice(0,6),f.kind).then(()=>{el.innerHTML=items.slice(0,6).map(x=>card(x,f.kind)).join('');});"),
 ])
