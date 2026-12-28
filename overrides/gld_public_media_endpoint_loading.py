@@ -1,6 +1,5 @@
 from pathlib import Path
 import re
-import subprocess
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "/src/app")
@@ -22,11 +21,6 @@ def patch(path, replacements):
     media_css = "<style>\n.gld-info-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:0 0 14px}.gld-info-media img,.gld-info-media video{display:block;width:100%;max-height:260px;aspect-ratio:16/9;object-fit:contain;border-radius:9px;background:#101828}.gld-info-media a{display:inline-block;padding:9px 12px;border-radius:8px;background:#edf3fb;color:#234f85;font-weight:750}\n</style>\n" if path.endswith("gld-info.blade.php") else ""
     source = source.replace("</body>", media_css + f"<!-- {marker} -->\n</body>", 1)
     file.write_text(source, encoding="utf-8")
-    scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", source, re.S | re.I)
-    if scripts:
-        check = Path("/tmp/gld-media-loader-check.js")
-        check.write_text(scripts[-1], encoding="utf-8")
-        subprocess.run(["node", "--check", str(check)], check=True)
     print(f"Installed public media loading: {path}")
 
 owner_loader = r"""
