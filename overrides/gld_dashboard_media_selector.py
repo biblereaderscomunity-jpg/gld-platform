@@ -45,7 +45,7 @@ if call not in render_body:
 if "function attachMediaManagerSelector(" not in source or call not in source[start:source.index("\n}", start)+2]:
     raise SystemExit("Media selector definition/call verification failed.")
 
-scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
+scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
 if len(scripts) != 1:
     raise SystemExit(f"Expected one dashboard inline script, found {len(scripts)}.")
 check = Path("/tmp/gld-dashboard-media-selector-v2.js")
