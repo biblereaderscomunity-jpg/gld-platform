@@ -83,6 +83,7 @@ COPY overrides/gld_dashboard_media_selector.py /tmp/gld_dashboard_media_selector
 COPY overrides/gld_dashboard_media_pending.py /tmp/gld_dashboard_media_pending.py
 COPY overrides/gld_unified_media_uploads.py /tmp/gld_unified_media_uploads.py
 COPY overrides/gld_mission_media_post_route.py /tmp/gld_mission_media_post_route.py
+COPY overrides/gld_youth_media_post_route.py /tmp/gld_youth_media_post_route.py
 COPY overrides/gld_resource_media_endpoint_fix.py /tmp/gld_resource_media_endpoint_fix.py
 COPY overrides/gld_application_catalog_fixes.py /tmp/gld_application_catalog_fixes.py
 COPY overrides/gld_applications_module_upgrade.py.gz.b64 /tmp/gld_applications_module_upgrade.py.gz.b64
@@ -346,6 +347,7 @@ RUN python3 -c "import gzip; from pathlib import Path; Path('/tmp/gld_content_me
 # Unified media compatibility: images, videos and PDFs across GLD modules.
 RUN python3 /tmp/gld_unified_media_uploads.py /src/app
 RUN python3 /tmp/gld_mission_media_post_route.py /src/app
+RUN python3 /tmp/gld_youth_media_post_route.py /src/app
 RUN python3 /tmp/gld_resource_media_endpoint_fix.py /src/app
 
 RUN python3 /tmp/gld_dashboard_media_selector.py /src/app
