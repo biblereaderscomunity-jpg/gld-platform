@@ -92,6 +92,7 @@ COPY overrides/gld_testimony_array_compat_v4.py /tmp/gld_testimony_array_compat_
 COPY overrides/gld_project_media_post_route.py /tmp/gld_project_media_post_route.py
 COPY overrides/gld_resource_media_endpoint_fix.py /tmp/gld_resource_media_endpoint_fix.py
 COPY overrides/gld_video_upload_limits.py /tmp/gld_video_upload_limits.py
+COPY overrides/gld_youth_media_simple_publication.py /tmp/gld_youth_media_simple_publication.py
 COPY overrides/gld_application_catalog_fixes.py /tmp/gld_application_catalog_fixes.py
 COPY overrides/gld_applications_module_upgrade.py.gz.b64 /tmp/gld_applications_module_upgrade.py.gz.b64
 COPY overrides/gld_applications_compat.py /tmp/gld_applications_compat.py
