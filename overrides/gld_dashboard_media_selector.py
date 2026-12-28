@@ -28,6 +28,14 @@ if source.count(anchor) != 1:
 if "function attachMediaManagerSelector(" not in source:
     source = source.replace(anchor, helper + anchor, 1)
 
+# Publish the helper on window so every dashboard callback resolves the same function.
+assignment = "window.attachMediaManagerSelector=attachMediaManagerSelector;"
+if assignment not in source:
+    helper_end = source.find(anchor)
+    if helper_end < 0:
+        raise SystemExit("renderRecords anchor disappeared before helper assignment.")
+    source = source[:helper_end] + assignment + "\\n" + source[helper_end:]
+
 start = source.index(anchor)
 tail = source[start + len(anchor):]
 next_function = re.search(r'\n(?:async\s+)?function\s+[A-Za-z_$][\w$]*\s*\(', tail)
@@ -38,7 +46,10 @@ close = source.rfind("\n}", start, segment_end)
 if close < 0:
     raise SystemExit("Could not locate renderRecords closing brace.")
 render_body = source[start:close]
-call = "attachMediaManagerSelector(target,records,path);"
+call = "if(typeof window.attachMediaManagerSelector==='function')window.attachMediaManagerSelector(target,records,path);"
+legacy_call = "attachMediaManagerSelector(target,records,path);"
+if legacy_call in source and call not in source:
+    source = source.replace(legacy_call, call, 1)
 if call not in render_body:
     source = source[:close] + "\n " + call + source[close:]
 
