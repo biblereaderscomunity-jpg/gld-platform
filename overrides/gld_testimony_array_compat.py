@@ -12,6 +12,6 @@ if marker not in source:
     source, count = re.subn(r'(\$[A-Za-z_][A-Za-z0-9_]*)->id\b', r"data_get(\1, 'id')", source)
     if count < 1:
         raise SystemExit('No id property access found in TestimonyController; refusing a no-op patch.')
-    source=source.replace('<?php', '<?php\\n// '+marker, 1)
+    source=source.replace('<?php', '<?php\n// '+marker, 1)
     controller.write_text(source,encoding='utf-8')
 print('Public testimony array rows are normalized before approved media lookup.')
