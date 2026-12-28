@@ -16,7 +16,7 @@ if method_marker not in php:
   $activity=\App\Models\YouthActivity::query()->findOrFail($id);
   $this->assertRecord($request,$activity);
   $request->validate([
-   'file'=>['required','file','max:15360','mimetypes:image/jpeg,image/png,image/webp,video/mp4,video/webm,application/pdf'],
+   'file'=>['required','file','max:102400','mimetypes:image/jpeg,image/png,image/webp,video/mp4,video/webm,application/pdf'],
    'alt_text'=>['nullable','string','max:240']
   ]);
   $file=$request->file('file');
