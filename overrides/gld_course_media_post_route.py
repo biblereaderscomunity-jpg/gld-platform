@@ -22,7 +22,7 @@ if method_marker not in php:
    ->where(function($q){$q->whereNull('ua.ends_at')->orWhereDate('ua.ends_at','>=',today());})
    ->exists();
   abort_unless($allowed,403,'Permission de gestion des formations requise.');
-  $course=\\App\\Models\\Course::query()->findOrFail($id);
+  $course=\App\Models\Course::query()->findOrFail($id);
   $this->assertRecord($request,$course);
   $request->validate(['file'=>['required','file','max:102400','mimetypes:image/jpeg,image/png,image/webp,video/mp4,video/webm,application/pdf'],'alt_text'=>['nullable','string','max:240']]);
   $file=$request->file('file');
@@ -49,10 +49,10 @@ if method_marker not in php:
 
 route_marker='GLD_COURSE_MEDIA_POST_ROUTE_V1'
 if route_marker not in source:
-    anchor="Route::post('/admin/media/youth/{id}', [\\\\App\\\\Http\\\\Controllers\\\\Api\\\\V1\\\\Admin\\\\MediaUploadController::class, 'uploadYouthMedia'])->middleware('auth:sanctum');"
+    anchor="Route::post('/admin/media/youth/{id}', [\\App\\Http\\Controllers\\Api\\V1\\Admin\\MediaUploadController::class, 'uploadYouthMedia'])->middleware('auth:sanctum');"
     if source.count(anchor)!=1:
         raise SystemExit('Authenticated youth media POST route anchor missing or ambiguous.')
-    route="Route::post('/admin/media/course/{id}', [\\\\App\\\\Http\\\\Controllers\\\\Api\\\\V1\\\\Admin\\\\MediaUploadController::class, 'uploadCourseMedia'])->middleware('auth:sanctum'); // "+route_marker
+    route="Route::post('/admin/media/course/{id}', [\\App\\Http\\Controllers\\Api\\V1\\Admin\\MediaUploadController::class, 'uploadCourseMedia'])->middleware('auth:sanctum'); // "+route_marker
     source=source.replace(anchor,anchor+"\\n    "+route,1)
     routes.write_text(source,encoding='utf-8')
 print('Authenticated course media upload route installed; approval remains separate.')
