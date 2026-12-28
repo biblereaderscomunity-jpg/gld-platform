@@ -87,6 +87,7 @@ COPY overrides/gld_mission_media_post_route.py /tmp/gld_mission_media_post_route
 COPY overrides/gld_youth_media_post_route.py /tmp/gld_youth_media_post_route.py
 COPY overrides/gld_course_media_post_route.py /tmp/gld_course_media_post_route.py
 COPY overrides/gld_testimony_array_compat.py /tmp/gld_testimony_array_compat.py
+COPY overrides/gld_testimony_array_compat_v3.py /tmp/gld_testimony_array_compat_v3.py
 COPY overrides/gld_resource_media_endpoint_fix.py /tmp/gld_resource_media_endpoint_fix.py
 COPY overrides/gld_video_upload_limits.py /tmp/gld_video_upload_limits.py
 COPY overrides/gld_application_catalog_fixes.py /tmp/gld_application_catalog_fixes.py
@@ -355,6 +356,7 @@ RUN python3 /tmp/gld_mission_media_post_route.py /src/app
 RUN python3 /tmp/gld_youth_media_post_route.py /src/app
 RUN python3 /tmp/gld_course_media_post_route.py /src/app
 RUN python3 /tmp/gld_testimony_array_compat.py /src/app
+RUN python3 /tmp/gld_testimony_array_compat_v3.py /src/app
 RUN python3 /tmp/gld_resource_media_endpoint_fix.py /src/app
 
 RUN python3 /tmp/gld_dashboard_media_selector.py /src/app
