@@ -15,13 +15,13 @@ if marker not in source:
         raise SystemExit(f'Expected one withApprovedPhotos method, found {len(matches)}.')
     match=matches[0]
     guard="""
-  // Public testimony rows may be arrays after paginator transformation.
-  // Normalize them to the Eloquent model before reading id or relationships.
-  if (is_array($testimony)) {
-   $testimony = new \\App\\Models\\Testimony($testimony);
-  }
+  // The paginator may supply arrays; read the identifier without object-only access.
+  $testimonyId = is_array($testimony)
+   ? ($testimony['id'] ?? null)
+   : (is_object($testimony) && method_exists($testimony, 'getKey') ? $testimony->getKey() : null);
   // """+marker+"""
 """
+    source=source.replace('$testimony->id', '$testimonyId')
     source=source[:match.end()]+guard+source[match.end():]
     controller.write_text(source,encoding='utf-8')
 print('Public testimony array rows are normalized before approved media lookup.')
