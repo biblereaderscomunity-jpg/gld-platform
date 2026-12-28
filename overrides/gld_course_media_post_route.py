@@ -44,7 +44,7 @@ if method_marker not in php:
 '''
     end=php.rfind('}')
     if end<0: raise SystemExit('MediaUploadController class closing brace not found.')
-    php=php[:end]+"\\n // "+method_marker+"\\n"+method+"\\n"+php[end:]
+    php=php[:end]+"\n // "+method_marker+"\n"+method+"\n"+php[end:]
     controller.write_text(php,encoding='utf-8')
 
 route_marker='GLD_COURSE_MEDIA_POST_ROUTE_V1'
@@ -53,6 +53,6 @@ if route_marker not in source:
     if source.count(anchor)!=1:
         raise SystemExit('Authenticated youth media POST route anchor missing or ambiguous.')
     route="Route::post('/admin/media/course/{id}', [\\App\\Http\\Controllers\\Api\\V1\\Admin\\MediaUploadController::class, 'uploadCourseMedia'])->middleware('auth:sanctum'); // "+route_marker
-    source=source.replace(anchor,anchor+"\\n    "+route,1)
+    source=source.replace(anchor,anchor+"\n    "+route,1)
     routes.write_text(source,encoding='utf-8')
 print('Authenticated course media upload route installed; approval remains separate.')
