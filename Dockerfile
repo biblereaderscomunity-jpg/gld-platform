@@ -88,6 +88,7 @@ COPY overrides/gld_youth_media_post_route.py /tmp/gld_youth_media_post_route.py
 COPY overrides/gld_course_media_post_route.py /tmp/gld_course_media_post_route.py
 COPY overrides/gld_testimony_array_compat.py /tmp/gld_testimony_array_compat.py
 COPY overrides/gld_testimony_array_compat_v3.py /tmp/gld_testimony_array_compat_v3.py
+COPY overrides/gld_project_media_post_route.py /tmp/gld_project_media_post_route.py
 COPY overrides/gld_resource_media_endpoint_fix.py /tmp/gld_resource_media_endpoint_fix.py
 COPY overrides/gld_video_upload_limits.py /tmp/gld_video_upload_limits.py
 COPY overrides/gld_application_catalog_fixes.py /tmp/gld_application_catalog_fixes.py
@@ -374,6 +375,7 @@ RUN python3 /tmp/gld_dashboard_media_selector.py /src/app
 RUN python3 /tmp/gld_dashboard_form_audit.py /src/app
 # Final idempotent pass: restore the global media selector after all dashboard rewrites.
 RUN python3 /tmp/gld_dashboard_media_selector.py /src/app
+RUN python3 /tmp/gld_project_media_post_route.py /src/app
 # Align dashboard, Laravel, PHP-FPM and Nginx limits for video uploads.
 RUN python3 /tmp/gld_video_upload_limits.py /src/app
 
@@ -416,7 +418,7 @@ RUN set -eux; \
     echo "GLD_CHECK_3_ROUTE_LIST_OK"; \
     echo "GLD_CHECK_4_CONTENT_REGISTRY_ROUTES_START"; \
     php artisan route:list --json > /tmp/gld-routes.json; \
-    php -r '$routes=json_decode(file_get_contents("/tmp/gld-routes.json"),true,512,JSON_THROW_ON_ERROR); $required=["api/v1/admin/projects","api/v1/admin/gallery","api/v1/admin/missions","api/v1/admin/youth-activities","api/v1/admin/resources","api/v1/admin/news","api/v1/admin/events","api/v1/admin/testimonies"]; foreach($required as $uri){$found=false;foreach($routes as $route){if(($route["uri"]??"")===$uri && str_contains((string)($route["method"]??""),"GET")){$found=true;break;}}if(!$found){fwrite(STDERR,"Missing authenticated content-list GET route: ".$uri.PHP_EOL);exit(1);}} $writes=["api/v1/admin/news"=>"POST","api/v1/admin/testimonies"=>"POST","api/v1/admin/finance/transactions"=>"POST","api/v1/admin/media/mission/{id}"=>"POST","api/v1/admin/media/youth/{id}"=>"POST","api/v1/admin/media/course/{id}"=>"POST","api/v1/admin/media/gallery/{contentId}"=>"POST","api/v1/admin/media/news/{contentId}"=>"POST","api/v1/admin/media/events/{contentId}"=>"POST","api/v1/admin/media/testimonies/{contentId}"=>"POST","api/v1/admin/resources/{resource}/files"=>"POST"]; foreach($writes as $uri=>$method){$found=false;foreach($routes as $route){if(($route["uri"]??"")===$uri && str_contains((string)($route["method"]??""),$method)){$found=true;break;}}if(!$found){fwrite(STDERR,"Missing authenticated create route ".$method." ".$uri.PHP_EOL);exit(1);}} $financeRead=false;foreach($routes as $route){if(($route["uri"]??"")==="api/v1/admin/finance/transactions" && str_contains((string)($route["method"]??""),"GET")){$financeRead=true;break;}}if(!$financeRead){fwrite(STDERR,"Missing authenticated finance transactions GET route.".PHP_EOL);exit(1);}'; \
+    php -r '$routes=json_decode(file_get_contents("/tmp/gld-routes.json"),true,512,JSON_THROW_ON_ERROR); $required=["api/v1/admin/projects","api/v1/admin/gallery","api/v1/admin/missions","api/v1/admin/youth-activities","api/v1/admin/resources","api/v1/admin/news","api/v1/admin/events","api/v1/admin/testimonies"]; foreach($required as $uri){$found=false;foreach($routes as $route){if(($route["uri"]??"")===$uri && str_contains((string)($route["method"]??""),"GET")){$found=true;break;}}if(!$found){fwrite(STDERR,"Missing authenticated content-list GET route: ".$uri.PHP_EOL);exit(1);}} $writes=["api/v1/admin/news"=>"POST","api/v1/admin/testimonies"=>"POST","api/v1/admin/finance/transactions"=>"POST","api/v1/admin/media/mission/{id}"=>"POST","api/v1/admin/media/youth/{id}"=>"POST","api/v1/admin/media/course/{id}"=>"POST","api/v1/admin/media/project/{id}"=>"POST","api/v1/admin/media/gallery/{contentId}"=>"POST","api/v1/admin/media/news/{contentId}"=>"POST","api/v1/admin/media/events/{contentId}"=>"POST","api/v1/admin/media/testimonies/{contentId}"=>"POST","api/v1/admin/resources/{resource}/files"=>"POST"]; foreach($writes as $uri=>$method){$found=false;foreach($routes as $route){if(($route["uri"]??"")===$uri && str_contains((string)($route["method"]??""),$method)){$found=true;break;}}if(!$found){fwrite(STDERR,"Missing authenticated create route ".$method." ".$uri.PHP_EOL);exit(1);}} $financeRead=false;foreach($routes as $route){if(($route["uri"]??"")==="api/v1/admin/finance/transactions" && str_contains((string)($route["method"]??""),"GET")){$financeRead=true;break;}}if(!$financeRead){fwrite(STDERR,"Missing authenticated finance transactions GET route.".PHP_EOL);exit(1);}'; \
     echo "GLD_CHECK_4_CONTENT_AND_FINANCE_ROUTES_OK"
 
 FROM php:8.4-fpm-bookworm AS runtime
