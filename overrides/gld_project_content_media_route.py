@@ -5,6 +5,11 @@ import sys
 root=Path(sys.argv[1])
 routes_dir=root/'routes'
 marker='GLD_PROJECT_CONTENT_MEDIA_POST_V1'
+workflow=Path('/tmp/gld_content_media_workflow.py')
+if workflow.exists():
+    for line_no,line in enumerate(workflow.read_text(encoding='utf-8').splitlines(),1):
+        if 'ContentMediaController' in line or 'Route::' in line or 'media' in line and ('section' in line or 'events' in line or 'projects' in line):
+            print(f'GLD_CONTENT_WORKFLOW:{line_no}:{line.strip()[:260]}')
 matches=[]
 for route_file in routes_dir.rglob('*.php'):
     source=route_file.read_text(encoding='utf-8')
