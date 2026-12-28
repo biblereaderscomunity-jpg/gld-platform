@@ -361,6 +361,8 @@ RUN python3 /tmp/gld_youth_guarantees_removal.py
 # Reinstall the media selector AFTER the youth cleanup, which rewrites the dashboard script.
 RUN python3 /tmp/gld_dashboard_media_selector.py /src/app
 RUN python3 /tmp/gld_dashboard_form_audit.py /src/app
+# Final idempotent pass: restore the global media selector after all dashboard rewrites.
+RUN python3 /tmp/gld_dashboard_media_selector.py /src/app
 
 FROM node:22-bookworm-slim AS assets
 
