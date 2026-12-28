@@ -80,7 +80,7 @@ async function loadPublicFeed(endpoint, target) {
       // Publish the catalogue immediately; optional media must never block text resources.
       target.value = rows;
       const publicOwnerType = ({
-        '/api/v1/public/youth-activities': 'youth-activities',
+        '/api/v1/public/youth-activities': 'youth',
         '/api/v1/public/courses': 'course',
         '/api/v1/public/missions': 'mission',
         '/api/v1/public/projects': 'project',
