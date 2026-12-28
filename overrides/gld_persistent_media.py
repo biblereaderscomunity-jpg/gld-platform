@@ -41,6 +41,8 @@ class MediaUploadController extends Controller {
   $item->update(['media'=>$media]);if(!$item->cover_url){$cover=collect($media)->first(fn($m)=>($m['type']??null)==='image');if($cover)$item->update(['cover_url'=>$cover['url']]);}return response()->json(['message'=>'Médias enregistrés.','media'=>array_map(fn($m)=>['type'=>$m['type'],'url'=>$m['url'],'caption'=>$m['caption']??''],$media)],201);
  }
  public function publicOwnerMedia(string $ownerType,int $ownerId){
+  // Accept the public youth-activities URL alias while keeping the canonical media owner type.
+  if($ownerType==='youth-activities')$ownerType='youth';
   $map=[
    'mission'=>['missions','published',false],
    'project'=>['projects','published',true],
@@ -177,7 +179,7 @@ if "'/public/resource-files/" not in s:
   "\n    Route::get('/public/media/{assetId}', [MediaUploadController::class, 'publicMediaAsset'])->whereNumber('assetId');"
   "\n    Route::get('/public/gallery-media/{itemId}/{index}', [MediaUploadController::class, 'galleryFile'])->whereNumber('itemId')->whereNumber('index');"
   "\n    Route::get('/public/resources/{resourceId}/media', [MediaUploadController::class, 'publicResourceMedia'])->whereNumber('resourceId');"
-  "\n    Route::get('/public/{ownerType}/{ownerId}/media', [MediaUploadController::class, 'publicOwnerMedia'])->where('ownerType', 'mission|project|gallery|youth|course|event|news|testimony')->whereNumber('ownerId');"
+  "\n    Route::get('/public/{ownerType}/{ownerId}/media', [MediaUploadController::class, 'publicOwnerMedia'])->where('ownerType', 'mission|project|gallery|youth|youth-activities|course|event|news|testimony')->whereNumber('ownerId');"
  )
  s=s.replace(a, a + routes_to_add, 1)
 a="            Route::post('/', [ResourceController::class, 'store']);"
