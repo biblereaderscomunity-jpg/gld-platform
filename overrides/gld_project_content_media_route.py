@@ -19,8 +19,8 @@ if len(matches)!=1:
     candidates=[]
     for route_file in routes_dir.rglob('*.php'):
         for line_no,line in enumerate(route_file.read_text(encoding='utf-8').splitlines(),1):
-            if 'Route::post' in line or ('events' in line and 'contentId' in line):
-                candidates.append(f'{route_file.relative_to(root)}:{line_no}:{line.strip()[:220]}')
+            if 'ContentMediaController' in line or 'media' in line and ('section' in line or 'contentId' in line):
+                candidates.append(f'{route_file.relative_to(root)}:{line_no}:{line.strip()[:240]}')
     raise SystemExit(f'Expected one generic events media upload route to clone, found {len(matches)}. Candidates: {candidates[:12]}')
 route_file,source,method_start,method_end,route=matches[0]
 project_route=route.replace('/admin/media/events/{contentId}','/admin/media/projects/{contentId}')
