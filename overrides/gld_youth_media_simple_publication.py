@@ -50,7 +50,7 @@ html = html.replace("Média ajouté. Cliquez sur Publier pour le rendre public."
 html = html.replace("Média jeunesse enregistré en privé. La publication reste soumise à la validation et aux autorisations requises.", "Média enregistré et associé à la fiche.")
 # Do not show a second publication action for youth files: their visibility follows the activity's status.
 html = html.replace("(a.publicly_approved?'':'<button type=\"button\" data-gld-media-approve=\"'+aid+'\">Publier</button>')", "(a.publicly_approved?'':'<button type=\"button\" data-gld-media-approve=\"'+aid+'\">Publier</button>')")
-scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", html, re.S | re.I)
+scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, re.S | re.I)
 if len(scripts) != 1:
     raise SystemExit(f"Expected one dashboard script, found {len(scripts)}.")
 tmp = Path("/tmp/gld-youth-simple-dashboard.js")
