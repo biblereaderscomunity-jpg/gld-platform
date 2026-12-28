@@ -16,6 +16,6 @@ if marker not in source:
     project_route=project_route.replace("'events'","'projects'").replace('"events"','"projects"')
     if project_route==route:
         raise SystemExit('Project route clone did not change its URI.')
-    source=source[:matches[0].end()]+ "\\n    "+project_route+" // "+marker + source[matches[0].end():]
+    source=source[:matches[0].end()]+ "\n    "+project_route+" // "+marker + source[matches[0].end():]
     routes.write_text(source,encoding='utf-8')
 print('Generic project media upload route installed using the same secured content-media workflow as events.')
