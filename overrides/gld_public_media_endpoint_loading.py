@@ -13,7 +13,9 @@ def patch(path, replacements):
     if marker in source:
         print(f"Already patched: {path}")
         return
-    for old, new, label in replacements:
+    for replacement in replacements:
+        old, new = replacement[0], replacement[1]
+        label = replacement[2] if len(replacement) > 2 else old[:80]
         count = source.count(old)
         if count != 1:
             raise SystemExit(f"{path}: expected exactly one anchor for {label}; found {count}")
