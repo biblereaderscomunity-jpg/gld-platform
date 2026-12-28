@@ -21,11 +21,13 @@ if method_marker not in php:
   $mime=$file->getMimeType();
   $path=$file->store('gld/media/mission/'.$id,'gld_media');
   abort_unless($path,500,'Impossible d’enregistrer le média dans le stockage GLD.');
+  $isCover=str_starts_with($mime,'image/');
+  if($isCover) DB::table('gld_media_assets')->where('owner_type','mission')->where('owner_id',$id)->where('is_cover',true)->update(['is_cover'=>false]);
   $assetId=DB::table('gld_media_assets')->insertGetId([
    'owner_type'=>'mission','owner_id'=>$id,'disk'=>'gld_media','file_path'=>$path,
    'mime_type'=>$mime,'file_size'=>$file->getSize(),
    'original_filename'=>Str::limit(basename($file->getClientOriginalName()),240,''),
-   'alt_text'=>$request->input('alt_text'),'is_cover'=>str_starts_with($mime,'image/'),
+   'alt_text'=>$request->input('alt_text'),'is_cover'=>$isCover,
    'publicly_approved'=>false,'uploaded_by'=>$user->id,
    'created_at'=>now(),'updated_at'=>now()
   ]);
@@ -47,6 +49,6 @@ if route_marker not in source:
     if source.count(anchor) != 1:
         raise SystemExit("Could not locate the API v1 route insertion anchor.")
     route = r"    Route::post('/admin/media/mission/{id}', [\App\Http\Controllers\Api\V1\Admin\MediaUploadController::class, 'uploadMissionMedia'])->middleware('auth:sanctum'); // " + route_marker
-    source = source.replace(anchor, anchor + "\\n" + route, 1)
+    source = source.replace(anchor, anchor + "\n" + route, 1)
     routes.write_text(source, encoding="utf-8")
     print("Authenticated mission-only POST route registered.")
