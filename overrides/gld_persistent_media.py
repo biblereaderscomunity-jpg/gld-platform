@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 class MediaUploadController extends Controller {
  use EnforcesTerritorialAccess;
  private const MIME_TYPES=['image/jpeg','image/png','image/webp','image/gif','application/pdf','audio/mpeg','audio/mp4','audio/ogg','video/mp4','video/webm'];
@@ -99,7 +99,7 @@ class MediaUploadController extends Controller {
   }
   return response()->json(['data'=>$rows->values()])->header('Cache-Control','public, max-age=60, stale-while-revalidate=300');
  }
- public function publicMediaAsset(int $assetId):StreamedResponse{
+ public function publicMediaAsset(int $assetId):Response{
   $asset=\Illuminate\Support\Facades\DB::table('gld_media_assets')->where('id',$assetId)->where('publicly_approved',true)->first();
   abort_unless($asset,404);
   $map=[
