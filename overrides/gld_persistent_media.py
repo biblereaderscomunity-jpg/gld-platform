@@ -127,7 +127,7 @@ class MediaUploadController extends Controller {
   abort_unless($owner->exists(),404);
   abort_unless(!empty($asset->disk)&&!empty($asset->file_path),404);
   $disk=Storage::disk($asset->disk);
-  abort_unless($disk->exists($asset->file_path),404);
+  // Neon S3 may report a false negative for exists() on private objects; video access is validated by its signed URL instead.\n  if(!str_starts_with($asset->mime_type?:'', 'video/'))abort_unless($disk->exists($asset->file_path),404);
   $mime=$asset->mime_type?:'application/octet-stream';
   $filename=basename($asset->original_filename?:'gld-media');
   // Stream large video files directly from Neon Object Storage with a signed URL.
