@@ -136,7 +136,7 @@ class MediaUploadController extends Controller {
    try{
     $signedUrl=$disk->temporaryUrl($asset->file_path,now()->addHours(6),['ResponseContentType'=>$mime,'ResponseContentDisposition'=>'inline; filename="'.addslashes($filename).'"']);
     return redirect()->away($signedUrl,302,['Cache-Control'=>'no-store','X-Content-Type-Options'=>'nosniff']);
-   }catch(\\Throwable $e){report($e);abort(502,'Le stockage vidéo est temporairement indisponible.');}
+   }catch(\Throwable $e){report($e);abort(502,'Le stockage vidéo est temporairement indisponible.');}
   }
   $servePath=$asset->file_path;
   // Generate and cache a WebP preview once; keep the original object untouched.
