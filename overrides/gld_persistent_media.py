@@ -130,6 +130,14 @@ class MediaUploadController extends Controller {
   abort_unless($disk->exists($asset->file_path),404);
   $mime=$asset->mime_type?:'application/octet-stream';
   $filename=basename($asset->original_filename?:'gld-media');
+  // Stream large video files directly from Neon Object Storage with a signed URL.
+  // This avoids PHP/S3 exists() false negatives and preserves browser byte-range seeking.
+  if(str_starts_with($mime,'video/')){
+   try{
+    $signedUrl=$disk->temporaryUrl($asset->file_path,now()->addHours(6),['ResponseContentType'=>$mime,'ResponseContentDisposition'=>'inline; filename="'.addslashes($filename).'"']);
+    return redirect()->away($signedUrl,302,['Cache-Control'=>'no-store','X-Content-Type-Options'=>'nosniff']);
+   }catch(\\Throwable $e){report($e);abort(502,'Le stockage vidéo est temporairement indisponible.');}
+  }
   $servePath=$asset->file_path;
   // Generate and cache a WebP preview once; keep the original object untouched.
   if(str_starts_with($mime,'image/')&&function_exists('imagecreatefromstring')&&function_exists('imagewebp')){
