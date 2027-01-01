@@ -1,23 +1,36 @@
 from pathlib import Path
-import sys
+import re, sys
 
 root = Path(sys.argv[1])
 routes = root / "routes/api.php"
 source = routes.read_text(encoding="utf-8")
-marker = "GLD_PUBLIC_MEDIA_ROUTES_V2"
-if marker not in source:
-    additions = r"""
-// GLD_PUBLIC_MEDIA_ROUTES_V2 — one public delivery route for all published media.
-\Illuminate\Support\Facades\Route::get('/v1/public/media/{assetId}', [\App\Http\Controllers\Api\V1\Admin\MediaUploadController::class, 'publicMediaAsset'])->whereNumber('assetId');
+marker = "GLD_PUBLIC_MEDIA_ROUTES_V3"
+
+# The previous media overlay registered a second route using a different controller.
+# Repoint the existing route itself so Laravel cannot dispatch to the legacy handler.
+line_pattern = re.compile(r"(?m)^(?P<indent>\s*)Route::get\((?P<quote>['\"])(?P<path>[^'\"]*/public/media/\{(?:asset|assetId)\})(?P=quote),\s*\[(?P<action>[^\]]+)\]\)(?P<tail>[^;\n]*;)")
+matches = list(line_pattern.finditer(source))
+if matches:
+    for match in reversed(matches):
+        action = r"[\App\Http\Controllers\Api\V1\Admin\MediaUploadController::class, 'publicMediaAsset']"
+        replacement = match.group("indent") + "Route::get(" + match.group("quote") + match.group("path") + match.group("quote") + ", " + action + ")" + match.group("tail")
+        source = source[:match.start()] + replacement + source[match.end():]
+    print(f"Repointed {len(matches)} existing public media route(s) to MediaUploadController.")
+else:
+    fallback = r"\Illuminate\Support\Facades\Route::get('/v1/public/media/{assetId}', [\App\Http\Controllers\Api\V1\Admin\MediaUploadController::class, 'publicMediaAsset'])->whereNumber('assetId');"
+    if fallback not in source:
+        source = source.rstrip() + "\n\n" + fallback + "\n"
+    print("Installed fallback public media delivery route.")
+
+# The public-owner catalogue endpoint is shared by all sections, including youth.
+if "publicOwnerMedia" not in source:
+    source = source.rstrip() + r"""
+
 \Illuminate\Support\Facades\Route::get('/v1/public/{ownerType}/{ownerId}/media', [\App\Http\Controllers\Api\V1\Admin\MediaUploadController::class, 'publicOwnerMedia'])
     ->where('ownerType', 'mission|project|gallery|youth|youth-activities|course|event|news|testimony')
     ->whereNumber('ownerId');
-\Illuminate\Support\Facades\Route::get('/v1/public/resources/{resourceId}/media', [\App\Http\Controllers\Api\V1\Admin\MediaUploadController::class, 'publicResourceMedia'])->whereNumber('resourceId');
-\Illuminate\Support\Facades\Route::get('/v1/public/resource-files/{file}', [\App\Http\Controllers\Api\V1\Admin\MediaUploadController::class, 'resourceFile'])->whereNumber('file');
-\Illuminate\Support\Facades\Route::get('/v1/public/gallery-media/{itemId}/{index}', [\App\Http\Controllers\Api\V1\Admin\MediaUploadController::class, 'galleryFile'])->whereNumber('itemId')->whereNumber('index');
 """
-    source = source.rstrip() + "\n\n" + additions + "\n// " + marker + "\n"
-    routes.write_text(source, encoding="utf-8")
-    print("Installed canonical public media routes after the existing API groups.")
-else:
-    print("Canonical public media routes already installed.")
+if marker not in source:
+    source += "\n// " + marker + "\n"
+routes.write_text(source, encoding="utf-8")
+print("Public media routes now use one canonical controller.")
