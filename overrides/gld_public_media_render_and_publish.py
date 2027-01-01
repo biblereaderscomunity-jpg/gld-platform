@@ -42,9 +42,9 @@ for path in ['resources/views/gld-missions.blade.php','resources/views/gld-proje
   anchor=' function render(){'
   if s.count(anchor)!=1: raise SystemExit(f'{path}: render anchor missing')
   s=s.replace(anchor,helper+'\n'+anchor,1)
-  card_anchor="return '<article class=\\\"card\\\"><div class=\\\"symbol\\\">" 
-  if s.count(card_anchor)!=1: raise SystemExit(f'{path}: card return anchor missing')
-  s=s.replace(card_anchor,"return '<article class=\\\"card\\\">'+gldOwnerMediaMarkup(x)+'<div class=\\\"symbol\\\">",1)
+  card_pattern=re.compile(r"return '<article class=\\\\?\\"card\\\\?\\">")
+  s,count=card_pattern.subn(lambda m: r"return '<article class=\\\"card\\\">'+gldOwnerMediaMarkup(x)",s,count=1)
+  if count!=1: raise SystemExit(f'{path}: card return anchor missing or ambiguous')
   s=s.replace('</style>','.gld-info-media{display:grid;gap:10px;margin:0 0 12px}.gld-info-media img,.gld-info-media video{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:9px;background:#101828}.gld-info-media audio{width:100%}\n</style>',1)
   s=s.replace('</body>','<!-- '+marker+' -->\n</body>',1)
   check=Path('/tmp/'+p.stem+'-media.js')
