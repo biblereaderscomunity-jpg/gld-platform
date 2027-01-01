@@ -17,6 +17,26 @@ if "gldResourceEditMediaUpload" not in source:
     mediaTools.style.gridColumn='1/-1';
     mediaTools.innerHTML='<label>Ajouter des fichiers à cette ressource</label><input id="gldResourceEditMediaFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,audio/mpeg,audio/mp4,audio/ogg,video/mp4,video/webm"><small>Images, vidéos, audio et PDF · 10 fichiers maximum · 100 Mo par fichier.</small><div class="form-actions"><button type="button" id="gldResourceEditMediaSend">Transférer les fichiers</button></div><p id="gldResourceEditMediaStatus" class="status" role="status" aria-live="polite"></p>';
     form.querySelector('.form-grid').appendChild(mediaTools);
+
+    // GLD_RESOURCE_PUBLISHED_NOOP_SAVE_V1: a published resource's unchanged metadata must not be PATCHed
+    // merely because the user has just attached files. Uploads are persisted by
+    // the dedicated /files endpoint above and leave publication status untouched.
+    if(record.status==='published' && !form.dataset.gldPublishedSaveGuard){
+      form.dataset.gldPublishedSaveGuard='1';
+      const snapshot=()=>Array.from(form.elements).filter(el=>el.name && el.type!=='file' && !['submit','button'].includes(el.type)).map(el=>[el.name,el.type==='checkbox'||el.type==='radio'?String(el.checked):String(el.value??'')]).sort((a,b)=>(a[0]+'|'+a[1]).localeCompare(b[0]+'|'+b[1]));
+      let originalSnapshot=null;
+      queueMicrotask(()=>{originalSnapshot=JSON.stringify(snapshot());});
+      form.addEventListener('submit',event=>{
+        if(originalSnapshot!==null && JSON.stringify(snapshot())===originalSnapshot){
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          const status=document.getElementById('gldResourceEditMediaStatus');
+          if(status)status.textContent='Aucune modification des informations à enregistrer. Les fichiers transférés sont déjà associés ; la ressource reste publiée.';
+          if(typeof window.gldDashboardNotify==='function')window.gldDashboardNotify('Médias associés. Ressource toujours publiée.','success');
+        }
+      },true);
+    }
+
     const mediaSend=document.getElementById('gldResourceEditMediaSend');
     mediaSend.addEventListener('click',async()=>{
       const picker=document.getElementById('gldResourceEditMediaFiles');
