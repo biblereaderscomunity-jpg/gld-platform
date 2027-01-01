@@ -70,7 +70,7 @@ if "select[name=\"category_id\"]" not in s:
 
 # Enable editing drafts/archives and archiving through the existing review route.
 old_actions = " if(path==='/api/v1/admin/resources'&&['draft','archived'].includes(status))add('Soumettre','submit');\n if(path==='/api/v1/admin/resources'&&status==='pending_review')add('Approuver publication','approve');"
-new_actions = "  if(path==='/api/v1/admin/resources'&&['draft','archived'].includes(status)){add('Modifier','edit');add('Soumettre','submit');}\n  if(path==='/api/v1/admin/resources'&&status!=='archived')add('Archiver','archive');\n  if(path==='/api/v1/admin/resources'&&status==='pending_review')add('Approuver publication','approve');"
+new_actions = "  if(path==='/api/v1/admin/resources'&&status!=='archived'){add('Modifier et médias','edit');if(['draft'].includes(status))add('Soumettre','submit');}\n  if(path==='/api/v1/admin/resources'&&status!=='archived')add('Archiver','archive');\n  if(path==='/api/v1/admin/resources'&&status==='pending_review')add('Approuver publication','approve');"
 if new_actions not in s:
     if old_actions not in s: raise SystemExit('GLD resources: action buttons anchor missing')
     s = s.replace(old_actions, new_actions, 1)
