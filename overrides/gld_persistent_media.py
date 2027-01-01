@@ -23,7 +23,7 @@ class MediaUploadController extends Controller {
  public function uploadResource(Request $request,Resource $resource){
   $this->assertRecord($request,$resource);
   // Les ressources sont destinées à la bibliothèque publique : autoriser l'ajout de médias après publication.
-  $request->validate(['files'=>['required','array','min:1','max:10'],'files.*'=>['required','file','max:15360']]);$saved=[];
+  $request->validate(['files'=>['required','array','min:1','max:10'],'files.*'=>['required','file','max:102400']]);$saved=[];
   foreach($request->file('files') as $file){abort_unless(in_array($file->getMimeType(),self::MIME_TYPES,true),422,'Format de fichier non autorisé.');$path=$file->store('gld/resources/'.$resource->id,'gld_media');
    try{$record=ResourceFile::create(['resource_id'=>$resource->id,'file_role'=>'main','storage_disk'=>'gld_media','file_path'=>$path,'original_filename'=>Str::limit(basename($file->getClientOriginalName()),240,''),'mime_type'=>$file->getMimeType(),'file_size'=>$file->getSize(),'checksum_sha256'=>hash_file('sha256',$file->getRealPath()),'uploaded_by'=>$request->user()->id]);
     // Associer aussi le média au flux public : ResourceFile seul n'est pas lu par l'API publique des médias.
