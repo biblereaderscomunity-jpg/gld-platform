@@ -54,26 +54,6 @@ for path in ['resources/views/gld-missions.blade.php','resources/views/gld-proje
   p.write_text(s,encoding='utf-8')
   print(path+': media cards and video/audio/document rendering installed')
 
-# Training cards use the same media asset endpoint and loader.
-p=root/'resources/views/gld-training.blade.php'
-s=p.read_text(encoding='utf-8')
-if marker not in s:
- anchor=' function courseCard(c){'
- if s.count(anchor)!=1: raise SystemExit('Training courseCard anchor missing')
- s=s.replace(anchor,helper.replace('item.media_assets','item.media_assets')+'\n'+anchor,1)
- old="""return '<article class="course"><span class="tag">'"""
- new="""return '<article class="course">'+gldOwnerMediaMarkup(c)+'<span class="tag">'"""
- if s.count(old)!=1: raise SystemExit('Training card HTML anchor missing or ambiguous')
- s=s.replace(old,new,1)
- s=s.replace(old,new,1)
- s=s.replace('</style>','.gld-info-media{display:grid;gap:10px;margin:0 0 12px}.gld-info-media img,.gld-info-media video{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:9px;background:#101828}.gld-info-media audio{width:100%}\n</style>',1)
- s=s.replace('</body>','<!-- '+marker+' -->\n</body>',1)
- scripts=re.findall(r'<script\b[^>]*>(.*?)</script>',s,re.S|re.I)
- if len(scripts)!=1: raise SystemExit(f'Training: expected one script, found {len(scripts)}')
- check=Path('/tmp/gld-training-media.js');check.write_text(scripts[0],encoding='utf-8')
- p.write_text(s,encoding='utf-8')
- print('GLD Formation: media cards and video/audio/document rendering installed')
-
 # Publish uploaded assets immediately when the parent record is itself public.
 controller=root/'app/Http/Controllers/Api/V1/Admin/MediaUploadController.php'
 php=controller.read_text(encoding='utf-8')
