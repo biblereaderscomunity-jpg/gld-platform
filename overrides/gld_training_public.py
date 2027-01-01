@@ -124,38 +124,3 @@ main{padding:40px 0 65px}.intro{max-width:760px;margin-bottom:25px}.intro h2{col
 </script></body></html>
 ''', encoding='utf-8')
 print('GLD Formation public catalogue, route and privacy-preserving enrollment endpoint installed.')
-
-
-# Public media rendering for the training catalogue.
-view = root / "resources/views/gld-training.blade.php"
-html = view.read_text(encoding="utf-8")
-if "GLD_TRAINING_PUBLIC_MEDIA_RENDER_V1" not in html:
-    helper = r"""
- function gldOwnerMediaMarkup(item){
-  const entries=Array.isArray(item.media_assets)?item.media_assets:[];
-  const html=entries.map(entry=>{
-   const url=entry&&(entry.download_url||entry.public_url||entry.url);
-   const mime=String(entry&&(entry.mime_type||entry.mime||entry.type)||'').toLowerCase();
-   if(typeof url!=='string'||!((url.startsWith('/')&&!url.startsWith('//'))||/^https:\/\//i.test(url)))return '';
-   const safe=esc(url),alt=esc(entry.alt_text||entry.original_filename||item.title||'Média GLD');
-   if(mime.startsWith('video/')||/\.(mp4|webm)(\?|$)/i.test(url))return '<video src="'+safe+'" controls playsinline preload="metadata" aria-label="'+alt+'"></video>';
-   if(mime.startsWith('image/')||/\.(jpe?g|png|webp|gif)(\?|$)/i.test(url))return '<img src="'+safe+'" alt="'+alt+'" loading="lazy">';
-   if(mime==='application/pdf'||/\.pdf(\?|$)/i.test(url))return '<a href="'+safe+'" target="_blank" rel="noopener noreferrer">Ouvrir le document</a>';
-   if(mime.startsWith('audio/'))return '<audio src="'+safe+'" controls preload="none"></audio>';
-   return '';
-  }).filter(Boolean);
-  return html.length?'<div class="gld-info-media">'+html.join('')+'</div>':'';
- }
-"""
-    anchor = " function courseCard(c){"
-    if html.count(anchor) != 1:
-        raise SystemExit("GLD Formation media renderer: courseCard anchor missing or ambiguous.")
-    html = html.replace(anchor, helper + "\n" + anchor, 1)
-    old = """return '<article class="course"><span class="tag">'"""
-    new = """return '<article class="course">'+gldOwnerMediaMarkup(c)+'<span class="tag">'"""
-    if html.count(old) != 1:
-        raise SystemExit("GLD Formation media renderer: card HTML anchor missing or ambiguous.")
-    html = html.replace(old, new, 1)
-    html = html.replace("</style>", ".gld-info-media{display:grid;gap:10px;margin:0 0 12px}.gld-info-media img,.gld-info-media video{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:9px;background:#101828}.gld-info-media audio{width:100%}\n</style>", 1)
-    html = html.replace("</body>", "<!-- GLD_TRAINING_PUBLIC_MEDIA_RENDER_V1 -->\n</body>", 1)
-    view.write_text(html, encoding="utf-8")
