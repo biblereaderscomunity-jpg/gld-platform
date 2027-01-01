@@ -48,7 +48,7 @@ if "gldResourceEditMediaUpload" not in source:
       const url=typeof input==='string'?input:(input&&input.url)||'';
       const method=String(init.method||(input&&input.method)||'GET').toUpperCase();
       if(record.status==='published' && ['PATCH','PUT'].includes(method) &&
-         url.split('?')[0].replace(new RegExp('/\\$'),'')===resourceUrl &&
+         url.split('?')[0]===resourceUrl &&
          originalSnapshot!==null && mediaSnapshot()===originalSnapshot){
         const message='Les fichiers sont gérés séparément. Aucune information de la ressource n’a changé ; elle reste publiée.';
         const status=document.getElementById('gldResourceEditMediaStatus');
