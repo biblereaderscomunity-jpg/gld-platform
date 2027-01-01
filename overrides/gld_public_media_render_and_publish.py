@@ -45,10 +45,10 @@ for path in ['resources/views/gld-missions.blade.php','resources/views/gld-proje
   card_anchor="return '<article class=\\\"card\\\"><div class=\\\"symbol\\\">" 
   if s.count(card_anchor)!=1: raise SystemExit(f'{path}: card return anchor missing')
   s=s.replace(card_anchor,"return '<article class=\\\"card\\\">'+gldOwnerMediaMarkup(x)+'<div class=\\\"symbol\\\">",1)
-  s=s.replace('</style>','.gld-info-media{display:grid;gap:10px;margin:0 0 12px}.gld-info-media img,.gld-info-media video{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:9px;background:#101828}.gld-info-media audio{width:100%}\\n</style>',1)
-  s=s.replace('</body>','<!-- '+marker+' -->\\n</body>',1)
+  s=s.replace('</style>','.gld-info-media{display:grid;gap:10px;margin:0 0 12px}.gld-info-media img,.gld-info-media video{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:9px;background:#101828}.gld-info-media audio{width:100%}\n</style>',1)
+  s=s.replace('</body>','<!-- '+marker+' -->\n</body>',1)
   check=Path('/tmp/'+p.stem+'-media.js')
-  scripts=re.findall(r'<script\\b[^>]*>(.*?)</script>',s,re.S|re.I)
+  scripts=re.findall(r'<script\b[^>]*>(.*?)</script>',s,re.S|re.I)
   if len(scripts)!=1: raise SystemExit(f'{path}: expected one script, found {len(scripts)}')
   check.write_text(scripts[0],encoding='utf-8')
   subprocess.run(['node','--check',str(check)],check=True)
@@ -66,9 +66,9 @@ if marker not in s:
  new="return '<article class=\\\"course\\\">'+gldOwnerMediaMarkup(c)+'<span class=\\\"tag\\\">'"
  if s.count(old)!=1: raise SystemExit('Training card HTML anchor missing')
  s=s.replace(old,new,1)
- s=s.replace('</style>','.gld-info-media{display:grid;gap:10px;margin:0 0 12px}.gld-info-media img,.gld-info-media video{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:9px;background:#101828}.gld-info-media audio{width:100%}\\n</style>',1)
- s=s.replace('</body>','<!-- '+marker+' -->\\n</body>',1)
- scripts=re.findall(r'<script\\b[^>]*>(.*?)</script>',s,re.S|re.I)
+ s=s.replace('</style>','.gld-info-media{display:grid;gap:10px;margin:0 0 12px}.gld-info-media img,.gld-info-media video{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:9px;background:#101828}.gld-info-media audio{width:100%}\n</style>',1)
+ s=s.replace('</body>','<!-- '+marker+' -->\n</body>',1)
+ scripts=re.findall(r'<script\b[^>]*>(.*?)</script>',s,re.S|re.I)
  if len(scripts)!=1: raise SystemExit(f'Training: expected one script, found {len(scripts)}')
  check=Path('/tmp/gld-training-media.js');check.write_text(scripts[0],encoding='utf-8')
  subprocess.run(['node','--check',str(check)],check=True)
@@ -81,7 +81,7 @@ php=controller.read_text(encoding='utf-8')
 for method_name,permission in [('uploadMissionMedia','missions.manage'),('uploadProjectMedia','projects.manage'),('uploadCourseMedia','training.manage'),('uploadYouthMedia','youth_activities.manage')]:
  start=php.find(' public function '+method_name+'(')
  if start<0: raise SystemExit('Missing '+method_name+' upload method')
- end=php.find('\\n }',start)
+ end=php.find('\n }',start)
  if end<0: raise SystemExit('Missing end of '+method_name)
  method=php[start:end]
  # Retain territorial checks, but resolve the actual active GLD role assignment.
