@@ -37,6 +37,28 @@ if "gldResourceEditMediaUpload" not in source:
       },true);
     }
 
+
+    // Catch the editor's direct API submit path too: published records must not
+    // receive a metadata PATCH when the only requested change is an attachment.
+    const resourceUrl='/api/v1/admin/resources/'+Number(record.id);
+    const mediaSnapshot=()=>JSON.stringify(snapshot());
+    const mediaNativeFetch=window.fetch.bind(window);
+    window.fetch=function(input,init){
+      init=init||{};
+      const url=typeof input==='string'?input:(input&&input.url)||'';
+      const method=String(init.method||(input&&input.method)||'GET').toUpperCase();
+      if(record.status==='published' && ['PATCH','PUT'].includes(method) &&
+         url.split('?')[0].replace(/\\/$/,'')===resourceUrl &&
+         originalSnapshot!==null && mediaSnapshot()===originalSnapshot){
+        const message='Les fichiers sont gérés séparément. Aucune information de la ressource n’a changé ; elle reste publiée.';
+        const status=document.getElementById('gldResourceEditMediaStatus');
+        if(status)status.textContent=message;
+        if(typeof window.gldDashboardNotify==='function')window.gldDashboardNotify(message,'success');
+        return Promise.resolve(new Response(JSON.stringify({message,resource:record}),{status:200,headers:{'Content-Type':'application/json'}}));
+      }
+      return mediaNativeFetch(input,init);
+    };
+
     const mediaSend=document.getElementById('gldResourceEditMediaSend');
     mediaSend.addEventListener('click',async()=>{
       const picker=document.getElementById('gldResourceEditMediaFiles');
@@ -48,10 +70,22 @@ if "gldResourceEditMediaUpload" not in source:
       mediaSend.disabled=true;status.textContent='Transfert en cours…';
       try{
         const data=new FormData();Array.from(files).forEach(file=>data.append('files[]',file));
-        const response=await fetch('/api/v1/admin/resources/'+Number(record.id)+'/files',{method:'POST',headers:{'Accept':'application/json','Authorization':'Bearer '+localStorage.getItem(tokenKey)},body:data});
-        const result=await response.json().catch(()=>({}));
-        if(!response.ok)throw new Error(result.message||Object.values(result.errors||{}).flat().join(' ')||'Échec du transfert ('+response.status+').');
-        status.textContent=(result.message||'Fichiers transférés.')+' '+(result.files||[]).length+' fichier(s) ajouté(s).';
+        const xhr=new XMLHttpRequest();
+        const uploadResult=await new Promise((resolve,reject)=>{
+          xhr.open('POST','/api/v1/admin/resources/'+Number(record.id)+'/files',true);
+          xhr.setRequestHeader('Accept','application/json');
+          xhr.setRequestHeader('Authorization','Bearer '+localStorage.getItem(tokenKey));
+          xhr.timeout=600000;
+          xhr.upload.onprogress=event=>{
+            if(event.lengthComputable)status.textContent='Transfert en cours… '+Math.round(event.loaded/event.total*100)+' %';
+          };
+          xhr.onload=()=>{let body={};try{body=JSON.parse(xhr.responseText||'{}');}catch(_){};if(xhr.status>=200&&xhr.status<300)resolve(body);else reject(new Error(body.message||Object.values(body.errors||{}).flat().join(' ')||'Échec du transfert (HTTP '+xhr.status+').'));};
+          xhr.onerror=()=>reject(new Error('Connexion interrompue pendant le transfert. Vérifiez le réseau et réessayez.'));
+          xhr.ontimeout=()=>reject(new Error('Le transfert a dépassé 10 minutes. Réessayez avec une connexion plus stable ou un fichier plus petit.'));
+          xhr.onabort=()=>reject(new Error('Transfert annulé.'));
+          xhr.send(data);
+        });
+        status.textContent=(uploadResult.message||'Fichiers transférés.')+' '+(uploadResult.files||[]).length+' fichier(s) ajouté(s).';
         picker.value='';
         if(typeof window.gldDashboardNotify==='function')window.gldDashboardNotify('Fichiers associés à la ressource.','success');
       }catch(error){status.textContent=error.message||'Le transfert a échoué.';}
