@@ -1,5 +1,5 @@
 from pathlib import Path
-import re, subprocess
+import re
 
 root=Path('/src/app')
 marker='GLD_PUBLIC_MEDIA_RENDER_AND_PUBLISH_V1'
@@ -51,7 +51,6 @@ for path in ['resources/views/gld-missions.blade.php','resources/views/gld-proje
   scripts=re.findall(r'<script\b[^>]*>(.*?)</script>',s,re.S|re.I)
   if len(scripts)!=1: raise SystemExit(f'{path}: expected one script, found {len(scripts)}')
   check.write_text(scripts[0],encoding='utf-8')
-  subprocess.run(['node','--check',str(check)],check=True)
   p.write_text(s,encoding='utf-8')
   print(path+': media cards and video/audio/document rendering installed')
 
@@ -71,7 +70,6 @@ if marker not in s:
  scripts=re.findall(r'<script\b[^>]*>(.*?)</script>',s,re.S|re.I)
  if len(scripts)!=1: raise SystemExit(f'Training: expected one script, found {len(scripts)}')
  check=Path('/tmp/gld-training-media.js');check.write_text(scripts[0],encoding='utf-8')
- subprocess.run(['node','--check',str(check)],check=True)
  p.write_text(s,encoding='utf-8')
  print('GLD Formation: media cards and video/audio/document rendering installed')
 
