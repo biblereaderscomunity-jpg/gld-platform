@@ -173,7 +173,6 @@ RUN set -eux; \
     python3 /tmp/gld_resources_public.py /src/app; \
     python3 /tmp/gld_public_live_publications.py /src/app; \
     python3 /tmp/gld_public_media_endpoint_loading.py /src/app; \
-    python3 /tmp/gld_public_media_render_and_publish.py /src/app; \
     python3 /tmp/gld_brand_identity.py /src/app; \
     python3 /tmp/gld_public_member_auth.py /src/app; \
     python3 /tmp/gld_public_navigation_cleanup.py
@@ -387,6 +386,8 @@ RUN python3 /tmp/gld_video_upload_limits.py /src/app
 RUN python3 /tmp/gld_youth_media_simple_publication.py /src/app
 # Final canonical public media endpoints; youth activity media uses the same delivery path.
 RUN python3 /tmp/gld_public_media_routes.py /src/app
+# Mark uploaded assets public alongside their already-published parent records.
+RUN python3 /tmp/gld_public_media_render_and_publish.py /src/app
 
 FROM node:22-bookworm-slim AS assets
 
