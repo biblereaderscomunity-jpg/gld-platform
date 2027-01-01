@@ -150,12 +150,12 @@ if "GLD_TRAINING_PUBLIC_MEDIA_RENDER_V1" not in html:
     anchor = " function courseCard(c){"
     if html.count(anchor) != 1:
         raise SystemExit("GLD Formation media renderer: courseCard anchor missing or ambiguous.")
-    html = html.replace(anchor, helper + "\\n" + anchor, 1)
+    html = html.replace(anchor, helper + "\n" + anchor, 1)
     old = """return '<article class="course"><span class="tag">'"""
     new = """return '<article class="course">'+gldOwnerMediaMarkup(c)+'<span class="tag">'"""
     if html.count(old) != 1:
         raise SystemExit("GLD Formation media renderer: card HTML anchor missing or ambiguous.")
     html = html.replace(old, new, 1)
-    html = html.replace("</style>", ".gld-info-media{display:grid;gap:10px;margin:0 0 12px}.gld-info-media img,.gld-info-media video{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:9px;background:#101828}.gld-info-media audio{width:100%}\\n</style>", 1)
-    html = html.replace("</body>", "<!-- GLD_TRAINING_PUBLIC_MEDIA_RENDER_V1 -->\\n</body>", 1)
+    html = html.replace("</style>", ".gld-info-media{display:grid;gap:10px;margin:0 0 12px}.gld-info-media img,.gld-info-media video{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:9px;background:#101828}.gld-info-media audio{width:100%}\n</style>", 1)
+    html = html.replace("</body>", "<!-- GLD_TRAINING_PUBLIC_MEDIA_RENDER_V1 -->\n</body>", 1)
     view.write_text(html, encoding="utf-8")
