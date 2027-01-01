@@ -385,6 +385,9 @@ RUN python3 /tmp/gld_video_upload_limits.py /src/app
 RUN python3 /tmp/gld_youth_media_simple_publication.py /src/app
 # Final canonical public media endpoints; youth activity media uses the same delivery path.
 RUN python3 /tmp/gld_public_media_routes.py /src/app
+# Testimony media association is a draft operation; publication consent remains enforced.
+COPY overrides/gld_testimony_media_attach_separation.py /tmp/gld_testimony_media_attach_separation.py
+RUN python3 /tmp/gld_testimony_media_attach_separation.py /src/app
 
 FROM node:22-bookworm-slim AS assets
 
