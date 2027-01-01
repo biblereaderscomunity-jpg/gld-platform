@@ -19,11 +19,10 @@ source = source.replace(sections_old, sections_new, 1)
 click_old = "button.addEventListener('click',()=>{const record=records.find(item=>String(item.id)===select.value);if(record)openContentMediaManager(section,Number(record.id),record.title||record.name||section,!!record.is_minor);});"
 click_new = """button.addEventListener('click',()=>{
  const record=records.find(item=>String(item.id)===select.value);if(!record)return;
- if(section==='mission'||section==='youth'||section==='course'){
-  if(typeof gldOpenMediaManager!=='function'){alert('Le gestionnaire des médias n’est pas disponible.');return;}
-  const path=section==='mission'?'/api/v1/admin/missions':section==='youth'?'/api/v1/admin/youth-activities':'/api/v1/admin/training/courses';
-  gldOpenMediaManager(path,Number(record.id));
- }else openContentMediaManager(section,Number(record.id),record.title||record.name||section,!!record.is_minor);
+ if(typeof gldOpenMediaManager!=='function'){alert('Le gestionnaire unifié des médias n’est pas disponible.');return;}
+ const paths={gallery:'/api/v1/admin/gallery',news:'/api/v1/admin/news',projects:'/api/v1/admin/projects',events:'/api/v1/admin/events',testimonies:'/api/v1/admin/testimonies',mission:'/api/v1/admin/missions',youth:'/api/v1/admin/youth-activities',course:'/api/v1/admin/training/courses'};
+ const mediaPath=paths[section];if(!mediaPath||!gldMediaConfig[mediaPath]){alert('Ce gestionnaire média n’est pas configuré pour cette rubrique.');return;}
+ gldOpenMediaManager(mediaPath,Number(record.id));
 });"""
 if source.count(click_old) != 1:
     raise SystemExit('Dashboard media selector action missing or ambiguous.')
@@ -39,6 +38,11 @@ if source.count(manager_anchor) != 1:
     raise SystemExit('Unified media manager function missing or ambiguous.')
 config = """// GLD_DASHBOARD_PENDING_MEDIA_V1
 if(typeof gldMediaConfig!=='undefined'){
+ gldMediaConfig['/api/v1/admin/gallery']={type:'gallery',url:id=>'/api/v1/admin/media/gallery/'+Number(id)};
+ gldMediaConfig['/api/v1/admin/news']={type:'news',url:id=>'/api/v1/admin/media/news/'+Number(id)};
+ gldMediaConfig['/api/v1/admin/projects']={type:'project',url:id=>'/api/v1/admin/media/project/'+Number(id)};
+ gldMediaConfig['/api/v1/admin/events']={type:'event',url:id=>'/api/v1/admin/media/event/'+Number(id)};
+ gldMediaConfig['/api/v1/admin/testimonies']={type:'testimony',url:id=>'/api/v1/admin/media/testimony/'+Number(id)};
  gldMediaConfig['/api/v1/admin/missions']={type:'mission',url:id=>'/api/v1/admin/media/mission/'+Number(id)};
  gldMediaConfig['/api/v1/admin/youth-activities']={type:'youth',url:id=>'/api/v1/admin/media/youth/'+Number(id)};
  gldMediaConfig['/api/v1/admin/training/courses']={type:'course',url:id=>'/api/v1/admin/media/course/'+Number(id)};
@@ -53,6 +57,6 @@ check = Path('/tmp/gld-dashboard-pending-media.js')
 check.write_text(scripts[0], encoding='utf-8')
 subprocess.run(['node', '--check', str(check)], check=True)
 view.write_text(source, encoding='utf-8')
-print('Pending media manager now covers Missions, Youth and Formation using the existing authenticated preview and approval workflow.')
-print('Existing media records are preserved; youth public delivery remains subject to existing safeguards.')
+print('Unified media catalogue now covers Gallery, News, Projects, Events, Testimonies, Missions, Youth and Formation using the same authenticated media manager.')
+print('Existing media records are listed by their owner type and ID; video previews use the same authenticated media endpoint as images and PDFs.')
 print('Dashboard JavaScript syntax OK.')
