@@ -95,6 +95,7 @@ COPY overrides/gld_resource_media_endpoint_fix.py /tmp/gld_resource_media_endpoi
 COPY overrides/gld_video_upload_limits.py /tmp/gld_video_upload_limits.py
 COPY overrides/gld_youth_media_simple_publication.py /tmp/gld_youth_media_simple_publication.py
 COPY overrides/gld_public_media_routes.py /tmp/gld_public_media_routes.py
+COPY overrides/gld_testimony_image_upload_fix.py /tmp/gld_testimony_image_upload_fix.py
 COPY overrides/gld_application_catalog_fixes.py /tmp/gld_application_catalog_fixes.py
 COPY overrides/gld_applications_module_upgrade.py.gz.b64 /tmp/gld_applications_module_upgrade.py.gz.b64
 COPY overrides/gld_applications_compat.py /tmp/gld_applications_compat.py
@@ -388,6 +389,8 @@ RUN python3 /tmp/gld_youth_media_simple_publication.py /src/app
 RUN python3 /tmp/gld_public_media_routes.py /src/app
 # Mark uploaded assets public alongside their already-published parent records.
 RUN python3 /tmp/gld_public_media_render_and_publish.py /src/app
+# Fix testimony media upload endpoint and prevent file selection from triggering dashboard navigation.
+RUN python3 /tmp/gld_testimony_image_upload_fix.py /src/app
 
 FROM node:22-bookworm-slim AS assets
 
