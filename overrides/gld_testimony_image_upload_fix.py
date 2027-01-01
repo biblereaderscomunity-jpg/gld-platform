@@ -25,8 +25,8 @@ source = source.replace(old_change, new_change, 1)
 if "form.addEventListener('submit',async ev=>{ev.preventDefault();" not in source:
     raise SystemExit('AJAX upload submit guard is missing; refusing an unsafe patch.')
 
-source = source.replace('</script>', f'/* {marker} */\\n</script>', 1)
-scripts = re.findall(r'<script\\b[^>]*>(.*?)</script>', source, re.S | re.I)
+source = source.replace('</script>', f'/* {marker} */\n</script>', 1)
+scripts = re.findall(r'<script\b[^>]*>(.*?)</script>', source, re.S | re.I)
 if len(scripts) != 1:
     raise SystemExit(f'Expected one inline dashboard script, found {len(scripts)}.')
 check = Path('/tmp/gld-testimony-image-upload.js')
