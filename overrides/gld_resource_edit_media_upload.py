@@ -48,7 +48,62 @@ if "gldResourceEditMediaUpload" not in source:
       const url=typeof input==='string'?input:(input&&input.url)||'';
       const method=String(init.method||(input&&input.method)||'GET').toUpperCase();
       if(record.status==='published' && ['PATCH','PUT'].includes(method) &&
-         url.split('?')[0].replace(/\\/$/,'')===resourceUrl &&
+         url.split('?')[0].replace(new RegExp('/===resourceUrl &&
+         originalSnapshot!==null && mediaSnapshot()===originalSnapshot){
+        const message='Les fichiers sont gérés séparément. Aucune information de la ressource n’a changé ; elle reste publiée.';
+        const status=document.getElementById('gldResourceEditMediaStatus');
+        if(status)status.textContent=message;
+        if(typeof window.gldDashboardNotify==='function')window.gldDashboardNotify(message,'success');
+        return Promise.resolve(new Response(JSON.stringify({message,resource:record}),{status:200,headers:{'Content-Type':'application/json'}}));
+      }
+      return mediaNativeFetch(input,init);
+    };
+
+    const mediaSend=document.getElementById('gldResourceEditMediaSend');
+    mediaSend.addEventListener('click',async()=>{
+      const picker=document.getElementById('gldResourceEditMediaFiles');
+      const status=document.getElementById('gldResourceEditMediaStatus');
+      const files=picker.files;
+      if(!files||!files.length){status.textContent='Sélectionnez au moins un fichier.';return;}
+      if(files.length>10){status.textContent='Maximum 10 fichiers par transfert.';return;}
+      if(Array.from(files).some(file=>file.size>100*1024*1024)){status.textContent='Chaque fichier doit faire 100 Mo maximum.';return;}
+      mediaSend.disabled=true;status.textContent='Transfert en cours…';
+      try{
+        const data=new FormData();Array.from(files).forEach(file=>data.append('files[]',file));
+        const xhr=new XMLHttpRequest();
+        const uploadResult=await new Promise((resolve,reject)=>{
+          xhr.open('POST','/api/v1/admin/resources/'+Number(record.id)+'/files',true);
+          xhr.setRequestHeader('Accept','application/json');
+          xhr.setRequestHeader('Authorization','Bearer '+localStorage.getItem(tokenKey));
+          xhr.timeout=600000;
+          xhr.upload.onprogress=event=>{
+            if(event.lengthComputable)status.textContent='Transfert en cours… '+Math.round(event.loaded/event.total*100)+' %';
+          };
+          xhr.onload=()=>{let body={};try{body=JSON.parse(xhr.responseText||'{}');}catch(_){};if(xhr.status>=200&&xhr.status<300)resolve(body);else reject(new Error(body.message||Object.values(body.errors||{}).flat().join(' ')||'Échec du transfert (HTTP '+xhr.status+').'));};
+          xhr.onerror=()=>reject(new Error('Connexion interrompue pendant le transfert. Vérifiez le réseau et réessayez.'));
+          xhr.ontimeout=()=>reject(new Error('Le transfert a dépassé 10 minutes. Réessayez avec une connexion plus stable ou un fichier plus petit.'));
+          xhr.onabort=()=>reject(new Error('Transfert annulé.'));
+          xhr.send(data);
+        });
+        status.textContent=(uploadResult.message||'Fichiers transférés.')+' '+(uploadResult.files||[]).length+' fichier(s) ajouté(s).';
+        picker.value='';
+        if(typeof window.gldDashboardNotify==='function')window.gldDashboardNotify('Fichiers associés à la ressource.','success');
+      }catch(error){status.textContent=error.message||'Le transfert a échoué.';}
+      finally{mediaSend.disabled=false;}
+    });
+"""
+    source = source.replace(anchor, anchor + "\n" + addition, 1)
+
+scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", source, flags=re.S | re.I)
+if len(scripts) != 1:
+    raise SystemExit("GLD resource edit media: expected one dashboard script.")
+check = Path("/tmp/gld-resource-edit-media.js")
+check.write_text(scripts[0], encoding="utf-8")
+import subprocess
+subprocess.run(["node", "--check", str(check)], check=True)
+view.write_text(source, encoding="utf-8")
+print("GLD resource edit media picker installed; dashboard JavaScript syntax OK.")
+),'')===resourceUrl &&
          originalSnapshot!==null && mediaSnapshot()===originalSnapshot){
         const message='Les fichiers sont gérés séparément. Aucune information de la ressource n’a changé ; elle reste publiée.';
         const status=document.getElementById('gldResourceEditMediaStatus');
