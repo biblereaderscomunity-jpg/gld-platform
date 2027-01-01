@@ -9,14 +9,14 @@ source = view.read_text(encoding="utf-8")
 
 helper = r'''// GLD_MEDIA_MANAGER_SELECTOR_V2
 function attachMediaManagerSelector(target,records,path){
- const sections={'/api/v1/admin/gallery':'gallery','/api/v1/admin/news':'news','/api/v1/admin/projects':'projects','/api/v1/admin/events':'events','/api/v1/admin/testimonies':'testimonies','/api/v1/admin/training/courses':'course'};
+ const sections={'/api/v1/admin/gallery':'gallery','/api/v1/admin/news':'news','/api/v1/admin/projects':'projects','/api/v1/admin/events':'events','/api/v1/admin/testimonies':'testimonies','/api/v1/admin/training/courses':'course','/api/v1/admin/missions':'mission','/api/v1/admin/youth-activities':'youth'};
  const section=sections[path];if(!section||!Array.isArray(records)||!records.length)return;
  const panel=document.createElement('div');panel.className='admin-form';panel.dataset.mediaManage='selector';
  const label=document.createElement('label');label.textContent='Choisir un élément pour gérer les photos';
  const select=document.createElement('select');
  records.forEach(record=>{const option=document.createElement('option');option.value=String(record.id);option.textContent=(record.title||record.name||section)+' (#'+record.id+')';select.appendChild(option);});
  const button=document.createElement('button');button.type='button';button.textContent='Gérer les photos';button.style.width='auto';
- button.addEventListener('click',()=>{const record=records.find(item=>String(item.id)===select.value);if(record)openContentMediaManager(section,Number(record.id),record.title||record.name||section,!!record.is_minor);});
+ button.addEventListener('click',()=>{const record=records.find(item=>String(item.id)===select.value);if(!record)return;const mediaPath=path;if(typeof window.gldOpenMediaManager==='function')window.gldOpenMediaManager(mediaPath,Number(record.id));else if(typeof openContentMediaManager==='function')openContentMediaManager(section,Number(record.id),record.title||record.name||section,!!record.is_minor);else alert('Le gestionnaire central des médias est indisponible.');});
  panel.append(label,select,button);target.prepend(panel);
 }
 
