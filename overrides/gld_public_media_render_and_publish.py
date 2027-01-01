@@ -61,9 +61,10 @@ if marker not in s:
  anchor=' function courseCard(c){'
  if s.count(anchor)!=1: raise SystemExit('Training courseCard anchor missing')
  s=s.replace(anchor,helper.replace('item.media_assets','item.media_assets')+'\n'+anchor,1)
- pattern=re.compile(r"""return '<article class=\\?"course\\?"><span class=\\?"tag\\?">""")
- s,count=pattern.subn(lambda m: r"""return '<article class=\"course\">'+gldOwnerMediaMarkup(c)+'<span class=\"tag\">""",s,count=1)
- if count!=1: raise SystemExit('Training card HTML anchor missing or ambiguous')
+ old="return '<article class=\\\"course\\\"><span class=\\\"tag\\\">'"
+ new="return '<article class=\\\"course\\\">'+gldOwnerMediaMarkup(c)+'<span class=\\\"tag\\\">'"
+ if s.count(old)!=1: raise SystemExit('Training card HTML anchor missing or ambiguous')
+ s=s.replace(old,new,1)
  s=s.replace('</style>','.gld-info-media{display:grid;gap:10px;margin:0 0 12px}.gld-info-media img,.gld-info-media video{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:9px;background:#101828}.gld-info-media audio{width:100%}\n</style>',1)
  s=s.replace('</body>','<!-- '+marker+' -->\n</body>',1)
  scripts=re.findall(r'<script\b[^>]*>(.*?)</script>',s,re.S|re.I)
