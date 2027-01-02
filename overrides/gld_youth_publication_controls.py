@@ -49,21 +49,29 @@ if "function publish(" not in php:
 
 route_source = routes.read_text(encoding="utf-8")
 if "YouthActivityController::class, 'publish'" not in route_source:
-    candidates = [line for line in route_source.splitlines() if "Route::post" in line and "{activity}" in line and "approve" in line]
-    if len(candidates) != 1:
-        raise SystemExit(f"GLD youth publication: expected one existing youth approve route, found {len(candidates)}.")
-    line = candidates[0]
-    class_start = line.find("[") + 1
-    class_end = line.find(",", class_start)
-    route_class = line[class_start:class_end].strip()
-    indent = line[:len(line) - len(line.lstrip())]
-    tail = line[line.rfind(")") + 1:]
+    lines = route_source.splitlines()
+    starts = [i for i, value in enumerate(lines) if "Route::post" in value and "{activity}" in value and "approve" in value]
+    if len(starts) != 1:
+        raise SystemExit(f"GLD youth publication: expected one existing youth approve route, found {len(starts)}.")
+    first = starts[0]
+    last = first
+    while last < len(lines) and ";" not in lines[last]:
+        last += 1
+    if last >= len(lines):
+        raise SystemExit("GLD youth publication: existing approve route statement is incomplete.")
+    statement = "\\n".join(lines[first:last + 1])
+    class_start = statement.find("[") + 1
+    class_end = statement.find(",", class_start)
+    route_class = statement[class_start:class_end].strip()
+    indent = lines[first][:len(lines[first]) - len(lines[first].lstrip())]
     extra = (
-        "\n" + indent + "Route::post('/{activity}/publish', [" + route_class + ", 'publish'])" + tail +
-        "\n" + indent + "Route::post('/{activity}/unpublish', [" + route_class + ", 'unpublish'])" + tail
+        "\\n" + indent + "Route::post('/{activity}/publish', [" + route_class + ", 'publish']);" +
+        "\\n" + indent + "Route::post('/{activity}/unpublish', [" + route_class + ", 'unpublish']);"
     )
-    route_source = route_source.replace(line, line + extra, 1)
+    insert_at = sum(len(value) + 1 for value in lines[:last + 1]) - 1
+    route_source = route_source[:insert_at] + extra + route_source[insert_at:]
     routes.write_text(route_source, encoding="utf-8")
+
 
 
 source = view.read_text(encoding="utf-8")
