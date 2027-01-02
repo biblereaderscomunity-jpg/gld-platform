@@ -91,9 +91,9 @@ if "'/api/v1/admin/testimonies':{" not in source:
     if create_anchor not in source: raise SystemExit("Testimony form anchor missing.")
     source = source.replace(create_anchor, create_entry + create_anchor, 1)
 # Add workflow actions only once.
-if "path==='/api/v1/admin/testimonies'&&status==='draft'" not in source:
+if "path==='/api/v1/admin/testimonies'&&status!=='published'" not in source:
     actions_anchor = " if(path==='/api/v1/admin/finance/transactions'&&status==='approved'&&['contribution','expense'].includes(record.transaction_type)&&!record.reversal_of_id&&!record.reversal)add('Créer une contre-écriture','reverse');"
-    actions = " if(path==='/api/v1/admin/testimonies'&&status==='draft')add('Soumettre','submit');\n if(path==='/api/v1/admin/testimonies'&&status==='submitted')add('Examiner','review');\n if(path==='/api/v1/admin/testimonies'&&record.consent_status!=='approved'&&status!=='withdrawn')add('Enregistrer le consentement','consent');\n if(path==='/api/v1/admin/testimonies'&&status==='approved'&&record.consent_status==='approved')add('Publier','publish');\n if(path==='/api/v1/admin/testimonies'&&status==='published')add('Retirer','withdraw');"
+    actions = " if(path==='/api/v1/admin/testimonies'&&status!=='published'&&status!=='withdrawn')add('Publier','publish');\n if(path==='/api/v1/admin/testimonies'&&status==='published')add('Dépublier','unpublish');"
     if actions_anchor not in source: raise SystemExit("Testimony action anchor missing.")
     source = source.replace(actions_anchor, actions_anchor + "\n" + actions, 1)
 
