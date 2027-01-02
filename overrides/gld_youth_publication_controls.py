@@ -59,14 +59,14 @@ if "YouthActivityController::class, 'publish'" not in route_source:
         last += 1
     if last >= len(lines):
         raise SystemExit("GLD youth publication: existing approve route statement is incomplete.")
-    statement = "\\n".join(lines[first:last + 1])
+    statement = "\n".join(lines[first:last + 1])
     class_start = statement.find("[") + 1
     class_end = statement.find(",", class_start)
     route_class = statement[class_start:class_end].strip()
     indent = lines[first][:len(lines[first]) - len(lines[first].lstrip())]
     extra = (
-        "\\n" + indent + "Route::post('/{activity}/publish', [" + route_class + ", 'publish']);" +
-        "\\n" + indent + "Route::post('/{activity}/unpublish', [" + route_class + ", 'unpublish']);"
+        "\n" + indent + "Route::post('/{activity}/publish', [" + route_class + ", 'publish']);" +
+        "\n" + indent + "Route::post('/{activity}/unpublish', [" + route_class + ", 'unpublish']);"
     )
     insert_at = sum(len(value) + 1 for value in lines[:last + 1]) - 1
     route_source = route_source[:insert_at] + extra + route_source[insert_at:]
