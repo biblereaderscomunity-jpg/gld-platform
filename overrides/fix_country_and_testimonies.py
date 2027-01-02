@@ -185,6 +185,6 @@ routes_source = routes_file.read_text(encoding="utf-8")
 route_line = "            Route::post('/testimonies/{testimony}/publish', [AdminTestimonyController::class, 'publish']);"
 if route_line not in routes_source: raise SystemExit("Existing testimony publish route not found.")
 if "AdminTestimonyController::class, 'unpublish'" not in routes_source:
-    routes_source = routes_source.replace(route_line, route_line + "\\n            Route::post('/testimonies/{testimony}/unpublish', [AdminTestimonyController::class, 'unpublish']);", 1)
+    routes_source = routes_source.replace(route_line, route_line + "\n            Route::post('/testimonies/{testimony}/unpublish', [AdminTestimonyController::class, 'unpublish']);", 1)
 routes_file.write_text(routes_source, encoding="utf-8")
 print("GLD country selector and simplified testimony publishing installed.")
