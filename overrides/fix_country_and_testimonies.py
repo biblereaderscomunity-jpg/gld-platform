@@ -147,4 +147,44 @@ if "'key' => 'testimonies'" not in s:
     s = s.replace(anchor, anchor + "\n            ['key' => 'testimonies', 'label' => 'Témoignages', 'permission' => 'testimonies.manage', 'endpoint' => '/api/v1/admin/testimonies'],", 1)
 controller.write_text(s, encoding="utf-8")
 
-print("GLD country selector and full testimony workflow installed.")
+# Direct publication and reversible unpublish for testimonies.
+testimony_controller = root / "app/Http/Controllers/Api/V1/Admin/TestimonyController.php"
+tc = testimony_controller.read_text(encoding="utf-8")
+old_publish = """    public function publish(Request $request, Testimony $testimony)
+    {
+        $this->assertRecord($request, $testimony);
+        abort_unless($testimony->status === "approved" && $testimony->consent_status === "approved", 422, "Approbation et consentement requis.");
+        abort_if($testimony->is_minor && !$testimony->guardian_consent_received_at, 422, "Autorisation parentale requise.");
+        $testimony->update(["status" => "published", "visibility" => "public", "published_at" => now()]);
+        return $testimony->refresh();
+    }
+
+    public function withdraw(Request $request, Testimony $testimony)"""
+new_publish = """    public function publish(Request $request, Testimony $testimony)
+    {
+        $this->assertRecord($request, $testimony);
+        $request->validate(["consent_confirmed" => ["required", "accepted"]]);
+        abort_if($testimony->is_minor && (!$testimony->guardian_consent_path || !$testimony->guardian_consent_received_at), 422, "L autorisation du représentant légal doit être conservée avant publication.");
+        $testimony->update(["status" => "published", "visibility" => "public", "consent_status" => "approved", "approved_at" => $testimony->approved_at ?? now(), "approved_by" => $testimony->approved_by ?? $request->user()->id, "published_at" => now(), "withdrawn_at" => null]);
+        $testimony->media()->update(["publicly_approved" => true]);
+        return $testimony->refresh();
+    }
+
+    public function unpublish(Request $request, Testimony $testimony)
+    {
+        $this->assertRecord($request, $testimony);
+        $testimony->update(["status" => "approved", "visibility" => "private"]);
+        return response()->json(["message" => "Témoignage dépublié. Le témoignage et ses médias sont conservés.", "testimony" => $testimony->refresh()]);
+    }
+
+    public function withdraw(Request $request, Testimony $testimony)"""
+if old_publish not in tc: raise SystemExit("Existing testimony publish method not found.")
+testimony_controller.write_text(tc.replace(old_publish, new_publish, 1), encoding="utf-8")
+routes_file = root / "routes/api.php"
+routes_source = routes_file.read_text(encoding="utf-8")
+route_line = "            Route::post('/testimonies/{testimony}/publish', [AdminTestimonyController::class, 'publish']);"
+if route_line not in routes_source: raise SystemExit("Existing testimony publish route not found.")
+if "AdminTestimonyController::class, 'unpublish'" not in routes_source:
+    routes_source = routes_source.replace(route_line, route_line + "\\n            Route::post('/testimonies/{testimony}/unpublish', [AdminTestimonyController::class, 'unpublish']);", 1)
+routes_file.write_text(routes_source, encoding="utf-8")
+print("GLD country selector and simplified testimony publishing installed.")
