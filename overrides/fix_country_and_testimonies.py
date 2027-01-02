@@ -130,12 +130,12 @@ if "openTestimonyReviewForm(button,id);return;" not in source:
 # Map the remaining testimony lifecycle actions to their protected API routes.
 if "path==='/api/v1/admin/testimonies'&&action!=='review'" not in source:
     route_anchor = " if(!url)return;"
-    route_add = " if(path==='/api/v1/admin/testimonies'&&action!=='review'&&action!=='consent'){url=path+'/'+id+'/'+action;}"
+    route_add = " if(path==='/api/v1/admin/testimonies'&&action!=='review'&&action!=='consent'){url=path+'/'+id+'/'+action;if(action==='publish')body={consent_confirmed:true};}"
     if route_anchor not in source: raise SystemExit("Testimony lifecycle route anchor missing.")
     source = source.replace(route_anchor, route_add + "\n" + route_anchor, 1)
 # Do not offer a change-request decision until a safe edit endpoint exists.
 source = source.replace('<option value="needs_changes">Demander des modifications</option>', '')
-source = source.replace("if(['approve','publish'].includes(action)&&!confirm(", "if(['approve','publish','withdraw'].includes(action)&&!confirm(")
+source = source.replace("if(['approve','publish'].includes(action)&&!confirm(", "if(['approve','publish','withdraw','unpublish'].includes(action)&&!confirm(")
 dashboard.write_text(source, encoding="utf-8")
 
 # Add the testimony card to the same permission family as other editorial modules.
