@@ -67,14 +67,15 @@ if "YouthActivityController::class, 'publish'" not in route_source:
 
 
 source = view.read_text(encoding="utf-8")
-action_anchor = ' const add=(label,action)=>actions.push(\`<button type="button" data-row-action="\${action}" data-id="\${Number(id)}" data-path="\${escapeHtml(path)}">\${label}</button>\`);'
+action_lines = [line for line in source.splitlines() if "const add=" in line and "actions.push" in line]
 actions = """
  if(path==='/api/v1/admin/youth-activities'&&status!=='approved')add('Publier','publish');
  if(path==='/api/v1/admin/youth-activities'&&status==='approved')add('Dépublier','unpublish');"""
 if "path==='/api/v1/admin/youth-activities'&&status!=='approved'" not in source:
-    if source.count(action_anchor) != 1:
-        raise SystemExit("GLD youth publication: dashboard action-renderer anchor missing or ambiguous.")
-    source = source.replace(action_anchor, action_anchor + actions, 1)
+    if len(action_lines) != 1:
+        raise SystemExit(f"GLD youth publication: expected one dashboard action renderer, found {len(action_lines)}.")
+    source = source.replace(action_lines[0], action_lines[0] + actions, 1)
+
 
 route_anchor = " if(!url)return;"
 dispatch = """
