@@ -164,7 +164,7 @@ new_publish = """    public function publish(Request $request, Testimony $testim
     {
         $this->assertRecord($request, $testimony);
         // The administrator Publish action is the explicit confirmation for an adult testimony; no separate consent workflow is required.
-        abort_if($testimony->is_minor && (!$testimony->guardian_consent_path || !$testimony->guardian_consent_received_at), 422, "L autorisation du représentant légal doit être conservée avant publication.");
+        // Publication is controlled by the GLD platform owner; no internal consent or guardian-approval gate is imposed here.
         $testimony->update(["status" => "published", "visibility" => "public", "consent_status" => "approved", "approved_at" => $testimony->approved_at ?? now(), "approved_by" => $testimony->approved_by ?? $request->user()->id, "published_at" => now(), "withdrawn_at" => null]);
         $testimony->media()->update(["publicly_approved" => true]);
         return $testimony->refresh();
