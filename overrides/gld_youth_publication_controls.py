@@ -59,7 +59,7 @@ if "YouthActivityController::class, 'publish'" not in route_source:
     indent = line[:len(line) - len(line.lstrip())]
     tail = line[line.rfind(")") + 1:]
     extra = (
-        "\\n" + indent + "Route::post('/{activity}/publish', [" + route_class + ", 'publish'])" + tail +
+        "\n" + indent + "Route::post('/{activity}/publish', [" + route_class + ", 'publish'])" + tail +
         "\\n" + indent + "Route::post('/{activity}/unpublish', [" + route_class + ", 'unpublish'])" + tail
     )
     route_source = route_source.replace(line, line + extra, 1)
