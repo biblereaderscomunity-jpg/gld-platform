@@ -97,6 +97,8 @@ COPY overrides/gld_youth_media_simple_publication.py /tmp/gld_youth_media_simple
 COPY overrides/gld_youth_publication_controls.py /tmp/gld_youth_publication_controls.py
 COPY overrides/gld_public_media_routes.py /tmp/gld_public_media_routes.py
 COPY overrides/gld_testimony_image_upload_fix.py /tmp/gld_testimony_image_upload_fix.py
+COPY overrides/gld_testimony_media_attach_separation.py /tmp/gld_testimony_media_attach_separation.py
+COPY overrides/gld_testimony_final_fix.py /tmp/gld_testimony_final_fix.py
 COPY overrides/gld_application_catalog_fixes.py /tmp/gld_application_catalog_fixes.py
 COPY overrides/gld_applications_module_upgrade.py.gz.b64 /tmp/gld_applications_module_upgrade.py.gz.b64
 COPY overrides/gld_applications_compat.py /tmp/gld_applications_compat.py
@@ -177,7 +179,9 @@ RUN set -eux; \
     python3 /tmp/gld_public_media_endpoint_loading.py /src/app; \
     python3 /tmp/gld_brand_identity.py /src/app; \
     python3 /tmp/gld_public_member_auth.py /src/app; \
-    python3 /tmp/gld_public_navigation_cleanup.py
+    python3 /tmp/gld_public_navigation_cleanup.py; \
+    python3 /tmp/gld_testimony_media_attach_separation.py /src/app; \
+    python3 /tmp/gld_testimony_final_fix.py
 
 RUN python3 /tmp/gld_dashboard_application_stats.py /src/app
 # Fail the build if the public-content admin create forms disappear from the dashboard.
