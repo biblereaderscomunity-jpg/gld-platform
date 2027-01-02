@@ -49,17 +49,22 @@ if "function publish(" not in php:
 
 route_source = routes.read_text(encoding="utf-8")
 if "YouthActivityController::class, 'publish'" not in route_source:
-    pattern = re.compile(r"(?m)^(?P<indent>[ \\t]*)Route::post\\((?P<quote>['\"])[^'\"]*\\{activity\\}/approve(?P=quote),\\s*\\[(?P<class>[^,\\]]+),\\s*['\"]approve['\"]\\]\\)(?P<tail>[^;]*;)")
-    matches = list(pattern.finditer(route_source))
-    if len(matches) != 1:
-        raise SystemExit(f"GLD youth publication: expected one existing youth approve route, found {len(matches)}.")
-    m = matches[0]
+    candidates = [line for line in route_source.splitlines() if "Route::post" in line and "{activity}" in line and "approve" in line]
+    if len(candidates) != 1:
+        raise SystemExit(f"GLD youth publication: expected one existing youth approve route, found {len(candidates)}.")
+    line = candidates[0]
+    class_start = line.find("[") + 1
+    class_end = line.find(",", class_start)
+    route_class = line[class_start:class_end].strip()
+    indent = line[:len(line) - len(line.lstrip())]
+    tail = line[line.rfind(")") + 1:]
     extra = (
-        "\n" + m.group("indent") + "Route::post('/{activity}/publish', [" + m.group("class") + ", 'publish'])" + m.group("tail") +
-        "\n" + m.group("indent") + "Route::post('/{activity}/unpublish', [" + m.group("class") + ", 'unpublish'])" + m.group("tail")
+        "\\n" + indent + "Route::post('/{activity}/publish', [" + route_class + ", 'publish'])" + tail +
+        "\\n" + indent + "Route::post('/{activity}/unpublish', [" + route_class + ", 'unpublish'])" + tail
     )
-    route_source = route_source[:m.end()] + extra + route_source[m.end():]
+    route_source = route_source.replace(line, line + extra, 1)
     routes.write_text(route_source, encoding="utf-8")
+
 
 source = view.read_text(encoding="utf-8")
 action_anchor = ' const add=(label,action)=>actions.push(\`<button type="button" data-row-action="\${action}" data-id="\${Number(id)}" data-path="\${escapeHtml(path)}">\${label}</button>\`);'
