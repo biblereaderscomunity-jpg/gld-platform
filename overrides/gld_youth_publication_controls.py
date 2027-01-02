@@ -49,7 +49,7 @@ if "function publish(" not in php:
 
 route_source = routes.read_text(encoding="utf-8")
 if "YouthActivityController::class, 'publish'" not in route_source:
-    pattern = re.compile(r"(?m)^(?P<indent>[ \t]*)Route::post\((?P<quote>['\"])/\{activity\}/approve(?P=quote),\s*\[(?P<class>[^,\]]*YouthActivityController::class),\s*['\"]approve['\"]\]\)(?P<tail>[^;]*;)")
+    pattern = re.compile(r"(?m)^(?P<indent>[ \\t]*)Route::post\\((?P<quote>['\"])[^'\"]*\\{activity\\}/approve(?P=quote),\\s*\\[(?P<class>[^,\\]]+),\\s*['\"]approve['\"]\\]\\)(?P<tail>[^;]*;)")
     matches = list(pattern.finditer(route_source))
     if len(matches) != 1:
         raise SystemExit(f"GLD youth publication: expected one existing youth approve route, found {len(matches)}.")
