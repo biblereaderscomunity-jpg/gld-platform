@@ -94,6 +94,7 @@ COPY overrides/gld_project_media_post_route.py /tmp/gld_project_media_post_route
 COPY overrides/gld_resource_media_endpoint_fix.py /tmp/gld_resource_media_endpoint_fix.py
 COPY overrides/gld_video_upload_limits.py /tmp/gld_video_upload_limits.py
 COPY overrides/gld_youth_media_simple_publication.py /tmp/gld_youth_media_simple_publication.py
+COPY overrides/gld_youth_publication_controls.py /tmp/gld_youth_publication_controls.py
 COPY overrides/gld_public_media_routes.py /tmp/gld_public_media_routes.py
 COPY overrides/gld_testimony_image_upload_fix.py /tmp/gld_testimony_image_upload_fix.py
 COPY overrides/gld_application_catalog_fixes.py /tmp/gld_application_catalog_fixes.py
@@ -385,6 +386,7 @@ RUN python3 /tmp/gld_project_media_post_route.py /src/app
 # Align dashboard, Laravel, PHP-FPM and Nginx limits for video uploads.
 RUN python3 /tmp/gld_video_upload_limits.py /src/app
 RUN python3 /tmp/gld_youth_media_simple_publication.py /src/app
+RUN python3 /tmp/gld_youth_publication_controls.py
 # Final canonical public media endpoints; youth activity media uses the same delivery path.
 RUN python3 /tmp/gld_public_media_routes.py /src/app
 # Mark uploaded assets public alongside their already-published parent records.
