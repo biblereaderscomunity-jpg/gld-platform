@@ -397,6 +397,8 @@ RUN python3 /tmp/gld_public_media_routes.py /src/app
 RUN python3 /tmp/gld_public_media_render_and_publish.py /src/app
 # Fix testimony media upload endpoint and prevent file selection from triggering dashboard navigation.
 RUN python3 /tmp/gld_testimony_image_upload_fix.py /src/app
+# Reapply testimony upload and publish controls after all media overlays have modified the dashboard.
+RUN python3 /tmp/gld_testimony_final_fix.py
 
 FROM node:22-bookworm-slim AS assets
 
