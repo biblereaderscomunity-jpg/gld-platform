@@ -11,8 +11,11 @@ if marker in source:
 
 phrase = 'Le témoignage et son consentement doivent être approuvés.'
 positions = [m.start() for m in re.finditer(re.escape(phrase), source)]
+if len(positions) == 0:
+    print('Testimony media consent alert is already absent; no dashboard guard to remove.')
+    raise SystemExit(0)
 if len(positions) != 1:
-    raise SystemExit(f'Expected one testimony consent alert in dashboard, found {len(positions)}; refusing broad change.')
+    raise SystemExit(f'Expected at most one testimony consent alert in dashboard, found {len(positions)}; refusing broad change.')
 
 pos = positions[0]
 if_pos = source.rfind('if', max(0, pos - 1200), pos)
